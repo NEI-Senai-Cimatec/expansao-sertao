@@ -1,0 +1,187 @@
+# Roadmap inicial de UI/UX — Painel Expansão CIMATEC Sertão
+
+**Versão:** 1.0 · 15/12/2026
+
+**Escopo:** experiência do painel web autocontido, não do modelo analítico.
+
+**Estado de partida:** linha de base v17 preservada no primeiro commit; primeira passada v18 entregue nesta branch.
+
+## 1. Norte e princípios
+
+**Missão de UX:** permitir que uma pessoa responda, em poucos minutos, *“onde está a oportunidade, qual é a evidência e qual é o limite dessa leitura?”* — no desktop e no celular.
+
+Princípios de decisão:
+
+1. **Confiança antes de acabamento.** Um número inconsistente destrói mais valor do que uma margem imperfeita. Dados e aliases vêm antes de animações.
+2. **Uma ação principal por tela.** A Visão geral leva ao Panorama; cada aba leva a um recorte ou download. Evitar competição entre muitos botões igualmente chamativos.
+3. **Hierarquia antes de densidade.** Primeiro a mensagem, depois os indicadores, depois mapas/tabelas e, por fim, metodologia. O detalhe deve estar disponível, não obrigatório.
+4. **Mobile de verdade, não desktop encolhido.** Nada de rolagem horizontal da página, texto ilegível ou navegação que ocupa a primeira dobra inteira.
+5. **Acessibilidade como requisito.** Meta WCAG 2.2 AA, navegação por teclado, alternativas textuais para mapas, foco visível e respeito a preferências de movimento.
+6. **Cada número tem uma história.** Fonte, período, cobertura e ressalvas devem acompanhar o indicador — e não ficar só no rodapé.
+
+## 2. Diagnóstico que orienta o roadmap
+
+### 2.1 Estado anterior (v17)
+
+| Dimensão | Evidência observada | Efeito para o usuário |
+| --- | --- | --- |
+| Primeira impressão | Visão geral em carrossel automático de 7 s; no desktop, um slide azul de ~450 px de altura com um parágrafo curto; no celular, setas sobrepunham o texto e o slide ocupava quase toda a tela | O visitante não entende o que o painel entrega sem esperar e sem interagir; risco de perder conteúdo por rotação automática |
+| Cabeçalho e navegação | Cabeçalho estático de 138 px; barra lateral de 228 px; no celular, botões viravam um bloco de ~214 px e o grupo AF ficava aberto ao sair da seção | Primeira dobra mobile dominada por cabeçalho + navegação; espaço útil reduzido |
+| Paleta | Laranja #E84910 era a cor funcional dominante (botão “Limpar filtros”, destaques, mapas, legendas), mas os sites atuais do SENAI CIMATEC e da Universidade usam azul-marinho, azul, ciano e amarelo/ouro | Ruptura com a identidade institucional percebida; branco sobre #E84910 tem contraste 3,89:1 (abaixo de AA para texto normal) |
+| Filtros | “Limpar filtros” laranja sempre ativo, mesmo sem recorte; barra virava `position:static` no celular e ocupava várias linhas | Ação primária falsa e perda de acesso rápido ao recorte ao rolar |
+| Tabelas no celular | `.tscroll` com `overflow-x:hidden` na maioria das tabelas; fonte reduzida para 10,5 px | Colunas espremidas ou conteúdo cortado; leitura inviável em 390 px |
+| Microtipografia | Vários textos de 10,5–11,5 px; `kicker` #b8860b sobre fundo #f2f4f7 = 2,95:1; fonte dos gráficos #7c8aa3 sobre branco = 3,49:1 | Dificuldade de leitura para baixa visão e telas de alta densidade |
+| Fluxo | Sem estados explícitos de carregamento/erro, sem filtros ativos visíveis, downloads apenas ao final de páginas longas | Usuário não sabe por que algo mudou, nem onde encontrar a exportação |
+| Dados | 209 empreendimentos SIPAF no detalhe vs. 190 no agregado; 3 grafias de território; APLs históricos e proposta misturados | Indicadores de densidade/oportunidade podem estar subestimados ou mal interpretados |
+
+### 2.2 O que a v18 já resolveu
+
+| ID | Entrega | Critério de aceite | Status |
+| --- | --- | --- | --- |
+| UI-101 | Visão geral estática, sem carrossel automático, com hero, 4 indicadores-chave, 5 caminhos clicáveis, guia de 3 passos e resumo de fontes | Sem rotação automática; CTA principal leva ao Panorama; texto de fontes e períodos visível | Feito |
+| UI-102 | Paleta institucional azul-marinho/azul/ciano/ouro | Tokens documentados; CTA e títulos com contraste ≥ 4,5:1; fundos decorativos não usados como texto | Feito (ver [PALETA.md](PALETA.md)) |
+| UI-103 | Navegação mobile em rolagem horizontal; grupo AF recolhe ao sair | Em 390 px o cabeçalho tem ~120 px; `aria-expanded` reflete o estado do grupo | Feito |
+| UI-104 | Barra de filtros compacta e fixa no mobile; limpar desabilitado sem recorte; contexto em `aria-live` | Barra de ~74 px em 390 px; botão só habilita quando há filtro/recorte ativo | Feito |
+| UI-105 | Tabelas com rolagem interna no mobile; KPIs em 2 colunas; cabeçalho compacto; fontes de dados maiores e com mais contraste | Sem overflow horizontal da página em 360–1920 px; tabela PAM rola dentro do cartão em 390 px | Feito |
+| UI-106 | Acessibilidade básica: skip link, foco visível, `aria-current`, `role=tooltip`, `aria-label` de região, `prefers-reduced-motion` | Primeiro Tab alcança o skip link; foco se move para `#conteudo`; sem erros de console | Feito |
+| UI-107 | Rótulos legíveis para 4 culturas PAM e KPI de produção agrícola com tipo de lavoura explícito | Usuário vê “Algodão herbáceo (em caroço)” e “temporárias/permanentes” no rótulo; JSON original intacto | Feito |
+
+**Evidência da v18:** 41/41 verificações automatizadas aprovadas; 0 erro de console; sem overflow horizontal em 360, 390, 768, 1024, 1440 e 1920 px.
+
+## 3. Roadmap por fases
+
+As durações são **estimativas relativas** para uma pessoa desenvolvedora com apoio de design/conteúdo; devem ser replanejadas após a Fase 0.
+
+### Fase 0 — Confiança nos dados (pré-requisito, ~1–2 sprints)
+
+Sem isso, o restante do roadmap só embeleza uma base com perguntas abertas. Os achados completos estão em [DADOS_E_ORIGENS.md](DADOS_E_ORIGENS.md).
+
+| ID | Prioridade | Iniciativa | Critério de aceite |
+| --- | --- | --- | --- |
+| D-001 | P0 | Corrigir os três aliases de território SIPAF e recalcular `nSipafEmp`, `nSipafProd`, IDA, densidade e IOI | 209 empreendimentos reconciliados; `SUM(nSipafEmp) = 209`; ranking e changelog revisados |
+| D-002 | P0 | Separar APLs consolidados, históricos e propostas; incluir `ano_referencia`, `status`, `fonte_primaria` | Filtro ou selo de vintagem visível; decidir e documentar se a proposta entra no total principal |
+| D-003 | P1 | Resolver `Vale do Rio Gavião` e documentar a ausência de Madre de Deus no Censo | Contagem de municípios reconciliada (417 oficiais; cobertura do Censo explícita) |
+| D-004 | P1 | Confirmar vigência da PAM 2025 preliminar e documentar o recorte padrão temporário | Nota de versão e data de referência em todas as telas que usam PAM |
+| D-005 | P1 | Publicar pacote de dados (Parquet/CSV/JSON), ETL, dicionário, checksums e changelog | Pipeline reproduzível a partir dos arquivos; app consome dados versionados, não um blob no HTML |
+| D-006 | P1 | Validar com responsáveis técnicos pesos do IOI, thresholds de Oportunidades/Desafios, classificação de cadeias SIPAF e proveniência das malhas | Ata/registro de validação e notas metodológicas atualizadas |
+
+### Fase 1 — Quick wins de UI/UX (v18 — **entregue**)
+
+Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da mesma fase:
+
+- revisar textos do hero e dos cards com o time de comunicação;
+- testar a paleta com o manual de marca oficial (se houver) e com personas com daltonismo;
+- substituir os últimos estilos/hardcodes legados do CSS quando o arquivo for modularizado (Fase 4).
+
+### Fase 2 — Clareza e fluxo guiado (v18.1 · próxima · ~2–3 sprints)
+
+**Objetivo:** transformar cada aba em uma sequência “resumo → evidência → detalhe → exportação”, reduzindo esforço de interpretação.
+
+| ID | Prioridade | Iniciativa | Critério de aceite |
+| --- | --- | --- | --- |
+| UI-201 | P1 | **Resumo executivo no topo de cada aba**: 2–4 frases com o principal achado do recorte e 1–3 números-âncora | Cada aba responde “o que isso significa?” antes de mapas/tabelas; textos revisados e com fonte/período |
+| UI-202 | P1 | **Filtros ativos visíveis**: chips removíveis por filtro, contagem de resultados e botão de limpar por contexto | Usuário vê todos os recortes ativos sem abrir os selects; chip remove só o próprio filtro |
+| UI-203 | P1 | **Exportação contextual**: ação “Baixar” também no topo, com descrição do recorte e metadados (fonte, período, filtros) | Download inclui um arquivo de metadados ou cabeçalho legível; nomes de arquivo incluem recorte e data |
+| UI-204 | P1 | **Simplificar a aba Agricultura Familiar**: transformar a pilha de acordeões em navegação por tema (subabas/segmentos) e manter um único bloco expandido por vez no mobile | Menos rolagem para chegar a Produção, Certificação, Mecanização etc.; posição do tema preservada na URL |
+| UI-205 | P1 | **Estados de interface**: carregando, vazio, erro e “sem dado” com mensagens orientadas à ação | Nenhum estado vazio apenas em branco/cinza; todo estado explica o motivo e o próximo passo |
+| UI-206 | P1 | **Revisão de linguagem e jargão**: “APL”, “QL”, “IOI”, “IDA”, “PRONAMP” explicados no primeiro uso; tooltips com exemplo de leitura reescritos | Glossário acessível em qualquer tela; teste rápido de compreensão com 3–5 pessoas do público-alvo |
+| UI-207 | P2 | **Selo de confiança do dado**: componentes com período, cobertura e “prévia/consolidado”; alertas para APL histórico/proposta | Toda base tem procedência, data e status visíveis; dados marcados como preliminares quando for o caso |
+| UI-208 | P2 | **Navegação mais curta**: destacar Panorama e Produção Agrícola; agrupar AF/PRONAMP; âncora persistente da seção | Teste de árvore: 5 participantes encontram “Agroindústrias” e “Certificação SIPAF” em ≤ 2 cliques |
+
+**Métrica de saída da fase:** em teste moderado com 5 pessoas, ≥ 80% concluem “encontrar o território com maior oportunidade” e “baixar os dados de um município” sem ajuda; tempo mediano para o primeiro insight ≤ 2 min.
+
+### Fase 3 — Acessibilidade e inclusão (v19 · ~2 sprints)
+
+**Objetivo:** passar de “há recursos de acessibilidade” para **conformidade verificável** com WCAG 2.2 AA e uso real por teclado/leitor de tela.
+
+| ID | Prioridade | Iniciativa | Critério de aceite |
+| --- | --- | --- | --- |
+| A11Y-301 | P1 | Auditoria WCAG 2.2 AA com axe-core + revisão manual (teclado, zoom 200%, reflow 320 px, movimento reduzido) | Zero violações críticas/sérias; relatório versionado com data e escopo |
+| A11Y-302 | P1 | **Mapas acessíveis**: cada mapa tem resumo textual, tabela alternativa e seleção de município por combobox/busca; caminhos SVG com nome acessível | Usuário só de teclado/leitor de tela obtém a mesma informação e consegue selecionar município |
+| A11Y-303 | P1 | **Alvos de toque e controles**: alvos ≥ 44×44 px no mobile (ou exceção documentada), selects com rótulos persistentes, navegação por chips com foco visível | Medição automatizada e checklist manual; nenhum controle essencial abaixo de 24 px (mínimo 2.5.8) e meta de 44 px |
+| A11Y-304 | P1 | **Tabelas e gráficos**: cabeçalhos com escopo, ordem de foco, resumo dos dados, contraste de séries e padrões/legendas quando a cor for o único código | Leitores de tela anunciam cabeçalhos; séries distinguíveis em escala de cinza/daltonismo |
+| A11Y-305 | P2 | **Testes com pessoas**: pelo menos 3 participantes com necessidades de acessibilidade (leitor de tela, baixa visão, mobilidade) | Relatório de barreiras priorizado e correções críticas concluídas |
+| A11Y-306 | P2 | **Conteúdo e linguagem simples**: revisão de textos para leitura Clara; evitar siglas sem expansão; consistência de unidades e valores | Checklist de conteúdo aprovado; revisão de pelo menos todos os textos de ajuda e erros |
+
+**Métrica de saída:** zero violações críticas ou sérias em axe; todos os fluxos principais concluídos apenas com teclado; relatório de teste com usuários sem barreira bloqueante.
+
+### Fase 4 — Arquitetura, performance e manutenção (v19/v20 · ~2–3 sprints)
+
+**Problema:** um único arquivo de 4,7 MB mistura dados, estilos, código e imagens; cada ajuste exige manipular uma linha de 4,16 MB; o carregamento inicial paga por tudo antes de a primeira tela aparecer.
+
+| ID | Prioridade | Iniciativa | Critério de aceite |
+| --- | --- | --- | --- |
+| ENG-401 | P1 | **Separar dados do app**: `data/*.json|csv` versionados; `index.html`/JS carregam só o necessário por aba; build leve | Primeiro carregamento não baixa todas as bases; hash/versão dos dados visível; app continua estático e publicável em GitHub Pages |
+| ENG-402 | P1 | **Orçamento de performance**: medir LCP/INP/CLS em mobile 4G; lazy-load de mapas/tabelas e JSON de abas não abertas; cache e compressão | Metas propostas: LCP ≤ 2,5 s no 4G, CLS < 0,1, INP ≤ 200 ms; primeira tela funcional sem esperar as demais bases |
+| ENG-403 | P1 | **Design system mínimo**: tokens CSS documentados (cor, tipo, espaçamento, foco) e componentes reutilizáveis (KPI, card, filtro, tabela, badge) | Novos componentes nascem dos tokens; estados documentados; capturas de regressão visual |
+| ENG-404 | P2 | **Testes e CI**: smoke Playwright das rotas/filtros/download, validação de dados e link checker em pull requests; deploy automático para GitHub Pages | PR bloqueia com falha de smoke/dados; ambiente publicado versionado e com rollback simples |
+| ENG-405 | P2 | **Remover código e CSS legados** de carrossel/abas antigas; padronizar escape, acessibilidade e nomes; quebrar o JS em módulos | Sem estilos mortos evidentes; bundle analisado; documentação de arquitetura para manutenção |
+| ENG-406 | P2 | **Observabilidade ética**: página de status do snapshot, changelog de dados, contato de correção | Usuário sabe a data da última atualização e como reportar erro |
+
+**Métrica de saída:** orçamento de performance atendido em celular intermediário/4G; pipeline de PR com smoke + auditoria de dados; redução do tempo de manutenção de uma alteração simples de texto/filtro.
+
+### Fase 5 — Evolução de produto (contínua)
+
+- **Analytics de uso com privacidade:** eventos agregados e sem dados pessoais (abas visitadas, downloads por tipo, erros de console), com aviso e opção de não rastrear quando aplicável.
+- **Feedback no contexto:** botão “Este número ajudou?” ou formulário curto ao fim de cada seção, com triagem e SLA.
+- **Versionamento de bases e relatórios:** comparar anos, gerar PDF executivo do recorte e compartilhar link com estado reproduzível.
+- **Expansão de escopo somente após validação:** pecuária nos índices, novos recortes, atualização automática de PAM/CNPJ e séries históricas — cada uma exige decisão metodológica e documentação próprias.
+- **Revisão trimestral do roadmap** com base em dados de uso, feedback e dívida técnica.
+
+## 4. Matriz de priorização
+
+| | **Baixo esforço** | **Alto esforço** |
+| --- | --- | --- |
+| **Alto impacto** | v18 (feito): Visão geral estática, paleta, filtros, mobile, tabelas, a11y básica; UI-202 chips de filtro; UI-205 estados vazios | D-001/D-002 reconciliação; UI-201 resumos executivos; A11Y-302 mapas acessíveis; ENG-401/402 arquitetura e performance |
+| **Médio/baixo impacto** | Ajustes finos de textos e ícones; UI-207 selos de período | Analytics avançado; relatórios PDF; novos indicadores sem validação |
+
+Não iniciar itens de “alto esforço” de UI antes de fechar D-001, D-002 e D-005: qualquer redesign precisa render dados confiáveis.
+
+## 5. Métricas de produto e UX
+
+**Baseline técnico já medido na v18**
+
+| Métrica | v17 (observado) | v18 (observado) |
+| --- | ---: | ---: |
+| Altura do cabeçalho no desktop | 138 px | 115 px |
+| Altura do cabeçalho no mobile (390 px) | ~179 px + navegação em bloco de ~214 px | ~120 px + navegação em uma linha rolável |
+| Overflow horizontal da página em 390 px | sem overflow, mas tabelas cortadas por `overflow-x:hidden` | zero overflow; tabela PAM rola em contêiner interno (700 px) |
+| Altura da barra de filtros no mobile | várias linhas, estática | ~74 px, sticky |
+| Carrossel automático | 5 slides, 7 s cada | removido |
+| Verificações de fumaça | sem suíte | 41/41 aprovadas |
+| Tamanho do arquivo | 4,70 MB | 4,73 MB (cresceu ~30 KB com CSS/JS/docs de UI) |
+
+**Metas propostas para as próximas fases** (serão medidas após instrumentação):
+
+- **Tempo até o primeiro insight:** ≤ 2 min (teste moderado) e ≤ 20 s para reconhecer “para que serve” na primeira tela.
+- **Sucesso de tarefas-chave:** ≥ 85% para “identificar território prioritário”, “comparar uma cultura”, “baixar dados de um recorte”.
+- **Erros de interpretação:** reduzir confusão entre valor temporário e total, e entre APL consolidado e histórico.
+- **Acessibilidade:** zero violações críticas/sérias em axe; todos os fluxos por teclado; contraste ≥ 4,5:1 para texto e ≥ 3:1 para componentes/gráficos essenciais.
+- **Performance:** LCP ≤ 2,5 s em 4G mobile; peso inicial ≤ 500 KB (com dados por aba carregados sob demanda), meta a confirmar no orçamento da Fase 4.
+- **Downloads:** taxa de conclusão ≥ 90% dos cliques em “Baixar dados”; arquivos abrem corretamente no Excel/LibreOffice em pt-BR.
+- **Qualidade percebida:** CSAT pós-tarefa ≥ 4/5; pelo menos 70% dos participantes recomendariam a um colega.
+
+## 6. Fora de escopo desta primeira passada
+
+- Alterar pesos do IOI, thresholds das leituras automáticas ou classificar novamente produtos SIPAF.
+- Corrigir os dados na origem ou recalcular indicadores sem validação dos responsáveis técnicos.
+- Criar autenticação, backend, banco de dados ou atualização automática.
+- Definir identidade visual oficial, logotipo, tipografia licenciada (Gotham/Univers) ou licença do projeto.
+- Publicar o painel em um domínio ou ativar GitHub Pages sem decisão do projeto.
+
+## 7. Decisões necessárias
+
+1. Quem aprova o recálculo dos indicadores após a correção SIPAF e qual será a comunicação da mudança?
+2. APLs históricos e propostas devem continuar no total principal ou ir para um recorte “histórico/propostas”?
+3. A PAM 2025 ainda é preliminar? O padrão da aba deve ser “Total” ou permanecer “Temporária” com comparação explícita?
+4. Qual é o manual de marca oficial e a licença de uso das fontes/malhas geográficas?
+5. Quem são os usuários prioritários e quais tarefas serão medidas no primeiro teste moderado?
+
+---
+
+### Próximo ciclo sugerido (2 semanas)
+
+1. Validar D-001 e D-002 com os responsáveis técnicos e registrar decisão.
+2. Implementar UI-202 (chips de filtros ativos) e UI-205 (estados vazios) como primeiro incremento v18.1.
+3. Rodar um teste rápido de árvore e de primeira impressão com 3–5 pessoas.
+4. Abrir backlog técnico da Fase 4 com orçamento de performance e definição do pipeline de dados.
