@@ -2,7 +2,7 @@
 
 Painel territorial do **Projeto Expansão SENAI CIMATEC Sertão** para leitura integrada da agroindústria e da agricultura familiar na Bahia. Reúne produção agrícola, Censo Agropecuário, certificação SIPAF, Arranjos Produtivos Locais (APLs), orgânicos e estabelecimentos agroindustriais em uma aplicação web autocontida.
 
-[Repositório no GitHub](https://github.com/NEI-Senai-Cimatec/expansao-certao) · [Abrir o painel](index.html) · [Dados e origens](docs/DADOS_E_ORIGENS.md) · [Roadmap de UI/UX](docs/ROADMAP_UI_UX.md) · [Paleta](docs/PALETA.md)
+[Repositório no GitHub](https://github.com/NEI-Senai-Cimatec/expansao-sertao) · [Abrir o painel](index.html) · [Dados e origens](docs/DADOS_E_ORIGENS.md) · [Roadmap de UI/UX](docs/ROADMAP_UI_UX.md) · [Paleta](docs/PALETA.md)
 
 ![Prévia da Visão geral do painel em desktop](docs/img/overview-desktop.png)
 
