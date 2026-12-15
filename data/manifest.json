@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "datasetVersion": "2026.12.15-v1",
+  "name": "Expansão Sertão · painel de inteligência territorial",
+  "generatedAt": "2026-12-15",
+  "source": {
+    "rawSnapshot": "data/raw/snapshot-2026-12-15.json",
+    "rawSha256": "2f7a95ba99d7e4ff80d57ca00c0f1c7952791f4049cfffad3313f187db07762c",
+    "rawBytes": 4195903,
+    "originalHtml": "index.html (v18, antes da extração)",
+    "originalHtmlSha256": "0c3a2926dd6fc97b678f5a9ea20853221567168498e7a0fbc26a5dfa3bca20f5",
+    "note": "O snapshot bruto é o texto JSON exato que estava embutido na v18; as camadas curadas são derivadas dele por scripts/build_data.mjs."
+  },
+  "build": {
+    "script": "scripts/build_data.mjs",
+    "deterministic": true,
+    "integrity": {
+      "algorithm": "sha256",
+      "encoding": "hex",
+      "verifiedInClient": true
+    }
+  },
+  "runtime": {
+    "manifest": "data/manifest.json",
+    "tabs": {
+      "sobre": [
+        "core"
+      ],
+      "panorama": [
+        "geo",
+        "panorama",
+        "apls",
+        "sipaf",
+        "pam",
+        "censo",
+        "organicos",
+        "emp-core"
+      ],
+      "pam": [
+        "geo",
+        "pam"
+      ],
+      "apls": [
+        "geo",
+        "apls"
+      ],
+      "sipaf": [
+        "geo",
+        "sipaf",
+        "censo"
+      ],
+      "emp": [
+        "geo",
+        "emp-core",
+        "emp-list"
+      ]
+    }
+  },
+  "curation": {
+    "territoryAliases": {
+      "Semi-Árido Nordeste II": "Semiárido Nordeste II",
+      "Médio Rio das Contas": "Médio Rio de Contas",
+      "Metropolitana de Salvador": "Metropolitano de Salvador"
+    },
+    "cropAliases": {
+      "Algodão herbáceo (em c...": "Algodão herbáceo (em caroço)",
+      "Algodão arbóreo (em ca...": "Algodão arbóreo (em caroço)",
+      "Borracha (látex coagul...": "Borracha (látex coagulado)",
+      "Chá-da-índia (folha ve...": "Chá-da-índia (folha verde)"
+    },
+    "aplStatusCounts": {
+      "consolidado": 52,
+      "historico": 38,
+      "proposta": 1
+    },
+    "nonOfficialLocations": [
+      "Vale do Rio Gavião"
+    ],
+    "changedTerritories": [
+      {
+        "territorio": "Semiárido Nordeste II",
+        "antes": {
+          "ioi": 37.1,
+          "ida": 0.22,
+          "densidade": 10,
+          "nSipafEmp": 0,
+          "nSipafProd": 0
+        },
+        "depois": {
+          "ioi": 46,
+          "ida": 0.83,
+          "densidade": 45,
+          "nSipafEmp": 11,
+          "nSipafProd": 119
+        }
+      },
+      {
+        "territorio": "Metropolitano de Salvador",
+        "antes": {
+          "ioi": 14.4,
+          "ida": 0.15,
+          "densidade": 3,
+          "nSipafEmp": 0,
+          "nSipafProd": 0
+        },
+        "depois": {
+          "ioi": 19.2,
+          "ida": 0.62,
+          "densidade": 23,
+          "nSipafEmp": 6,
+          "nSipafProd": 75
+        }
+      },
+      {
+        "territorio": "Médio Rio de Contas",
+        "antes": {
+          "ioi": 36.9,
+          "ida": 0.13,
+          "densidade": 3,
+          "nSipafEmp": 0,
+          "nSipafProd": 0
+        },
+        "depois": {
+          "ioi": 38.5,
+          "ida": 0.25,
+          "densidade": 10,
+          "nSipafEmp": 2,
+          "nSipafProd": 12
+        }
+      }
+    ],
+    "rules": [
+      "Normalizar aliases SIPAF para a lista oficial de territórios.",
+      "Recalcular nSipafEmp, nSipafProd, IDA, densidade e IOI conforme fórmula documentada; manter pesos do IOI.",
+      "Separar municípios oficiais de localidades não oficiais nos APLs; manter todos os registros no catálogo.",
+      "Adicionar status e vintagem aos APLs sem remover registros.",
+      "Renomear culturas PAM truncadas nas camadas curadas; preservar o bruto."
+    ]
+  },
+  "referenceFiles": {
+    "territoryAliases": "data/reference/territory-aliases.json",
+    "cropLabels": "data/reference/crop-labels.json",
+    "aplStatus": "data/reference/apl-status.json"
+  },
+  "layers": {
+    "core": {
+      "path": "data/curated/v1/core.json",
+      "description": "Listas oficiais, de-para territorial e sumário pré-agregado para a Visão geral",
+      "records": {
+        "municipalities": 417,
+        "territories": 27
+      },
+      "bytes": 30862,
+      "gzipBytes": 8765,
+      "sha256": "2fc254a997749b637ed7983c989d0cec3ba8da94587b4dd697b40755abc1a8a6"
+    },
+    "geo": {
+      "path": "data/curated/v1/geo.json",
+      "description": "Malhas municipais, contornos territoriais e índices de mapa",
+      "records": {
+        "municipalitiesGeo": 417,
+        "territoriesGeo": 27
+      },
+      "bytes": 229931,
+      "gzipBytes": 61011,
+      "sha256": "45ec71ab5e6e29dfb5f235087deee15d883fb92ff3af4b29a548ff53c6a0c8b1"
+    },
+    "apls": {
+      "path": "data/curated/v1/apls.json",
+      "description": "APLs curados com status, vintagem e localidades não oficiais separadas",
+      "records": {
+        "apls": 91
+      },
+      "bytes": 67765,
+      "gzipBytes": 9029,
+      "sha256": "022b66defea1283e4e3ab589172e91f87b021e5d738b4e1d41214b856b19b166"
+    },
+    "sipaf": {
+      "path": "data/curated/v1/sipaf.json",
+      "description": "Produtos certificados SIPAF com territórios canônicos",
+      "records": {
+        "productRecords": 2550,
+        "enterprises": 209
+      },
+      "bytes": 443135,
+      "gzipBytes": 34852,
+      "sha256": "2c447ee9e34ea999390ba230f74de59705bc793a7755cbf69c4bd2ddbf08977d"
+    },
+    "pam": {
+      "path": "data/curated/v1/pam.json",
+      "description": "PAM 2025 temporária e permanente com nomes de culturas canônicos",
+      "records": {
+        "tempMunicipalities": 417,
+        "permMunicipalities": 417
+      },
+      "bytes": 1128651,
+      "gzipBytes": 79232,
+      "sha256": "5c6150cdc7db4012da28559fca9dfd07ba5f4494a8b957969976a0b198736902"
+    },
+    "censo": {
+      "path": "data/curated/v1/censo.json",
+      "description": "Censo Agropecuário 2017 por município e recorte",
+      "records": {
+        "municipalities": 416,
+        "cuts": 3
+      },
+      "bytes": 631202,
+      "gzipBytes": 134767,
+      "sha256": "9def9616dc47cec8649a9a7db0afdc668194d0c0ca307ff4ce46e8bd27861ce7"
+    },
+    "organicos": {
+      "path": "data/curated/v1/organicos.json",
+      "description": "Associações e cooperativas do CNPO",
+      "records": {
+        "organizations": 7
+      },
+      "bytes": 4041,
+      "gzipBytes": 1357,
+      "sha256": "52557500452e4c3513c5182bdb3a72d948d4b53c0ef57e30e227bccc8e841bc7"
+    },
+    "panorama": {
+      "path": "data/curated/v1/panorama.json",
+      "description": "Agregados territoriais reconciliados (IOI, IDA e componentes) e área plantada/valor por município",
+      "records": {
+        "territories": 27
+      },
+      "bytes": 40923,
+      "gzipBytes": 9988,
+      "sha256": "bd1ccac188ffacfdcdb9e876b36dc98a30a053db56210863f8dd48672decb75b"
+    },
+    "emp-core": {
+      "path": "data/curated/v1/emp-core.json",
+      "description": "Metadados, CNAEs e agregados do CNPJ (sem a lista nominal)",
+      "records": {
+        "establishments": 11913,
+        "aggRows": 6443
+      },
+      "bytes": 150719,
+      "gzipBytes": 25797,
+      "sha256": "27d82cf2de947ae6a021a8c5749845426bce16023f217e68ac202e1f6772ceeb"
+    },
+    "emp-list": {
+      "path": "data/curated/v1/emp-list.json",
+      "description": "Lista nominal dos estabelecimentos agroindustriais ativos",
+      "records": {
+        "establishments": 11913
+      },
+      "bytes": 1145881,
+      "gzipBytes": 341510,
+      "sha256": "e3d3ebc126055cb3be8039ce511bba28eab18ec72aea8fe2d1e0c1bebb9b8463"
+    }
+  },
+  "changelog": "data/CHANGELOG.md"
+}

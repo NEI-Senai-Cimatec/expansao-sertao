@@ -142,3 +142,16 @@ As rampas são usadas com legenda numérica e rótulos; a cor não é o único c
 - **universidadesenaicimatec.edu.br**: página inicial e `https://www.universidadesenaicimatec.edu.br/wp-content/cache/minify/13a32.css` (classes `bg-blue`, `bg-blue-2`, `info-cards`, `footer2`, `btn-yellow-full`, `link-info-card`, `btn-header`, etc.).
 - **Limitações:** a leitura é de um snapshot público e não substitui o manual de marca. Não foi possível confirmar se os sites usam versões atualizadas de tokens em componentes dinâmicos não presentes no HTML/CSS baixado. Não houve teste formal de daltonismo nem validação com a equipe de marca.
 - **Próximos passos:** validar a paleta com marca/comunicação; rodar um teste de contraste automatizado em todas as rotas; testar as rampas com simulação de deficiência de visão de cores; se o projeto adotar fonte oficial, incorporar uma fonte licenciada (ou usar uma pilha segura como a atual: Inter/Segoe UI/system-ui).
+
+## 8. Atualização v19 — novos componentes sem novos tokens de marca
+
+Os componentes introduzidos na v19 (chips de filtros ativos, estado de carregamento/erro, selo de versão dos dados, segmentos e selos de status/vintagem dos APLs) reutilizam os tokens já definidos na seção 5:
+
+- **Filtros ativos:** `--navy` no texto, `--blue` na borda de apoio e `#EEF6FD`/`#E2F0FA` (derivados claros da família azul) nos fundos. O “×” usa `--blue` sobre branco e inverte para `--navy`/branco no hover.
+- **Carregamento:** borda `--line`, indicador `--blue`, texto `--ink`/`--muted`. O spinner é decorativo e desaparece em `prefers-reduced-motion`.
+- **Erro:** borda lateral e título em `--bad` (#B42318), com fundo levemente tintado; o botão “Tentar novamente” usa `--navy` ou contorno `--blue`.
+- **Selo de dados:** fundo `#F6FAFD` da família azul clara, borda `--line`, texto `--muted` e link `--blue`.
+- **Status dos APLs:** `Consolidado` usa o token semântico de sucesso `--good`; `Histórico`, o token de alerta `--warn`; `Proposta`, o token de perigo `--bad`. Os fundos são tints de baixa opacidade das mesmas cores, e o texto nunca depende só da cor (há rótulo textual e `aria-pressed` nos filtros).
+- **Alvos de toque:** os botões de informação passaram de 20 px para **24×24 px** (WCAG 2.5.8), mantendo a mesma aparência circular e contraste. O logotipo principal foi apenas recomprimido para WebP; suas cores não foram alteradas.
+
+A auditoria automatizada axe-core 4.10.2 não encontrou violações de contraste ou de alvo nas regras WCAG A/AA testadas nos 14 estados da v19 (ver [README](../README.md) e [ARQUITETURA_DADOS.md](ARQUITETURA_DADOS.md)).

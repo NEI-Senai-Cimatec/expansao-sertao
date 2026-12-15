@@ -1,10 +1,10 @@
 # Roadmap inicial de UI/UX — Painel Expansão CIMATEC Sertão
 
-**Versão:** 1.0 · 15/12/2026
+**Versão:** 1.1 · 15/12/2026
 
-**Escopo:** experiência do painel web autocontido, não do modelo analítico.
+**Escopo:** experiência do painel web estático e da camada de dados que o alimenta.
 
-**Estado de partida:** linha de base v17 preservada no primeiro commit; primeira passada v18 entregue nesta branch.
+**Estado atual:** v17 preservada no histórico; v18 (quick wins de UI) e v19 (dados versionados, performance, UI-202/UI-205/UI-207 parcial) entregues na branch `main`.
 
 ## 1. Norte e princípios
 
@@ -48,6 +48,19 @@ Princípios de decisão:
 
 **Evidência da v18:** 41/41 verificações automatizadas aprovadas; 0 erro de console; sem overflow horizontal em 360, 390, 768, 1024, 1440 e 1920 px.
 
+### 2.3 O que a v19 entregou
+
+| ID | Entrega | Evidência |
+| --- | --- | --- |
+| **D-001 / D-003 / D-005 / D-009** | SIPAF reconciliado e indicadores recalculados; localidade não oficial separada; snapshot bruto + 10 camadas versionadas + ETL determinístico + manifesto com SHA-256/gzip + changelog; rótulos PAM canônicos | `data/CHANGELOG.md`, `data/manifest.json`, `scripts/audit_data.mjs` 32/32, `scripts/verify_data.mjs` |
+| **D-002 mitigado / UI-207 parcial** | Status, vintagem e origem primária nos APLs; filtro por status na aba; selo de versão do dataset no rodapé e na Visão geral; PAM marcada como preliminar | QA Playwright: 52/38/1; filtro Propostas = 1; linhas com selos e chips |
+| **UI-202** | Chips removíveis para todos os filtros ativos (globais e locais), contador de resultados nos segmentos e limpeza individual; status APL persistido no hash | QA Playwright: remoção de território, município, cultura, busca, status, atividade e CNAE sem afetar os demais filtros |
+| **UI-205** | Estados de carregamento com `aria-busy`, erro de rede/hash com “Tentar novamente”, estado vazio de tabela com orientação de próximo passo e retry testado | QA Playwright: rota suspensa, HTTP 500, hash adulterado e recuperação |
+| **ENG-401 / ENG-402 (parcial)** | `DATA` fora do HTML; CSS/JS/imagens em `assets/`; carregamento sob demanda por aba via manifesto; orçamento e verificação de peso; `emp-list` fora da Visão geral/PAM/APLs | Visão geral: 318,1 KB / 121,3 KB gzip (antes: 4,73 MB em um arquivo); PAM em contexto novo carrega só core+geo+pam |
+| **Acessibilidade (avanço)** | Botões de informação 24×24 px; regiões roláveis alcançáveis por teclado; expansão de bloco SIPAF e estado vazio EMP incluídos no teste | axe-core: 14 estados (7 abas × desktop/mobile) sem violações A/AA testadas |
+
+**Evidência da v19:** 66/66 verificações Playwright; 32/32 de domínio; verificador de integridade/orçamento aprovado. Detalhes em [ARQUITETURA_DADOS.md](ARQUITETURA_DADOS.md).
+
 ## 3. Roadmap por fases
 
 As durações são **estimativas relativas** para uma pessoa desenvolvedora com apoio de design/conteúdo; devem ser replanejadas após a Fase 0.
@@ -65,6 +78,8 @@ Sem isso, o restante do roadmap só embeleza uma base com perguntas abertas. Os 
 | D-005 | P1 | Publicar pacote de dados (Parquet/CSV/JSON), ETL, dicionário, checksums e changelog | Pipeline reproduzível a partir dos arquivos; app consome dados versionados, não um blob no HTML |
 | D-006 | P1 | Validar com responsáveis técnicos pesos do IOI, thresholds de Oportunidades/Desafios, classificação de cadeias SIPAF e proveniência das malhas | Ata/registro de validação e notas metodológicas atualizadas |
 
+**Status em 15/12/2026:** D-001, D-003, D-005 e D-009 entregues na v19; D-002 mitigado por status/vintage e filtro, com a decisão de futuro metodológico em D-006; D-004 parcialmente mitigado por rótulos explícitos (vigência externa ainda a confirmar); D-006 pendente de validação com os responsáveis técnicos.
+
 ### Fase 1 — Quick wins de UI/UX (v18 — **entregue**)
 
 Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da mesma fase:
@@ -73,7 +88,7 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 - testar a paleta com o manual de marca oficial (se houver) e com personas com daltonismo;
 - substituir os últimos estilos/hardcodes legados do CSS quando o arquivo for modularizado (Fase 4).
 
-### Fase 2 — Clareza e fluxo guiado (v18.1 · próxima · ~2–3 sprints)
+### Fase 2 — Clareza e fluxo guiado (iniciada na v19 · ~2–3 sprints)
 
 **Objetivo:** transformar cada aba em uma sequência “resumo → evidência → detalhe → exportação”, reduzindo esforço de interpretação.
 
@@ -88,9 +103,11 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 | UI-207 | P2 | **Selo de confiança do dado**: componentes com período, cobertura e “prévia/consolidado”; alertas para APL histórico/proposta | Toda base tem procedência, data e status visíveis; dados marcados como preliminares quando for o caso |
 | UI-208 | P2 | **Navegação mais curta**: destacar Panorama e Produção Agrícola; agrupar AF/PRONAMP; âncora persistente da seção | Teste de árvore: 5 participantes encontram “Agroindústrias” e “Certificação SIPAF” em ≤ 2 cliques |
 
+**Status v19:** UI-202 e UI-205 entregues; UI-207 parcialmente entregue (versão do dataset, status/vintage APL, PAM preliminar). Permanecem UI-201, UI-203, UI-204, UI-206, UI-208 e a parte de contagem/escopo de UI-202.
+
 **Métrica de saída da fase:** em teste moderado com 5 pessoas, ≥ 80% concluem “encontrar o território com maior oportunidade” e “baixar os dados de um município” sem ajuda; tempo mediano para o primeiro insight ≤ 2 min.
 
-### Fase 3 — Acessibilidade e inclusão (v19 · ~2 sprints)
+### Fase 3 — Acessibilidade e inclusão (próxima · ~2 sprints)
 
 **Objetivo:** passar de “há recursos de acessibilidade” para **conformidade verificável** com WCAG 2.2 AA e uso real por teclado/leitor de tela.
 
@@ -103,9 +120,11 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 | A11Y-305 | P2 | **Testes com pessoas**: pelo menos 3 participantes com necessidades de acessibilidade (leitor de tela, baixa visão, mobilidade) | Relatório de barreiras priorizado e correções críticas concluídas |
 | A11Y-306 | P2 | **Conteúdo e linguagem simples**: revisão de textos para leitura Clara; evitar siglas sem expansão; consistência de unidades e valores | Checklist de conteúdo aprovado; revisão de pelo menos todos os textos de ajuda e erros |
 
+**Status v19:** avanço em A11Y-303 (alvos de informação 24×24 px) e A11Y-304 (regiões roláveis acessíveis por teclado); axe-core 4.10.2 sem violações nos 14 estados testados. Permanecem auditoria manual com leitor de tela, zoom/reflow completo, mapas acessíveis, testes com pessoas e revisão de linguagem.
+
 **Métrica de saída:** zero violações críticas ou sérias em axe; todos os fluxos principais concluídos apenas com teclado; relatório de teste com usuários sem barreira bloqueante.
 
-### Fase 4 — Arquitetura, performance e manutenção (v19/v20 · ~2–3 sprints)
+### Fase 4 — Arquitetura, performance e manutenção (iniciada na v19 · restante em ~2–3 sprints)
 
 **Problema:** um único arquivo de 4,7 MB mistura dados, estilos, código e imagens; cada ajuste exige manipular uma linha de 4,16 MB; o carregamento inicial paga por tudo antes de a primeira tela aparecer.
 
@@ -117,6 +136,8 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 | ENG-404 | P2 | **Testes e CI**: smoke Playwright das rotas/filtros/download, validação de dados e link checker em pull requests; deploy automático para GitHub Pages | PR bloqueia com falha de smoke/dados; ambiente publicado versionado e com rollback simples |
 | ENG-405 | P2 | **Remover código e CSS legados** de carrossel/abas antigas; padronizar escape, acessibilidade e nomes; quebrar o JS em módulos | Sem estilos mortos evidentes; bundle analisado; documentação de arquitetura para manutenção |
 | ENG-406 | P2 | **Observabilidade ética**: página de status do snapshot, changelog de dados, contato de correção | Usuário sabe a data da última atualização e como reportar erro |
+
+**Status v19:** ENG-401 entregue (dados versionados + camadas sob demanda + app estático funcional em HTTP); ENG-402 parcialmente entregue (orçamento inicial medido e aprovado: 318,1 KB / 121,3 KB gzip; falta medir LCP/INP/CLS em campo e otimizações finas); ENG-406 parcial (changelog, manifesto e selo de versão; falta página de status/contato de correção); ENG-405 parcial (assets separados; CSS legado permanece). ENG-403 e ENG-404 seguem pendentes.
 
 **Métrica de saída:** orçamento de performance atendido em celular intermediário/4G; pipeline de PR com smoke + auditoria de dados; redução do tempo de manutenção de uma alteração simples de texto/filtro.
 
@@ -132,24 +153,26 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 
 | | **Baixo esforço** | **Alto esforço** |
 | --- | --- | --- |
-| **Alto impacto** | v18 (feito): Visão geral estática, paleta, filtros, mobile, tabelas, a11y básica; UI-202 chips de filtro; UI-205 estados vazios | D-001/D-002 reconciliação; UI-201 resumos executivos; A11Y-302 mapas acessíveis; ENG-401/402 arquitetura e performance |
-| **Médio/baixo impacto** | Ajustes finos de textos e ícones; UI-207 selos de período | Analytics avançado; relatórios PDF; novos indicadores sem validação |
+| **Alto impacto** | Feito: v18 (quick wins de UI), D-001/D-003/D-009, UI-202, UI-205, ENG-401 e base de ENG-402 | Próximo: UI-201 resumos executivos, UI-203 exportação contextual, A11Y-302 mapas acessíveis, ENG-404 (CI), aprofundar ENG-403/405 |
+| **Médio/baixo impacto** | Feito: UI-207 (versão, status/vintage APL, PAM preliminar); ajustes de textos e ícones | Analytics avançado; relatórios PDF; novos indicadores sem validação; D-008 (proveniência geo) |
 
-Não iniciar itens de “alto esforço” de UI antes de fechar D-001, D-002 e D-005: qualquer redesign precisa render dados confiáveis.
+Itens de “alto esforço” de UI agora podem avançar sobre dados versionados; decisões que alterem o significado dos índices continuam condicionadas a D-006.
 
 ## 5. Métricas de produto e UX
 
-**Baseline técnico já medido na v18**
+**Baseline técnico medido**
 
-| Métrica | v17 (observado) | v18 (observado) |
-| --- | ---: | ---: |
-| Altura do cabeçalho no desktop | 138 px | 115 px |
-| Altura do cabeçalho no mobile (390 px) | ~179 px + navegação em bloco de ~214 px | ~120 px + navegação em uma linha rolável |
-| Overflow horizontal da página em 390 px | sem overflow, mas tabelas cortadas por `overflow-x:hidden` | zero overflow; tabela PAM rola em contêiner interno (700 px) |
-| Altura da barra de filtros no mobile | várias linhas, estática | ~74 px, sticky |
-| Carrossel automático | 5 slides, 7 s cada | removido |
-| Verificações de fumaça | sem suíte | 41/41 aprovadas |
-| Tamanho do arquivo | 4,70 MB | 4,73 MB (cresceu ~30 KB com CSS/JS/docs de UI) |
+| Métrica | v17 (observado) | v18 (observado) | v19 (observado) |
+| --- | ---: | ---: | ---: |
+| Altura do cabeçalho no desktop | 138 px | 115 px | 115 px |
+| Altura do cabeçalho no mobile (390 px) | ~179 px + navegação em bloco de ~214 px | ~120 px + navegação em uma linha rolável | ~120 px + navegação rolável |
+| Overflow horizontal da página em 390 px | sem overflow, mas tabelas cortadas | zero overflow; tabela PAM rola em contêiner interno | zero overflow também com chips ativos |
+| Altura da barra de filtros no mobile | várias linhas, estática | ~74 px, sticky | ~74 px sem chips; ~112 px com um chip ativo |
+| Carrossel automático | 5 slides, 7 s cada | removido | removido |
+| Verificações de fumaça | sem suíte | 41/41 | 66/66 Playwright + 32/32 domínio |
+| Peso inicial / entrada | arquivo único de 4,70 MB | arquivo único de 4,73 MB | 318,1 KB (121,3 KB gzip) até a Visão geral; camadas sob demanda |
+| Dados carregados ao abrir a Visão geral | 4,16 MB de JSON inline | 4,16 MB de JSON inline | apenas `core` (30,9 KB / 8,6 KB gzip) + manifesto |
+| Camadas com hash conferido no cliente | não havia | não havia | 10/10 quando Web Crypto disponível |
 
 **Metas propostas para as próximas fases** (serão medidas após instrumentação):
 
@@ -157,22 +180,22 @@ Não iniciar itens de “alto esforço” de UI antes de fechar D-001, D-002 e D
 - **Sucesso de tarefas-chave:** ≥ 85% para “identificar território prioritário”, “comparar uma cultura”, “baixar dados de um recorte”.
 - **Erros de interpretação:** reduzir confusão entre valor temporário e total, e entre APL consolidado e histórico.
 - **Acessibilidade:** zero violações críticas/sérias em axe; todos os fluxos por teclado; contraste ≥ 4,5:1 para texto e ≥ 3:1 para componentes/gráficos essenciais.
-- **Performance:** LCP ≤ 2,5 s em 4G mobile; peso inicial ≤ 500 KB (com dados por aba carregados sob demanda), meta a confirmar no orçamento da Fase 4.
+- **Performance:** orçamento inicial já atendido (318,1 KB sem compressão / 121,3 KB gzip; meta era ≤ 500/200 KB). Próxima meta: medir e manter LCP ≤ 2,5 s em 4G mobile, CLS < 0,1 e INP ≤ 200 ms com dados reais de campo.
 - **Downloads:** taxa de conclusão ≥ 90% dos cliques em “Baixar dados”; arquivos abrem corretamente no Excel/LibreOffice em pt-BR.
 - **Qualidade percebida:** CSAT pós-tarefa ≥ 4/5; pelo menos 70% dos participantes recomendariam a um colega.
 
 ## 6. Fora de escopo desta primeira passada
 
 - Alterar pesos do IOI, thresholds das leituras automáticas ou classificar novamente produtos SIPAF.
-- Corrigir os dados na origem ou recalcular indicadores sem validação dos responsáveis técnicos.
+- Validar/rebaixar novamente as bases externas ou alterar o significado dos índices sem participação dos responsáveis técnicos (as correções de integridade D-001/D-002/D-003/D-009 já estão documentadas no changelog).
 - Criar autenticação, backend, banco de dados ou atualização automática.
 - Definir identidade visual oficial, logotipo, tipografia licenciada (Gotham/Univers) ou licença do projeto.
 - Publicar o painel em um domínio ou ativar GitHub Pages sem decisão do projeto.
 
 ## 7. Decisões necessárias
 
-1. Quem aprova o recálculo dos indicadores após a correção SIPAF e qual será a comunicação da mudança?
-2. APLs históricos e propostas devem continuar no total principal ou ir para um recorte “histórico/propostas”?
+1. Quem valida e comunica a mudança de IOI/IDA já registrada em `2026.12.15-v1`, e qual é o canal de comunicação aos usuários do painel?
+2. APLs históricos e propostas devem continuar no total principal ou, em uma futura versão dos índices, restringir o cálculo aos consolidados?
 3. A PAM 2025 ainda é preliminar? O padrão da aba deve ser “Total” ou permanecer “Temporária” com comparação explícita?
 4. Qual é o manual de marca oficial e a licença de uso das fontes/malhas geográficas?
 5. Quem são os usuários prioritários e quais tarefas serão medidas no primeiro teste moderado?
@@ -181,7 +204,7 @@ Não iniciar itens de “alto esforço” de UI antes de fechar D-001, D-002 e D
 
 ### Próximo ciclo sugerido (2 semanas)
 
-1. Validar D-001 e D-002 com os responsáveis técnicos e registrar decisão.
-2. Implementar UI-202 (chips de filtros ativos) e UI-205 (estados vazios) como primeiro incremento v18.1.
-3. Rodar um teste rápido de árvore e de primeira impressão com 3–5 pessoas.
-4. Abrir backlog técnico da Fase 4 com orçamento de performance e definição do pipeline de dados.
+1. Validar D-004/D-006 com os responsáveis técnicos e registrar a comunicação da mudança SIPAF.
+2. Implementar UI-201 (resumo executivo por aba) e UI-203 (exportação contextual com metadados) como incremento v19.1.
+3. Rodar teste rápido de árvore/primeira impressão com 3–5 pessoas e revisar linguagem (UI-206/UI-208).
+4. Configurar CI (build determinístico + audit_data + verify_data + smoke Playwright) e medir LCP/INP/CLS em 4G.

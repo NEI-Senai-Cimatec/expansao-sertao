@@ -1,144 +1,160 @@
-# Expansão Certão · Painel de Inteligência Territorial
+# Expansão Sertão · Painel de Inteligência Territorial
 
-Painel territorial do **Projeto Expansão SENAI CIMATEC Sertão** para leitura integrada da agroindústria e da agricultura familiar na Bahia. Reúne produção agrícola, Censo Agropecuário, certificação SIPAF, Arranjos Produtivos Locais (APLs), orgânicos e estabelecimentos agroindustriais em uma aplicação web autocontida.
+Painel territorial do **Projeto Expansão SENAI CIMATEC Sertão** para leitura integrada da agroindústria e da agricultura familiar na Bahia. O projeto reúne produção agrícola, Censo Agropecuário, certificação SIPAF, Arranjos Produtivos Locais (APLs), orgânicos e estabelecimentos agroindustriais.
 
-[Repositório no GitHub](https://github.com/NEI-Senai-Cimatec/expansao-sertao) · [Abrir o painel](index.html) · [Dados e origens](docs/DADOS_E_ORIGENS.md) · [Roadmap de UI/UX](docs/ROADMAP_UI_UX.md) · [Paleta](docs/PALETA.md)
+[Repositório no GitHub](https://github.com/NEI-Senai-Cimatec/expansao-sertao) · [Abrir o painel](index.html) · [Dados e origens](docs/DADOS_E_ORIGENS.md) · [Arquitetura de dados](docs/ARQUITETURA_DADOS.md) · [Roadmap de UI/UX](docs/ROADMAP_UI_UX.md) · [Paleta](docs/PALETA.md) · [Changelog dos dados](data/CHANGELOG.md)
 
 ![Prévia da Visão geral do painel em desktop](docs/img/overview-desktop.png)
 
 ## Visão geral
 
-O painel foi desenhado para apoiar a resposta a três perguntas: **onde há escala produtiva**, **quem já está organizado** e **onde faltam etapas de beneficiamento ou diferenciação**. Ele é uma ferramenta de diagnóstico e priorização; os índices não são previsões de retorno financeiro.
-
-O projeto está organizado em cinco frentes de dados e uma camada de síntese:
+O painel ajuda a responder três perguntas: **onde há escala produtiva**, **quem já está organizado** e **onde faltam etapas de beneficiamento ou diferenciação**. É uma ferramenta de diagnóstico e priorização — os índices não são previsões de retorno financeiro.
 
 | Área | O que responde | Principais recursos |
 | --- | --- | --- |
-| **Panorama & Oportunidades** | Quais territórios combinaram escala, lacuna de processamento e base institucional? | Ranking dos 27 Territórios de Identidade, IOI, IDA, Oportunidade de Verticalização, mapa e leitura automática de oportunidades e desafios |
-| **Produção Agrícola** | Quais culturas têm valor, área e especialização em cada município? | PAM 2025 (lavouras temporárias e permanentes), mapas, rankings, tabela por município e Quociente Locacional (QL) |
+| **Panorama & Oportunidades** | Quais territórios combinam escala, lacuna de processamento e base institucional? | Ranking dos 27 Territórios de Identidade, IOI, IDA, Oportunidade de Verticalização, mapa e leitura de oportunidades e desafios |
+| **Produção Agrícola** | Quais culturas têm valor, área e especialização em cada município? | PAM 2025 (temporária e permanente), mapas, rankings, tabela por município e Quociente Locacional (QL) |
 | **Agricultura familiar e médio produtor rural** | Qual é o público, o que produz e em que condições? | Censo Agropecuário 2017 (total, agricultura familiar e PRONAMP) e Certificação SIPAF 2026 |
-| **Arranjos Produtivos Locais** | Onde as cadeias já estão organizadas e quem são os interlocutores? | 91 APLs, mapa de abrangência, atividades econômicas, municípios e produtos/serviços |
+| **Arranjos Produtivos Locais** | Onde as cadeias já estão organizadas e quem são os interlocutores? | 91 APLs com status e vintagem, mapa de abrangência, atividades econômicas, municípios e produtos/serviços |
 | **Agroindústrias** | Quantos e quais estabelecimentos agroindustriais ativos existem? | Base CNPJ de outubro/2026 por município, CNAE, porte e natureza jurídica, com busca e nota de limpeza |
 | **Orgânicos (dentro do Panorama)** | Onde há associações e cooperativas de orgânicos? | 7 organizações do CNPO usadas no componente de Diferenciação do IOI |
 
-Recursos transversais: filtros por território e município; busca por itens/produtos nas abas de APLs e certificação; seleção por mapa, barra ou linha de tabela; estado do recorte no hash da URL; textos de “como interpretar”; e download dos dados filtrados em CSV.
+Recursos transversais: filtros por território e município; chips removíveis para todos os filtros ativos; busca por itens/produtos; seleção por mapa, barra ou linha de tabela; estado do recorte no hash da URL; textos de “como interpretar”; download dos dados filtrados em CSV; e estados de carregamento, erro e vazio com orientação de próximo passo.
 
-## Como abrir
+## Como executar
 
-Não há build, servidor ou dependência externa em tempo de execução. Basta abrir [index.html](index.html) em um navegador moderno.
+A partir da v19, os dados ficam versionados em `data/` e são carregados por `fetch`, com verificação de integridade. Por isso o painel deve ser servido por **HTTP(S)** — o que já ocorre no GitHub Pages ou em qualquer host estático. Abrir `index.html` diretamente por `file://` mostra um painel explicando como subir um servidor local.
 
 ```powershell
-# Opcional: servir localmente na porta 8000
+# Na raiz do repositório
 python -m http.server 8000
 # depois abra http://localhost:8000/
 ```
 
-O arquivo é autocontido: CSS, JavaScript, logotipos, geometrias e dados estão embutidos. O hash da URL preserva o recorte, por exemplo `index.html#pam?tipo=temp&terr=...&cult=...` (o parâmetro `terr` usa o nome do território).
+Não há build, backend ou dependência externa em tempo de execução. Para publicar no GitHub Pages, basta servir a raiz do repositório com `index.html` como entrada. O estado do recorte fica no hash da URL (por exemplo, `#pam?tipo=perm&cult=...`).
 
-## Números de referência do snapshot atual
+## Arquitetura de dados, rastreabilidade e performance
 
-| Indicador | Valor | Observação |
-| --- | ---: | --- |
-| Territórios de Identidade | 27 | Cobertura estadual |
-| Municípios oficiais | 417 | Granularidade municipal dos mapas |
-| Valor da produção agrícola — PAM 2025 | R$ 56,2 bi | Lavouras temporárias (R$ 34,6 bi) + permanentes (R$ 21,6 bi), em valores correntes |
-| Estabelecimentos agroindustriais ativos | 11.913 | CNPJ, outubro/2026, em 411 municípios |
-| Estabelecimentos rurais — Censo 2017 | 762.848 | Agricultura familiar: 593.411 (77,8%); PRONAMP: 168.943 |
-| Empreendimentos com SIPAF | 209 | 2.550 registros produto × empreendimento, em 111 municípios |
-| APLs agroindustriais | 91 | 52 do cadastro de 2022; os demais vêm de bases e estudos de períodos anteriores |
-| Associações e cooperativas de orgânicos | 7 | CNPO 2025, 6 territórios |
-| Top 3 do IOI | Bacia do Rio Grande (77,2), Sertão do São Francisco (71,6), Baixo Sul (68,1) | Índice relativo de 0 a 100 entre os 27 territórios |
+O plano e as decisões estão em [docs/ARQUITETURA_DADOS.md](docs/ARQUITETURA_DADOS.md). Em resumo:
 
-> **Escopo desta entrega:** a v18 faz uma primeira passada de UI/UX e documenta o snapshot existente. Ela **não refez as extrações nem alterou o modelo analítico**. A auditoria encontrou inconsistências que precisam ser tratadas antes de uso externo mais amplo — veja a seção seguinte e [Dados e origens](docs/DADOS_E_ORIGENS.md).
+```text
+data/raw/snapshot-2026-12-15.json        snapshot bruto imutável (4,2 MB)
+        │
+        ▼  scripts/build_data.mjs         ETL determinístico, sem dependências
+data/curated/v1/                         10 camadas JSON (core, geo, apls, sipaf, pam,
+                                         censo, organicos, panorama, emp-core, emp-list)
+data/manifest.json                        versão, SHA-256, bytes, gzipBytes, decisões e tabs
+        │
+        ▼  assets/data-loader.js          fetch sob demanda + cache + SHA-256 no cliente
+assets/app.js  +  assets/styles.css  +  index.html
+```
 
-## Dados e origens — resumo
+- **Rastreabilidade:** o snapshot bruto é a cópia fiel do `DATA` da v18; as camadas curadas são derivadas dele por `scripts/build_data.mjs`. O manifesto registra SHA-256, tamanho, gzip, versão, decisões de curadoria e dependências de cada aba; `data/CHANGELOG.md` explica as correções.
+- **Integridade:** cada camada tem o SHA-256 conferido no navegador com Web Crypto (quando disponível). Se o arquivo não corresponder ao manifesto, o app bloqueia a renderização daquela aba e mostra um erro com “Tentar novamente”.
+- **Performance:** a Visão geral carrega apenas `manifest.json` + `core.json` (8,6 KB gzip de dados). Cada aba carrega somente suas dependências; a lista nominal de 11.913 CNPJs (`emp-list`, 1,1 MB) só é baixada em Agroindústrias ou no download completo.
+- **Peso inicial:** **318,1 KB sem compressão / 121,3 KB em gzip**, contra um único `index.html` de 4,73 MB na v18 — redução de ~93% no peso inicial em gzip. O orçamento é verificado por `scripts/verify_data.mjs` (≤ 400 KB sem compressão, ≤ 160 KB em gzip).
+- **Pipeline reproduzível:** `node scripts/build_data.mjs` regenera camadas, referências e manifesto; `node scripts/build_data.mjs --check` falha se os arquivos em disco divergirem do build.
+- **Manutenção:** CSS, JavaScript, logotipos e dados saíram do HTML único para `assets/` e `data/`. O logotipo principal foi servido em WebP (30 KB) com fallback PNG, sem alteração de cor. O JavaScript continua sem bundler e sem dependências externas.
 
-As fontes e os períodos abaixo são os **declarados dentro do HTML** (objeto `DATA` e constantes `SRC`). O detalhamento, as fórmulas e os campos estão em [docs/DADOS_E_ORIGENS.md](docs/DADOS_E_ORIGENS.md).
+### Camadas e dependências
 
-| Base | Origem declarada | Período | Uso principal |
-| --- | --- | --- | --- |
-| **APLs** | Observatório APL / Governo Federal — Cadastro de APLs Brasileiros; BNDES, UFBA e RedeSist; estudos acadêmicos e imprensa em registros históricos | 2022, 2008–2009, RAIS 2010 e outras referências | Aba de APLs e componentes de densidade/verticalização do IOI. Foram excluídos 22 dos 113 arranjos sem relação com agroindústria. |
-| **Agricultura familiar certificada** | SDR-BA — Selo de Identificação da Participação da Agricultura Familiar (SIPAF) | 2026 | Certificação na aba de Agricultura Familiar e densidade institucional no Panorama |
-| **Produção agrícola municipal** | IBGE — Pesquisa Agrícola Municipal (PAM), lavouras temporárias e permanentes | 2025 (resultados preliminares, conforme o painel) | Aba PAM, QL, escala e verticalização no IOI |
-| **Censo Agropecuário** | IBGE — Censo Agropecuário 2017 (SIDRA; tabelas 6778, 6897, 6872 e 6857; cadastro de endereços) | 2017 | Abas de Agricultura Familiar e PRONAMP; mecanização no Panorama |
-| **Orgânicos** | MAPA — Cadastro Nacional de Produtores Orgânicos (CNPO), recorte de associações e cooperativas da Bahia | 2025 | Diferenciação no IOI e bloco de organizações no Panorama |
-| **Agroindústrias** | Receita Federal — dados abertos do CNPJ, com delimitação de agroindústria baseada em Favro e Alves (2020) | outubro/2026 | Aba de Agroindústrias e cruzamentos com cadeias no Panorama |
-| **Territórios de Identidade** | SEI e SDR-BA (Lei nº 13.214/2014) | vigente | Agregação territorial dos indicadores e mapas |
-
-Os índices do Panorama são **elaboração própria** do painel:
-
-- **QL (Especialização Produtiva):** `(VP do cultivo no município / VP total do município) ÷ (VP do cultivo na Bahia / VP total da Bahia)`.
-- **IOI (Índice de Oportunidade de Investimento):** `100 × [0,30·Escala + 0,25·Densidade + 0,30·Oportunidade de Verticalização + 0,15·Diferenciação]`, com componentes normalizados de 0 a 100 entre os 27 territórios.
-- **IDA (Índice de Densidade Institucional):** `(nº de APLs com polo no território + nº de empreendimentos SIPAF + nº de associações/cooperativas de orgânicos) ÷ nº de municípios do território`.
-- **Oportunidade de Verticalização:** `Escala × (1 − participação de APLs de agroindústria entre os APLs com polo no território)`.
-
-O texto de “Oportunidades” e “Desafios” é gerado por regras no próprio JavaScript a partir dessas bases; não é uma validação de campo nem uma recomendação de investimento.
-
-## Achados de dados que merecem atenção
-
-1. **SIPAF: 19 empreendimentos fora do agregado territorial.** Há 209 empreendimentos únicos no detalhe, mas `territorioAgg.nSipafEmp` soma 190. Três rótulos de território nos registros SIPAF não coincidem com a lista oficial (`Semi-Árido Nordeste II`, `Médio Rio das Contas` e `Metropolitana de Salvador`). Isso afeta IDA e o componente de densidade do IOI e precisa ser corrigido na fonte do ETL, com recálculo e validação dos indicadores.
-2. **APLs misturam épocas e naturezas.** Dos 91 registros, 52 são do cadastro de 2022; 29 vêm da base RedeSist/BNDES (dados de 2008–2009), 7 de identificação estatística com RAIS 2010, 2 de estudos acadêmicos e 1 de imprensa. Um registro é explicitamente uma **proposta** (“Mamona para biodiesel (proposta)”), sem município-polo, e por isso o total de 91 no mapa não fecha com os 90 APLs com polo usados no agregado territorial.
-3. **Um “município” de APL não é oficial.** A lista de municípios dos APLs contém `Vale do Rio Gavião`, que não está entre os 417 municípios oficiais; é a origem da diferença entre 247 municípios abrangidos na aba de APLs e 246 no objeto `totals`.
-4. **Censo 2017 tem 416 municípios.** Madre de Deus não aparece na base do Censo; o painel já usa cinza para “sem dado”, mas a cobertura deve ser explicitada em publicações.
-5. **PAM 2025 é preliminar e a abertura da aba mostra apenas lavouras temporárias.** O total estadual de R$ 56,2 bi (temporárias + permanentes) aparece na Visão geral; ao abrir PAM, o recorte padrão é “Temporária”, com R$ 34,6 bi. A v18 tornou o rótulo do KPI explícito; é preciso confirmar se a versão preliminar ainda é a vigente.
-6. **O HTML é a única fonte dos microdados.** Não há arquivos brutos, scripts de extração, checksums, versão do ETL nem trilha de atualização. A reprodução dos números depende hoje de ler o JSON embutido no próprio HTML.
-
-As inconsistências **não foram mascaradas** nesta entrega: os dados e indicadores não foram recalculados. O tratamento proposto está na Fase 0 do [roadmap](docs/ROADMAP_UI_UX.md), e o diagnóstico completo está em [docs/DADOS_E_ORIGENS.md](docs/DADOS_E_ORIGENS.md).
-
-## Primeira passada de UI/UX — v18
-
-O que mudou em relação à linha de base v17:
-
-- **Visão geral estática** no lugar de um carrossel automático de 7 segundos: proposta de valor, quatro números-chave, cinco caminhos clicáveis, guia de uso e resumo das fontes.
-- **Paleta institucional** ancorada nos sites do SENAI CIMATEC e da Universidade SENAI CIMATEC: azul-marinho, azul de ação, ciano e ouro; o laranja deixou de ser a cor funcional dominante. Ver [docs/PALETA.md](docs/PALETA.md).
-- **Navegação responsiva**: barra lateral mais clara no desktop; no celular, abas em rolagem horizontal e grupo de Agricultura Familiar recolhido fora da área. O grupo recolhe ao sair da seção.
-- **Filtros compactos e fixos no celular**, com botão “Limpar filtros” desabilitado quando não há recorte ativo e estado por `aria-current`.
-- **Leitura em telas pequenas**: tabelas rolam dentro do cartão em vez de estourar a página, KPIs em duas colunas, cabeçalho e hero redimensionados, linhas de gráfico com rótulos que quebram em vez de truncar.
-- **Acessibilidade básica**: link para pular ao conteúdo, foco visível, `aria-expanded` no grupo, `aria-current` na navegação, rótulo de região para os filtros, `aria-live` no contexto do recorte, respeito a `prefers-reduced-motion` e remoção do carrossel automático.
-- **Legibilidade**: textos de fonte reduzidos ganharam contraste e tamanho mínimo; mapas sequenciais passaram para rampas azul e ouro; nomes de quatro culturas que vinham truncados no JSON ganharam rótulos completos apenas na apresentação (o dado bruto foi preservado).
-- **Clareza do KPI de produção agrícola**: o rótulo agora diz se o valor é de lavouras temporárias, permanentes ou das duas.
-- **Arquivo de entrada:** o painel passou a se chamar [index.html](index.html), adequado para abrir localmente e para publicar no GitHub Pages.
-
-O plano completo, com prioridades, critérios de aceite e métricas, está em [docs/ROADMAP_UI_UX.md](docs/ROADMAP_UI_UX.md).
-
-## Roadmap em resumo
-
-| Fase | Objetivo | Status |
+| Camada | Conteúdo | Usada por |
 | --- | --- | --- |
-| **P0 · Confiança nos dados** | Corrigir aliases SIPAF, separar APLs históricos/propostas, reconciliar municípios e versionar o ETL | Recomendado antes de ampliar a divulgação |
-| **Fase 1 · Quick wins de UI** | Nova Visão geral, paleta, navegação móvel, filtros, tabelas e acessibilidade básica (v18) | **Entregue nesta branch** |
-| **Fase 2 · Fluxo guiado** | Resumo executivo por aba, filtros ativos visíveis, download contextual, estados vazios e carregamento | Próxima |
-| **Fase 3 · Acessibilidade** | Mapas com alternativa em tabela e teclado, WCAG 2.2 AA, zoom/reflow, testes com leitor de tela | Planejada |
-| **Fase 4 · Arquitetura e performance** | Separar dados do app, carregar por aba, build, cache e orçamento de performance | Planejada |
-| **Fase 5 · Evolução contínua** | Analytics de uso com privacidade, feedback, versionamento de bases e design system | Contínua |
+| `core` | listas oficiais, de-para territorial e sumário pré-agregado | todas as telas / Visão geral |
+| `geo` | `bounds`, malhas municipais e territoriais, índice de mapa | qualquer aba de dados |
+| `apls` | APLs curados (status, vintagem, localidades não oficiais) | APLs / Panorama |
+| `sipaf` | produtos certificados SIPAF com territórios canônicos | AF/PRONAMP / Panorama |
+| `pam` | PAM 2025 temporária e permanente com rótulos canônicos | PAM / Panorama |
+| `censo` | Censo Agropecuário 2017 por município e recorte | AF/PRONAMP / Panorama |
+| `organicos` | associações e cooperativas do CNPO | Panorama |
+| `panorama` | agregados territoriais reconciliados e `munPam` | Panorama |
+| `emp-core` | metadados, CNAEs e agregados do CNPJ (sem a lista nominal) | Agroindústrias / Panorama |
+| `emp-list` | lista nominal dos estabelecimentos ativos | somente Agroindústrias ou download completo |
+
+## Dados utilizados e origem
+
+A referência completa de campos, fórmulas, volumes e limitações está em [docs/DADOS_E_ORIGENS.md](docs/DADOS_E_ORIGENS.md).
+
+| Base | Origem declarada | Período | Referência atual |
+| --- | --- | --- | --- |
+| **APLs** | Observatório APL / Governo Federal; BNDES, UFBA e RedeSist; estudos acadêmicos e imprensa | 2022; 2008–2009; RAIS 2010; outras referências | 91 APLs: 52 consolidados, 38 históricos e 1 proposta; 44 com plano declarado; 246 municípios oficiais abrangidos |
+| **SIPAF** | Secretaria de Desenvolvimento Rural da Bahia (SDR-BA) | 2026 | 2.550 registros produto × empreendimento; 209 empreendimentos em 111 municípios |
+| **PAM** | IBGE — Pesquisa Agrícola Municipal | 2025, resultados preliminares | Temporárias: R$ 34,6 bi; permanentes: R$ 21,6 bi; total: **R$ 56,2 bi** |
+| **Censo Agropecuário** | IBGE — SIDRA (tabelas 6778, 6897, 6872 e 6857) e cadastro de endereços | 2017 | 762.848 estabelecimentos; 593.411 de agricultura familiar; 168.943 PRONAMP; 416 municípios (sem Madre de Deus) |
+| **Orgânicos** | MAPA — Cadastro Nacional de Produtores Orgânicos (CNPO), associações e cooperativas | 2025 | 7 organizações em 6 territórios |
+| **Agroindústrias** | Receita Federal — dados abertos do CNPJ, conceito restrito de Favro e Alves (2020) | outubro/2026 | 11.913 estabelecimentos ativos em 411 municípios |
+| **Territórios de Identidade** | SEI e SDR-BA (Lei nº 13.214/2014) | vigente | 27 territórios e 417 municípios oficiais |
+
+As origens são as **declaradas no snapshot**; não houve download e validação independente das bases externas nesta entrega.
+
+### Correções desta versão (dataset `2026.12.15-v1`)
+
+- **D-001 · SIPAF reconciliado:** três grafias de território foram normalizadas (`Semi-Árido Nordeste II`, `Médio Rio das Contas` e `Metropolitana de Salvador`) e os agregados territoriais foram recalculados. `nSipafEmp` foi de 190 para **209**; `nSipafProd`, de 2.344 para **2.550**. Três territórios mudaram de IOI/IDA: Semiárido Nordeste II (37,1 → 46,0; 15º → 11º), Metropolitano de Salvador (14,4 → 19,2; 25º → 24º) e Médio Rio de Contas (36,9 → 38,5; 16º → 15º). O top 9 e os pesos do IOI não mudaram.
+- **D-002 · APLs com status e vintagem:** cada registro agora tem `status` (`consolidado`, `historico` ou `proposta`), `anoReferencia`/`vintageLabel`, `fontePrimaria` e `municipiosNaoOficiais`. A aba APLs tem filtro por status e selos visíveis. O catálogo principal mantém os 91 registros; a proposta “Mamona para biodiesel” continua sinalizada e sem município-polo. Decisão sobre uso futuro apenas de consolidados em índices permanece com os responsáveis técnicos.
+- **D-003 · localidade não oficial:** `Vale do Rio Gavião` saiu de `municipiosLista` e foi para `municipiosNaoOficiais` no APL “Derivados de Cana-de-Açúcar”. Continua visível e auditável, mas não entra no mapa nem na contagem oficial: 247 → **246 municípios oficiais abrangidos**.
+- **D-004 · PAM:** a condição de resultados preliminares está destacada na Visão geral, na aba PAM e nos rótulos; o recorte padrão continua “Temporária” e o total (temporárias + permanentes) é R$ 56,2 bi. Não houve confirmação externa de uma versão consolidada.
+- **D-009 · rótulos PAM:** os quatro nomes de cultura truncados na origem foram corrigidos nas camadas curadas; o bruto preserva o texto original. A equivalência está em `data/reference/crop-labels.json`.
+- **D-007 · dados versionados:** o `DATA` embutido no HTML foi substituído por camadas JSON versionadas, pipeline ETL determinístico, manifesto com checksums e changelog de dados. O HTML deixou de ser a única fonte.
+
+### Pontos que continuam exigindo atenção
+
+- O **Censo 2017 não tem Madre de Deus** (416/417 municípios); o painel marca o município como sem dado e não imputa valores.
+- **APLs históricos e a proposta** continuam no catálogo “Todos”, agora visíveis e filtráveis. O IOI segue usando os APLs com polo, sem nova mudança de pesos ou regra; a decisão de restringir o índice a consolidados exige validação técnica (D-006).
+- A **PAM 2025 é declarada preliminar**; os valores do snapshot não foram atualizados nem confrontados com uma publicação externa.
+- As **fontes primárias e as malhas geográficas** ainda não têm validação independente, checksum de origem ou licença registrada no repositório. O HTML não informa a proveniência completa das geometrias e de `censo.mun`.
+- A **classificação das cadeias SIPAF** (processado / in natura / não alimentício) é uma regra do painel, não um campo oficial do SIPAF.
+
+## Roadmap: o que foi entregue nesta iteração
+
+O roadmap detalhado, com IDs, critérios de aceite e métricas, está em [docs/ROADMAP_UI_UX.md](docs/ROADMAP_UI_UX.md).
+
+| Frente | Entrega v19 | Estado |
+| --- | --- | --- |
+| **Fase 0 · dados** | D-001 SIPAF, D-002 status/vintagem de APLs, D-003 localidade não oficial, D-005 dados/ETL/manifesto/checksums/changelog, D-009 rótulos PAM | Entregue; D-004 (confirmação externa da PAM) e D-006 (validação técnica/estratégica) permanecem pendentes |
+| **Fase 1 · UI** | Visão geral estática, paleta institucional, navegação e filtros mobile, tabelas, acessibilidade básica | Entregue na v18 |
+| **Fase 2 · fluxo guiado** | UI-202 chips removíveis de todos os filtros ativos; UI-205 carregamento, erro com retry e estado vazio orientado à ação; selo de versão e status/vintagem de APLs (UI-207 parcial) | Parcial; restam UI-201, UI-203, UI-204, UI-206 e UI-208 |
+| **Fase 3 · acessibilidade** | Alvos de 24 px, regiões roláveis acessíveis por teclado, axe-core sem violações nos 14 estados testados | Avanço; auditoria manual com leitor de tela, mapas alternativos e testes com pessoas usuárias continuam na Fase 3 |
+| **Fase 4 · arquitetura e performance** | ENG-401 dados/camadas sob demanda; ENG-402 orçamento de performance e lazy loading; scripts de verificação; remoção de `DATA` e CSS/JS/imagens do HTML único | Avanço relevante; CI, design system e limpeza ampla do CSS legado permanecem no backlog |
 
 ## Estrutura do repositório
 
 ```text
 .
-├── index.html                     # painel autocontido (HTML + CSS + JS + dados)
-├── README.md
+├── index.html                         # entrada estática (HTML sem dados embutidos)
+├── assets/
+│   ├── styles.css                     # estilos (v18 + v19)
+│   ├── data-loader.js                 # manifesto, fetch sob demanda, cache, SHA-256
+│   ├── app.js                         # painel, inicializadores de camada e estados
+│   └── img/                           # logo-expansao.webp/.png, logo-cimatec.png
+├── data/
+│   ├── raw/snapshot-2026-12-15.json   # snapshot bruto imutável (4,2 MB)
+│   ├── curated/v1/                    # 10 camadas JSON de runtime
+│   ├── reference/                     # aliases territoriais, rótulos PAM, status APL
+│   ├── manifest.json                  # versão, hashes, bytes, gzip, dependências
+│   └── CHANGELOG.md
+├── scripts/
+│   ├── build_data.mjs                 # ETL determinístico (--check)
+│   ├── audit_data.mjs                 # 32 verificações de domínio (--strict)
+│   └── verify_data.mjs                # hashes, build, dependências e orçamento
 ├── docs/
-│   ├── DADOS_E_ORIGENS.md         # fontes, dicionário, fórmulas e achados de qualidade
-│   ├── PALETA.md                  # avaliação das paletas institucionais e tokens aplicados
-│   ├── ROADMAP_UI_UX.md           # roadmap, backlog inicial e critérios de aceite
-│   └── img/                       # prévias visuais da v18
-├── .gitignore
-└── scripts/
-    └── audit_data.mjs             # auditoria reproduzível do snapshot embutido
+│   ├── ARQUITETURA_DADOS.md
+│   ├── DADOS_E_ORIGENS.md
+│   ├── ROADMAP_UI_UX.md
+│   ├── PALETA.md
+│   └── img/                           # prévias da v19
+├── README.md
+└── .gitignore
 ```
 
-O histórico do Git preserva a linha de base v17 no primeiro commit. A v18 é a primeira evolução; o arquivo de dados continua embutido em `index.html`, com as limitações de manutenção descritas no roadmap.
+## Validação
 
-## Validação realizada
-
-- **41 verificações automatizadas** em Chromium (Playwright) cobrindo carregamento sem erros de console, navegação por todas as abas, filtros globais, busca por itens/produtos, seleção por tabela e mapa, abertura de notas, download CSV e teclado (skip link): **41 aprovadas**.
-- **Acessibilidade automatizada:** 14 estados padrão (7 abas × desktop e mobile) sem violações do axe-core 4.10.2 nas regras WCAG 2.0, 2.1 e 2.2 A/AA.
-- **Responsividade:** sem rolagem horizontal da página em 360, 390, 768, 1024, 1440 e 1920 px; tabelas com rolagem interna no celular; barra de filtros fixa de 73,5 px de altura em 390 px.
-- **Sem erros de JavaScript** no console durante o fluxo testado.
-- `node scripts/audit_data.mjs` reproduz as contagens e os três avisos de consistência de dados documentados aqui (19 verificações OK e 3 avisos no snapshot atual, sem `--strict`).
-- As prévias — [Visão geral desktop](docs/img/overview-desktop.png), [Visão geral mobile](docs/img/overview-mobile.png), [Panorama](docs/img/panorama-desktop.png) e [Produção Agrícola](docs/img/pam-desktop.png) — foram geradas no Chromium após a mudança.
-- **Ainda não realizado:** auditoria manual com leitor de tela, todos os estados expandidos, teste com pessoas usuárias e validação das fontes externas. Esses itens estão no roadmap.
+- `node scripts/build_data.mjs --check`: **14 arquivos** (10 camadas, 3 referências e manifesto) reproduzidos de forma determinística.
+- `node scripts/audit_data.mjs --strict`: **32/32** verificações de domínio (SIPAF 209/209 e 2.550/2.550, IOI reproduzido nos 27 territórios, APLs 52/38/1, 246 municípios, PAM, Censo, CNPJ, orgânicos).
+- `node scripts/verify_data.mjs`: hashes/bytes/gzip de **10/10 camadas**, snapshot bruto, referências, dependências de runtime, ETL determinístico e orçamento de performance — todas as verificações aprovadas.
+- **Playwright (Chromium):** **66/66** verificações — carregamento somente das camadas necessárias por aba, deep links, chips e remoção individual de filtros, status/vintagem de APLs, download completo, estados de carregamento, erro HTTP + retry, divergência de SHA-256 + retry, teclado/skip link, mobile 360–390 px e viewports 768/1024/1920, sem erros de console.
+- **axe-core 4.10.2:** 14 estados (7 abas × desktop/mobile), incluindo blocos expandidos e filtros, sem violações nas regras WCAG 2.0/2.1/2.2 A/AA testadas. Não substitui a auditoria manual com leitor de tela.
+- **Peso inicial:** 318,1 KB sem compressão / 121,3 KB em gzip (orçamento: 400 KB / 160 KB). Camadas em `data/curated/v1` somam ~3,8 MB (≈690 KB gzip), mas só são baixadas sob demanda.
+- Prévias da v19: [Visão geral desktop](docs/img/overview-desktop.png), [Visão geral mobile](docs/img/overview-mobile.png), [Panorama desktop](docs/img/panorama-desktop.png), [Panorama mobile](docs/img/panorama-mobile.png), [Produção Agrícola](docs/img/pam-desktop.png) e [APLs com status/vintagem](docs/img/apls-desktop.png).
 
 ## Autoria e licença
 

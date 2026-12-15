@@ -1,0 +1,16 @@
+{
+  "description": "Regra de classificação de status/vintagem dos APLs.",
+  "counts": {
+    "consolidado": 52,
+    "historico": 38,
+    "proposta": 1
+  },
+  "rules": {
+    "consolidado": "origem = Cadastro de APLs Brasileiros (2022)",
+    "proposta": "origem contém \"proposta\"",
+    "historico": "demais origens (RedeSist/BNDES, estudos acadêmicos, imprensa)"
+  },
+  "nonOfficialLocations": [
+    "Vale do Rio Gavião"
+  ]
+}

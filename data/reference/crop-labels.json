@@ -1,0 +1,9 @@
+{
+  "description": "Rótulos truncados na origem da PAM e nomes canônicos usados nas camadas curadas.",
+  "aliases": {
+    "Algodão herbáceo (em c...": "Algodão herbáceo (em caroço)",
+    "Algodão arbóreo (em ca...": "Algodão arbóreo (em caroço)",
+    "Borracha (látex coagul...": "Borracha (látex coagulado)",
+    "Chá-da-índia (folha ve...": "Chá-da-índia (folha verde)"
+  }
+}

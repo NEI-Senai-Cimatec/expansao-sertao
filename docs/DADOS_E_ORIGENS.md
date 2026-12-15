@@ -1,59 +1,77 @@
-# Dados, origens e limites do painel
+# Dados, origens, curadoria e limites do painel
 
-Documento de referência da auditoria estática realizada em **15/12/2026** sobre o objeto `DATA` embutido em [index.html](../index.html). O objetivo é responder: **quais dados formam o painel, de onde vêm, como são transformados e onde estão as fragilidades**.
+**Dataset de runtime:** `2026.12.15-v1`
+**Snapshot bruto:** `data/raw/snapshot-2026-12-15.json` (SHA-256 `2f7a95ba99d7e4ff80d57ca00c0f1c7952791f4049cfffad3313f187db07762c`)
+**Manifesto:** `data/manifest.json` · **Changelog:** `data/CHANGELOG.md` · **Arquitetura:** `docs/ARQUITETURA_DADOS.md`
 
-> O painel é um **snapshot estático**. Não há coleta ao vivo, API ou banco de dados externo no repositório. Todos os números estão no JSON dentro do HTML e só mudam com nova geração do arquivo. As origens abaixo são as declaradas pelo próprio painel; não houve download e validação independente das bases originais nesta entrega.
+Este documento descreve **quais dados formam o painel, de onde vêm, como foram transformados e quais limites permanecem**. A auditoria original foi feita em 15/12/2026 sobre o objeto `DATA` embutido na v18; a v19 passou a ter o snapshot bruto em `data/raw/` e camadas curadas versionadas em `data/curated/v1/`.
 
-## 1. Tamanho e organização do snapshot
+> **Escopo:** as origens abaixo são as declaradas pelo próprio painel e pelo seu antecessor. Não houve download e validação independente das bases externas nesta entrega. O painel é um snapshot estático: não há coleta ao vivo, API pública de dados ou banco externo.
 
-| Item | Valor |
-| --- | ---: |
-| Tamanho de `index.html` | 4.733.443 bytes (≈ 4,7 MB) |
-| Conteúdo do objeto `DATA` | 4.164.439 caracteres (≈ 4,16 MB) |
-| Linhas do arquivo | cerca de 2.900 linhas, com o JSON em uma única linha |
-| Municípios oficiais | 417 |
-| Territórios de Identidade | 27 |
-| Geometrias municipais | 417 polígonos/anel(éis) |
-| Contornos territoriais | 27 geometrias |
+## 1. Do snapshot bruto às camadas de runtime
 
-O objeto `DATA` tem 24 chaves: `apls`, `sipaf`, `pam`, `pamPerm`, `pamCultivos`, `censo`, `organicos`, `emp`, `territorioAgg`, `municipiosOficiais`, `municipiosGeo`, `terrGeo`, `municipioIndex`, `municipioTerritorio`, `municipioCodigo`, `territoriosList`, `bounds`, `totals`, `macroCounts`, `stateValorByCult`, `stateValorTotal`, `stateValorTotalTemp`, `munLQ` e `munPam`. Além dessas, o JavaScript calcula índices e agregações em tempo de execução.
+O snapshot bruto tem **4.195.903 bytes** e 24 chaves: `apls`, `bounds`, `municipiosGeo`, `totals`, `macroCounts`, `municipioIndex`, `sipaf`, `municipioTerritorio`, `territoriosList`, `municipiosOficiais`, `pam`, `organicos`, `pamCultivos`, `stateValorByCult`, `stateValorTotal`, `territorioAgg`, `munLQ`, `munPam`, `pamPerm`, `censo`, `municipioCodigo`, `emp`, `terrGeo` e `stateValorTotalTemp`. Ele é a fonte de auditoria e **não é baixado pelo navegador**.
+
+O ETL `scripts/build_data.mjs` deriva dez camadas de runtime (detalhes em `data/manifest.json`):
+
+| Camada | Chaves | Bytes | Gzip | Observação |
+| --- | --- | ---: | ---: | --- |
+| `core.json` | listas oficiais, de-para territorial, códigos IBGE, `summary` | 30.862 | 8.765 | primeira e única camada de dados da Visão geral |
+| `geo.json` | `bounds`, `municipiosGeo`, `terrGeo`, `municipioIndex` | 229.931 | 61.011 | mapas das abas de dados |
+| `apls.json` | `apls` curado | 67.765 | 9.029 | status, vintagem e localidades não oficiais |
+| `sipaf.json` | `sipaf` com territórios canônicos | 443.135 | 34.852 | 2.550 registros produto × empreendimento |
+| `pam.json` | `pam` + `pamPerm` | 1.128.651 | 79.232 | culturas temporárias e permanentes com rótulos canônicos |
+| `censo.json` | `censo` (`t`, `ba`, `mun`, `fonte`) | 631.202 | 134.767 | Censo Agropecuário 2017 |
+| `organicos.json` | `organicos` | 4.041 | 1.357 | 7 associações/cooperativas do CNPO |
+| `panorama.json` | `territorioAgg` reconciliado, `munPam` | 40.923 | 9.988 | IOI, IDA e componentes por território |
+| `emp-core.json` | `emp` sem `list` | 150.719 | 25.797 | metadados, CNAEs, `agg`, totais e resumo |
+| `emp-list.json` | `emp.list` | 1.145.881 | 341.510 | lista nominal; só é baixada em Agroindústrias ou no download completo |
+
+**Total das camadas:** ~3,8 MB sem compressão (~690 KB em gzip). O snapshot bruto permanece separado para rastreabilidade. As chaves de runtime são carregadas por `assets/data-loader.js` conforme `runtime.tabs` do manifesto; o `index.html` não contém mais o objeto `DATA`.
+
+### 1.1 Contrato de rastreabilidade
+
+1. **Bruto imutável:** `data/raw/snapshot-2026-12-15.json` guarda o texto JSON exato que estava embutido na v18. O manifesto registra seu SHA-256 e bytes.
+2. **Curadoria versionada:** `data/curated/v1/` contém as saídas. Alterações futuras de curadoria devem gerar nova versão e entrada em `data/CHANGELOG.md`.
+3. **Manifesto:** `data/manifest.json` registra versão, data fixa de geração, caminho e SHA-256 de cada camada, bytes, gzipBytes, contagem de registros, regras/decisões de curadoria, dependências por aba e arquivos de referência.
+4. **Verificação:** `node scripts/build_data.mjs --check` confere se as camadas e o manifesto podem ser reproduzidos do bruto; `node scripts/verify_data.mjs` confere hashes, bytes, gzip, dependências e orçamento de performance; `node scripts/audit_data.mjs --strict` valida as regras de domínio.
+5. **Integridade no cliente:** `assets/data-loader.js` calcula SHA-256 de cada camada com Web Crypto quando disponível e bloqueia a aba com erro acionável se o arquivo divergir do manifesto.
+
+Referências legíveis por máquina: `data/reference/territory-aliases.json`, `data/reference/crop-labels.json` e `data/reference/apl-status.json`.
 
 ## 2. Bases de origem
 
 ### 2.1 Arranjos Produtivos Locais (APLs)
 
-- **Fonte declarada no painel:** Governo Federal — Observatório APL / Empresas & Negócios, *Cadastro de APLs Brasileiros* (2022); BNDES, UFBA e RedeSist, *Arranjo Produtivo Local e Política Pública na Bahia* (2014); registros históricos de estudos acadêmicos e imprensa.
-- **Links presentes no HTML:** [Observatório APL](https://www.gov.br/empresas-e-negocios/pt-br/portais-desconhecidos/observatorioapl).
-- **Registros:** 91 APLs, 90 com município-polo mapeado.
-- **Campos:** `nome`, `setor`, `cnae`, `atividade`, `produtos`, `especializacao`, `cidade` (polo), `municipiosLista`, `produtores`, `plano`, `origem`.
-- **Filtro aplicado na base:** foram excluídos 22 dos 113 arranjos sem relação com agroindústria (serviços, turismo, TI, indústria não alimentar, mineração e setores não determinados), conforme texto da aba.
-- **Origem declarada por registro (`origem`):**
-
-| Origem do registro | Quantidade |
-| --- | ---: |
-| Cadastro de APLs Brasileiros (2022) | 52 |
-| RedeSist/BNDES, Nota Técnica 02 (dados de 2008–2009) | 29 |
-| Estudo acadêmico (identificação estatística, RAIS 2010) | 7 |
-| Estudo acadêmico | 1 |
-| Estudo acadêmico (proposta de implantação) | 1 |
-| Imprensa (citado como polo) | 1 |
-
-**Leitura:** apenas 52 registros são do cadastro mais recente. Os outros 39 têm origem histórica ou não cadastral; um deles é uma proposta sem município. O painel não separa visualmente “APL consolidado” de “registro histórico” ou “proposta”.
+- **Fonte declarada:** Governo Federal — Observatório APL / Empresas & Negócios, *Cadastro de APLs Brasileiros* (2022); BNDES, UFBA e RedeSist, *Arranjo Produtivo Local e Política Pública na Bahia* (2014); estudos acadêmicos e imprensa em registros históricos.
+- **Link no HTML:** [Observatório APL](https://www.gov.br/empresas-e-negocios/pt-br/portais-desconhecidos/observatorioapl).
+- **Catálogo curado:** **91 APLs**, 90 com município-polo mapeado, em 246 municípios oficiais abrangidos. Foram excluídos 22 dos 113 arranjos da base sem relação com agroindústria (serviços, turismo, TI, indústria não alimentar, mineração e setores não determinados), conforme texto da aba.
+- **Distribuição por origem:** 52 Cadastro de APLs Brasileiros (2022); 29 RedeSist/BNDES (2008–2009); 7 estudo acadêmico (identificação estatística, RAIS 2010); 1 estudo acadêmico; 1 estudo acadêmico (proposta de implantação); 1 imprensa (citado como polo).
+- **Novos campos de curadoria em `apls.json`:**
+  - `status`: `consolidado` (52), `historico` (38) ou `proposta` (1);
+  - `anoReferencia` (inteiro ou nulo), `periodoReferencia`, `vintageLabel` (“2022”, “2008–2009”, “2010” ou “s.d.”), `fontePrimaria`;
+  - `municipiosNaoOficiais`: localidades que não correspondem a um dos 417 municípios oficiais;
+  - `municipiosLista`: somente municípios oficiais (nomes canonicalizados).
+- **Regra de status:** cadastro 2022 → `consolidado`; origem contendo “proposta” → `proposta`; demais → `historico`.
+- **Proposta:** “Mamona para biodiesel (proposta)” não tem município-polo e permanece no total “Todos” (91), separada pelo status e pelo filtro da aba. O agregado territorial `nApls` soma 90 porque só considera APLs com polo.
+- **Localidade não oficial:** “Vale do Rio Gavião” estava em `municipiosLista` do APL “Derivados de Cana-de-Açúcar”. Foi movida para `municipiosNaoOficiais`; continua visível na tabela e nos downloads, mas não entra no mapa nem na contagem oficial de municípios (247 → 246).
+- **Campos ausentes que permanecem:** 39 registros sem produtos informados, 47 sem especialização, 10 sem CNAE/atividade e 35 com plano em branco. O KPI de plano usa apenas “Sim” inicial (44); “em branco” não é o mesmo que “não possui plano”.
 
 ### 2.2 Agricultura familiar certificada — SIPAF
 
 - **Fonte declarada:** Secretaria de Desenvolvimento Rural da Bahia (SDR-BA), Selo de Identificação da Participação da Agricultura Familiar (SIPAF), produtos da agricultura familiar certificados, 2026.
 - **Link no HTML:** [SIPAF — empreendimentos](https://www.portalsdr.ba.gov.br/_portal/Sipaf/pessoa/empreendimentos).
-- **Estrutura:** 2.550 registros produto × empreendimento; 209 empreendimentos únicos (nomes únicos e combinações empreendimento + município também 209); 2.085 nomes de produto; 25 categorias; 111 municípios; 26 rótulos de território.
-- **Campos:** `t` (território), `m` (município), `e` (empreendimento), `p` (produto), `tp` (categoria), `u` (unidade).
-- **Classificação de cadeia feita pelo painel:** `processado`, `in natura` e `não alimentício`. A regra está em `TP_CLASS`/`tpClass` no JavaScript: categorias como hortifruti, ovos, sementes, cereais e amêndoas são consideradas *in natura*; artesanato, borracha e cosmético, *não alimentício*; as demais são *processado*. **Essa classe é uma classificação do painel, não um campo oficial do SIPAF.**
-- **Contagem de empreendimentos por classe:** 175 têm ao menos um produto classificado como processado; 32 certificam apenas produtos *in natura* (sem nenhum processado); 13 têm ao menos um produto não alimentício; 76 têm ao menos um produto *in natura* (podendo também ter processados). Um empreendimento pode aparecer em mais de uma classe.
+- **Estrutura curada:** 2.550 registros produto × empreendimento; 209 empreendimentos únicos; 2.085 nomes de produto; 25 categorias; 111 municípios; 26 territórios (todos com grafia oficial após D-001).
+- **Campos:** `t` (território canônico), `m` (município), `e` (empreendimento), `p` (produto), `tp` (categoria), `u` (unidade).
+- **Classificação de cadeia feita pelo painel:** `processado`, `in natura` e `não alimentício`, pelas regras `TP_CLASS`/`tpClass` no JavaScript. É uma classificação do painel, não um campo oficial do SIPAF.
+- **Contagens por classe:** 175 empreendimentos têm ao menos um produto processado; 32 certificam apenas produtos *in natura* (sem processado); 13 têm ao menos um produto não alimentício; 76 têm ao menos um produto *in natura* (podendo também ter processados).
+- **Normalização D-001:** os rótulos legados `Semi-Árido Nordeste II` (11 empreendimentos), `Metropolitano de Salvador` (6) e `Médio Rio das Contas` (2) foram substituídos pelos nomes oficiais. A tabela de equivalência está em `data/reference/territory-aliases.json`; o bruto preserva os rótulos originais.
 
 ### 2.3 Produção Agrícola Municipal — PAM
 
 - **Fonte declarada:** IBGE, Pesquisa Agrícola Municipal (PAM) 2025; lavouras temporárias e permanentes; resultados preliminares conforme o painel.
-- **Links no HTML:** [PAM — tabelas SIDRA](https://sidra.ibge.gov.br/pesquisa/pam/tabelas).
-- **Estrutura por município × cultivo:** vetor de cinco posições — área plantada (ou destinada à colheita, no caso de permanente), área colhida, quantidade produzida, rendimento médio e valor da produção. Unidades variam por cultura; para algumas lavouras permanentes há unidades específicas em `pamPerm.units`.
+- **Link no HTML:** [PAM — tabelas SIDRA](https://sidra.ibge.gov.br/pesquisa/pam/tabelas).
+- **Estrutura por município × cultivo:** área plantada (ou destinada à colheita, no caso de permanente), área colhida, quantidade produzida, rendimento médio e valor da produção. Unidades variam por cultura; `pamPerm.units` guarda unidades específicas das permanentes.
 - **Cobertura:** 417 municípios com `Total`; 44 culturas temporárias listadas (29 com produção positiva em algum município) e 39 permanentes listadas (26 com produção positiva).
 - **Valores de referência:**
 
@@ -63,24 +81,25 @@ O objeto `DATA` tem 24 chaves: `apls`, `sipaf`, `pam`, `pamPerm`, `pamCultivos`,
 | Lavouras permanentes | 21.609.494 | 960.568 | 384 |
 | **Total (temporárias + permanentes)** | **56.234.222** | **4.782.260** | — |
 
-Os valores estão em milhares de reais correntes e são apresentados pelo painel em reais (`money()` multiplica por 1.000). O total estadual de R$ 56,2 bi é a soma das duas tabelas. A aba PAM abre em “Lavoura temporária”, com R$ 34,6 bi; o tipo “Total (temporária + permanente)” soma apenas o `Total`, sem abertura por cultura.
+Valores em milhares de reais correntes; o painel os exibe em reais (`money()` multiplica por 1.000). O total estadual de R$ 56,2 bi é a soma das duas tabelas. A aba PAM abre em **Lavoura temporária** (R$ 34,6 bi), com aviso de resultados preliminares; o tipo “Total (temporária + permanente)” soma apenas `Total`, sem abertura por cultura.
 
-- **Campos de culturas truncados no JSON:** `Algodão herbáceo (em c...`, `Algodão arbóreo (em ca...`, `Borracha (látex coagul...` e `Chá-da-índia (folha ve...`. A v18 corrige **apenas a exibição** com `CULT_LABEL`; as chaves originais foram preservadas.
+- **Rótulos canônicos (D-009):** as chaves `Algodão herbáceo (em c...`, `Algodão arbóreo (em ca...`, `Borracha (látex coagul...` e `Chá-da-índia (folha ve...` foram renomeadas nas camadas curadas para “Algodão herbáceo (em caroço)”, “Algodão arbóreo (em caroço)”, “Borracha (látex coagulado)” e “Chá-da-índia (folha verde)”. O mapa está em `data/reference/crop-labels.json`; o bruto mantém os nomes originais.
+- **Pendência:** confirmar externamente se a PAM 2025 ainda está preliminar e se há uma versão consolidada; os valores não foram atualizados nesta entrega.
 
 ### 2.4 Censo Agropecuário 2017
 
 - **Fonte declarada:** IBGE, Censo Agropecuário 2017; o HTML cita as tabelas SIDRA 6778, 6897, 6872 e 6857 e “cadastro de endereços dos estabelecimentos agropecuários”.
 - **Link no HTML:** [Censo Agropecuário 2017](https://censoagro2017.ibge.gov.br/).
-- **Estrutura:** três recortes (`tot` total, `af` agricultura familiar, `pronamp` médio produtor rural) para 416 municípios e um agregado da Bahia (`ba`). Os campos por município incluem estabelecimentos, acesso à energia, número de estabelecimentos com produção, valores de produção animal/vegetal, máquinas e implementos, irrigação por método e tratores.
-- **Cobertura:** **416 dos 417 municípios oficiais**; falta **Madre de Deus**. A base marca o município como sem dado no mapa. Os totais dos 416 municípios fecham com o agregado da Bahia: 762.848 estabelecimentos no total, 593.411 de agricultura familiar (77,8%) e 168.943 PRONAMP (22,1%).
-- **Valores desidentificados:** o IBGE suprime alguns valores (apresentados como “X” no painel, em cinza) para proteger sigilo estatístico (Lei nº 5.534/1968). Os percentuais e mapas tratam esses casos separadamente; eles não entram como zero.
-- `DATA.censo.mun` tem 416 registros com `est` e `rur`; o código a chama de `CNEFE`. O HTML não detalha a série; convém confirmar com a fonte se `rur` representa endereços/estabelecimentos rurais e qual edição foi usada.
+- **Estrutura:** três recortes (`tot`, `af`, `pronamp`) para 416 municípios e o agregado da Bahia (`ba`), com estabelecimentos, energia elétrica, produção, valores, mecanização, irrigação e tratores.
+- **Cobertura:** **416 dos 417 municípios oficiais**; falta **Madre de Deus**, marcada como sem dado no mapa. Os totais dos 416 fecham com o agregado da Bahia: 762.848 estabelecimentos no total, 593.411 de agricultura familiar (77,8%) e 168.943 PRONAMP (22,1%).
+- **Valores desidentificados:** o IBGE suprime alguns valores (“X” no painel, em cinza) para proteger sigilo estatístico (Lei nº 5.534/1968). Eles não entram como zero nos mapas e percentuais.
+- `censo.mun` tem 416 registros com `est` e `rur`; o código a chama de `CNEFE`. A série não é detalhada no HTML; a proveniência exata continua a confirmar (D-08).
 
 ### 2.5 Produtores orgânicos — CNPO
 
 - **Fonte declarada:** Ministério da Agricultura e Pecuária (MAPA), Cadastro Nacional de Produtores Orgânicos (CNPO), 2025, recorte da Bahia, **apenas associações e cooperativas**.
 - **Link no HTML:** [Painel CNPO](http://mapa-indicadores.agricultura.gov.br/publico/extensions/CNPO_Painel_de_Indicadores/CNPO_Painel_de_Indicadores.html).
-- **Registros:** 7 organizações (4 associações, 3 cooperativas), em 9 municípios citados e 6 territórios; todas marcadas como ativas. `nProdutos`: 53, 38, 14, 4, 2, 2 e 0; `nMembros`: 6, 1, 1, 60, 1, 1 e 1.
+- **Registros:** 7 organizações (4 associações, 3 cooperativas), em 9 municípios citados e 6 territórios; todas ativas. `nProdutos`: 53, 38, 14, 4, 2, 2 e 0; `nMembros`: 6, 1, 1, 60, 1, 1 e 1.
 - **Campos:** `nome`, `tipo`, `cidades`, `territorios`, `produtos`, `nProdutos`, `nMembros`, `escopos`, `mecanismo`, `ativo`.
 - Produtores individuais não entram nesse bloco nem no componente de Diferenciação do IOI.
 
@@ -88,8 +107,8 @@ Os valores estão em milhares de reais correntes e são apresentados pelo painel
 
 - **Fonte declarada:** Receita Federal do Brasil, Cadastro Nacional da Pessoa Jurídica (CNPJ), dados abertos de **outubro de 2026**; delimitação de agroindústria baseada em **Favro e Alves (2020)**.
 - **Links no HTML:** [dados abertos do CNPJ](https://arquivos.receitafederal.gov.br/index.php/s/gn672Ad4CF8N6TK?dir=/Dados/Cadastros/CNPJ) e [artigo de Favro e Alves](https://rpa.sede.embrapa.br/RPA/article/download/1534/pdf/3394).
-- **Universo:** estabelecimentos (matrizes e filiais) ativos na Bahia, classificados pela **atividade econômica principal**, nas subclasses do conceito restrito de agroindústria e nas divisões 01 a 03 da CNAE (agropecuária, produção florestal e pesca). Entram MEIs, empresários individuais e cooperativas.
-- **Funil de limpeza declarado em `DATA.emp.resumo`:**
+- **Universo:** estabelecimentos (matrizes e filiais) ativos na Bahia, pela **atividade econômica principal**, nas subclasses do conceito restrito de agroindústria e nas divisões 01 a 03 da CNAE. Entram MEIs, empresários individuais e cooperativas.
+- **Funil de limpeza declarado em `emp.resumo`:**
 
 | Etapa | Quantidade |
 | --- | ---: |
@@ -99,62 +118,69 @@ Os valores estão em milhares de reais correntes e são apresentados pelo painel
 | Retirados — fora da lista de subclasses | 2.803 |
 | **Base final** | **11.913** |
 
-- **Cobertura:** 11.913 CNPJs únicos, em 411 municípios; `agg` tem 6.443 combinações de município × CNAE × natureza × porte e soma os mesmos 11.913. `DATA.emp` tem 25 segmentos e 151 descrições de CNAE; 75 subclasses na lista restrita de agroindústria.
-- **Campos da lista:** CNPJ, razão social (sem CPF de empresário individual), nome fantasia, índice do município, CNAE, natureza jurídica, porte, ano de início e indicador de filial. O código formata o CNPJ e traz uma lista de subclasses ausentes/desativadas em `EMP_ABSENT`.
-- **Nota de privacidade:** são dados públicos de pessoas jurídicas; a base contém nome de empresários individuais/MEIs e CNPJ. Publicação e uso devem observar LGPD e política de dados do projeto.
+- **Cobertura:** 11.913 CNPJs únicos em 411 municípios; `agg` tem 6.443 combinações de município × CNAE × natureza × porte e soma os mesmos 11.913. `emp` tem 25 segmentos, 151 descrições de CNAE e 75 subclasses na lista restrita.
+- **Privacidade:** são dados públicos de pessoas jurídicas; a base contém nome de empresários individuais/MEIs e CNPJ. O acesso é necessário para a aba/exportação; publicação e uso devem observar LGPD e a política de dados do projeto.
 
 ### 2.7 Territórios de Identidade e geografias
 
 - **Fonte declarada:** SEI e SDR-BA; Lei estadual nº 13.214/2014; 27 Territórios de Identidade; 417 municípios oficiais.
-- `municipioCodigo` contém o código IBGE de cada município; `municipiosGeo` e `terrGeo` têm os polígonos usados nos mapas SVG; `municipioTerritorio` faz o de-para município → território.
-- **Limitação:** o HTML não registra URL, data de download nem versão das malhas geográficas. Antes de publicação externa, documentar a fonte e a licença das geometrias.
+- `municipioCodigo` contém o código IBGE; `municipiosGeo` e `terrGeo` têm os polígonos dos mapas SVG; `municipioTerritorio` faz o de-para município → território.
+- **Limitação:** o HTML não registra URL, data de download nem versão das malhas geográficas. A proveniência e a licença das geometrias continuam pendentes (D-08).
 
 ## 3. Indicadores e agregações
 
-Os indicadores estão descritos nas notas metodológicas da aba Panorama (`methodologyNotes()`). Resumo:
+As fórmulas estão nas notas metodológicas do Panorama (`methodologyNotes()`) e foram reproduzidas pelo script de auditoria nos 27 territórios.
 
 | Indicador | Fórmula / regra | Onde é usado |
 | --- | --- | --- |
-| **QL — Quociente Locacional** | `(VP_mc / VP_m) ÷ (VP_Bc / VP_B)` para o tipo de lavoura selecionado; QL ≥ 1 indica especialização; o painel exibe especializações acima de piso de produção (R$ 200 mil se município; R$ 1 milhão caso contrário) | Aba PAM e gráfico de especialização |
-| **IOI — Índice de Oportunidade de Investimento** | `100 × [0,30·Escala + 0,25·Densidade + 0,30·Verticalização + 0,15·Diferenciação]`; cada componente normalizado min–max entre os 27 territórios; Escala = log10 do valor PAM (temporárias + permanentes); Densidade = APLs com polo + empreendimentos SIPAF + orgânicos; Verticalização = Escala × (1 − APLs de agroindústria / APLs); Diferenciação = nº de associações/cooperativas de orgânicos | Ranking, mapa e tabela do Panorama |
-| **IDA — Índice de Densidade Institucional** | `(nAPL_t + nSIPAF_t + nOrg_t) ÷ nMunicípios_t`; APLs contados pelo município-polo, de todos os setores da base | Componente da Densidade e card do Panorama |
-| **Oportunidades de Verticalização (0–100)** | componente `lacuna` do IOI: Escala normalizada × ausência relativa de APLs de agroindústria com polo no território | Card e tabela do Panorama |
+| **QL — Quociente Locacional** | `(VP_mc / VP_m) ÷ (VP_Bc / VP_B)` no tipo de lavoura selecionado; QL ≥ 1 indica especialização; o gráfico aplica piso de produção (R$ 200 mil para município; R$ 1 milhão nos demais recortes) | Aba PAM e gráfico de especialização |
+| **IOI — Índice de Oportunidade de Investimento** | `100 × [0,30·Escala + 0,25·Densidade + 0,30·Verticalização + 0,15·Diferenciação]`; componentes contínuos normalizados min–max entre os 27 territórios, `ioi` arredondado a 1 casa; Escala = log10 do valor PAM (temporárias + permanentes); Densidade = APLs com polo + empreendimentos SIPAF + orgânicos; Verticalização = Escala × (1 − APLs de agroindústria / APLs); Diferenciação = nº de associações/cooperativas de orgânicos | Ranking, mapa e tabela do Panorama |
+| **IDA — Índice de Densidade Institucional** | `(nAPL_t + nSIPAF_t + nOrg_t) ÷ nMunicípios_t`, com 2 casas; APLs contados pelo município-polo | Componente de Densidade e card do Panorama |
+| **Oportunidade de Verticalização (0–100)** | componente `lacuna` do IOI: Escala normalizada × ausência relativa de APLs de agroindústria com polo no território | Card e tabela do Panorama |
 | **Oportunidades e Desafios** | Textos gerados por regras em `oportunidadesHtml()` e `gargalosHtml()` a partir das bases, inclusive mecanização, certificação e concentração produtiva | Cards abertos no topo do Panorama |
 
-Os pesos do IOI são uma escolha metodológica do painel; não foram alterados na v18. O índice é **relativo aos 27 territórios**, não uma medida absoluta de retorno ou de viabilidade. A escala logarítmica reduz a influência de valores extremos, mas o Oeste continua concentrando o valor agrícola.
+O IOI é **relativo aos 27 territórios**, não uma medida absoluta de retorno ou viabilidade. Os pesos não foram alterados na v18 nem na v19. A v19 **recalculou** IDA, Densidade e IOI somente onde a correção de territórios SIPAF mudou as contagens, usando a mesma fórmula e normalização; o script `audit_data.mjs` reproduz os 27 valores com zero divergência.
 
-## 4. Achados de consistência e qualidade
+### 3.1 Efeito da correção SIPAF (D-001)
 
-| ID | Severidade | Achado e evidência | Impacto | Encaminhamento |
-| --- | --- | --- | --- | --- |
-| **D-01** | Alta | **SIPAF fora do agregado territorial.** 209 empreendimentos únicos nos registros; `territorioAgg.nSipafEmp` soma 190. Três grafias não oficiais: `Semi-Árido Nordeste II` (11 empreendimentos), `Médio Rio das Contas` (2) e `Metropolitana de Salvador` (6). Os três territórios ficam com `nSipafEmp = 0` no agregado. | Subestima IDA e o componente de densidade do IOI; filtros por território na aba SIPAF podem não encontrar esses empreendimentos. | Normalizar o de-para na origem; recalcular `nSipafEmp`, `nSipafProd`, IDA, densidade e IOI; registrar nova versão e revisar ranking. **Não corrigido silenciosamente na v18.** |
-| **D-02** | Alta | **APLs de épocas e naturezas diferentes no mesmo total.** 52/91 são de 2022; 29 são RedeSist/BNDES (2008–2009); 7 são identificação estatística RAIS 2010; 1 é estudo acadêmico; 1 é imprensa; 1 é `Mamona para biodiesel (proposta)`. | Comparar territórios pode confundir existência atual com registro histórico ou proposta; a proposta sem município entra no KPI de 91 mas não nos 90 agregados com polo. | Criar campos `status` (consolidado/proposta), `ano_referencia` e `fonte_primaria`; permitir filtro/realce de vintagem; decidir se proposta deve sair do total principal. |
-| **D-03** | Média | **Município não oficial em APL.** `Vale do Rio Gavião` aparece em `municipiosLista` e não está entre os 417 municípios oficiais. | KPI de APLs mostra 247 municípios abrangidos, contra 246 no objeto `totals`; mapa/agregações podem ficar inconsistentes. | Confirmar se é região, erro de digitação ou município de outro estado; corrigir o de-para e documentar. |
-| **D-04** | Média | **Censo 2017 sem Madre de Deus.** 416 municípios têm registro; a lista oficial tem 417. Os 416 fecham com o total da Bahia. | Cobertura municipal incompleta; gráficos estaduais ficam corretos, mas o município não tem leitura no Censo. | Explicitar cobertura em notas e publicações; verificar se é ausência real da base ou perda no ETL. |
-| **D-05** | Média | **PAM 2025 preliminar e default de lavoura temporária.** O total de R$ 56,2 bi (temporárias + permanentes) é a soma das duas tabelas; a aba PAM abre em “Temporária” (R$ 34,6 bi). | Um leitor apressado pode comparar R$ 34,6 bi como se fosse toda a produção agrícola. | v18 explicita o tipo no rótulo do KPI e mostra o total na Visão geral; confirmar vigência dos resultados preliminares e avaliar abrir em “Total” ou exibir comparação fixa. |
-| **D-06** | Média | **Campos ausentes nos APLs.** 39 registros sem produtos informados, 47 sem especialização, 10 sem CNAE/atividade e 35 com plano em branco. O KPI “com plano de desenvolvimento” (44) considera apenas “Sim” iniciado; 35 em branco viram “sem plano”. | Pode haver subestimação de informações por lacuna de preenchimento; “sem plano declarado” é diferente de “não possui plano”. | Trocar rótulos para “plano declarado” e “não informado”; padronizar campos no cadastro; não inferir ausência como fato. |
-| **D-07** | Média | **HTML como única fonte dos dados.** Não há microdados, script de ETL, checksum ou versionamento do snapshot; `DATA` tem 4,16 MB em linha única. | Não é possível reproduzir, atualizar ou auditar a transformação a partir do repositório. | Publicar pacote de dados versionado, scripts de extração/limpeza, dicionário e changelog; fazer o app consumir JSON/CSV versionados. |
-| **D-08** | Baixa | **Geo e Censo sem proveniência completa.** `municipiosGeo`/`terrGeo` não citam URL/versão; `censo.mun` é chamado de CNEFE no código, mas o HTML não documenta a série. | Risco de uso de malha desatualizada e dificuldade de reprodução. | Registrar fonte, data e licença das malhas; documentar o que é `censo.mun`. |
-| **D-09** | Baixa | **Rótulos truncados em culturas PAM.** Quatro chaves do JSON vieram truncadas com `...`. | Nomes incompletos em gráficos, tabelas e CSV; pode confundir culturas semelhantes. | v18 corrige a exibição via `CULT_LABEL`, sem tocar no JSON. Corrigir também na origem do ETL. |
-| **D-10** | Baixa | **Arredondamento do IOI.** Recalcular o IOI a partir dos componentes já arredondados difere em até 0,35 ponto do valor exibido. | Não altera ranking de forma perceptível, mas a fórmula exibida não reproduz exatamente o valor com os componentes da tela. | Documentar arredondamento ou recalcular/exibir componentes com precisão suficiente. |
+| Território | nSipafEmp | nSipafProd | IDA | Densidade | IOI | Posição |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Semiárido Nordeste II | 0 → 11 | 0 → 119 | 0,22 → 0,83 | 10 → 45 | 37,1 → 46,0 | 15º → 11º |
+| Metropolitano de Salvador | 0 → 6 | 0 → 75 | 0,15 → 0,62 | 3 → 23 | 14,4 → 19,2 | 25º → 24º |
+| Médio Rio de Contas | 0 → 2 | 0 → 12 | 0,13 → 0,25 | 3 → 10 | 36,9 → 38,5 | 16º → 15º |
+
+Os demais 24 territórios mantiveram valores. O top 9 do IOI permaneceu igual. O changelog completo está em `data/CHANGELOG.md`.
+
+## 4. Achados de qualidade — situação após a v19
+
+| ID | Situação | Evidência / tratamento | O que permanece |
+| --- | --- | --- | --- |
+| **D-01** | **Resolvido na curadoria** | Três aliases SIPAF normalizados; `nSipafEmp` 190 → 209 e `nSipafProd` 2.344 → 2.550; IDA/Densidade/IOI recalculados e auditados. | Comunicar a mudança de ranking e registrar a versão; nenhum valor foi alterado no bruto. |
+| **D-02** | **Mitigado e explícito** | `status`, `anoReferencia`/`vintageLabel`, `fontePrimaria`, `municipiosNaoOficiais` e filtro por status na aba APLs. O catálogo mantém 91 registros. | Decisão técnica D-006: futuros índices devem usar apenas consolidados? A proposta deve continuar no total principal? |
+| **D-03** | **Resolvido na curadoria** | “Vale do Rio Gavião” separado em `municipiosNaoOficiais`; contagem oficial 247 → 246. | Confirmar com a fonte se a localidade tem outro enquadramento geográfico. |
+| **D-04** | **Documentado** | Censo com 416 municípios; Madre de Deus sem registro e sem imputação. `summary.censo.municipalities = 416`. | Explicitar cobertura em publicações; verificar se a ausência é da fonte ou perda de ETL. |
+| **D-05** | **Mitigado na interface** | PAM marcada como preliminar na Visão geral, aba, fontes e rótulos; KPI explicita o tipo de lavoura. Total R$ 56,2 bi efetivamente soma temporárias e permanentes. | Confirmar externamente vigência e decidir se “Total” deve ser o recorte inicial. |
+| **D-06** | **Parcialmente visível** | Campos ausentes permanecem nos dados; KPIs e títulos falam em “plano declarado”. | Padronizar preenchimento na origem; distinguir “não informado” de “não possui”. |
+| **D-07** | **Resolvido** | Snapshot bruto + dez camadas + ETL determinístico + manifesto com hashes/gzip + changelog + verificador de performance. `DATA` não está mais no HTML. | Manter o pipeline em futuras atualizações; CI ainda é backlog (ENG-404). |
+| **D-08** | **Aberto** | Geo e `censo.mun` seguem sem proveniência/versão completa no HTML. | Registrar URL, data, versão e licença das malhas; documentar `censo.mun`. |
+| **D-09** | **Resolvido na curadoria** | Quatro rótulos PAM canônicos nas camadas; o bruto preserva os originais; mapa em `data/reference/crop-labels.json`. | Corrigir também na origem do ETL upstream. |
+| **D-10** | **Esclarecido** | O IOI original é reproduzido pela fórmula contínua (0 divergências nos 27); os componentes exibidos são arredondados, então recompor a partir deles pode diferir até ~0,35 ponto. | Documentação metodológica explica o arredondamento; não é erro de dado. |
 
 ### Observações metodológicas adicionais
 
-- **Censo:** a classificação de agricultura familiar segue os critérios da Lei nº 11.326/2006 descritos no painel; PRONAMP é o recorte de médio produtor rural. Não são universos exaustivos somados: há estabelecimentos fora dos dois recortes.
-- **SIPAF e orgânicos:** nem toda produção familiar ou orgânica é certificada; a ausência de selo não significa ausência de produção. Os dados refletem certificação/registro.
-- **CNPJ:** a atividade é a **principal** declarada; uma empresa com atividade secundária agroindustrial não entra se a principal for outra. O conceito restrito deixa de fora serviços de alimentação e subclasses de vínculo fraco. A data de referência é outubro/2026.
-- **Oportunidades e Desafios:** as frases são geradas por regras e thresholds do código; não passaram por validação qualitativa de campo. Usar como pista de investigação, não como conclusão.
-- **Contagem de APLs e municípios:** a aba APLs conta APLs que incluem o município-polo **ou** algum município da lista; o agregado territorial `nApls` usa apenas o polo. Isso é intencional no código, mas exige leitura atenta ao comparar números entre telas.
+- **Censo:** agricultura familiar segue os critérios da Lei nº 11.326/2006; PRONAMP é o médio produtor rural. Os recortes não são exaustivos ou mutuamente exclusivos em todos os casos; valores “X” são sigilo estatístico.
+- **SIPAF e orgânicos:** refletem certificação/registro; ausência de selo não significa ausência de produção.
+- **CNPJ:** considera a atividade **principal** declarada; atividade secundária agroindustrial não basta. A data de referência é outubro/2026.
+- **Oportunidades e Desafios:** regras e thresholds do código, não validação qualitativa de campo.
+- **Contagem de APLs e municípios:** a aba APLs conta APLs que incluem o polo **ou** algum município da lista; `territorioAgg.nApls` usa apenas o polo.
+- **Acesso aos dados:** o carregamento de runtime exige HTTP(S). O snapshot bruto e as camadas podem ser lidos diretamente no repositório ou via `node scripts/audit_data.mjs`.
 
-## 5. Ordem recomendada de tratamento (P0 de dados)
+## 5. Próximos passos de dados (Fase 0 residual)
 
-1. **Reconciliar SIPAF:** criar tabela oficial de territórios, normalizar os três aliases e recalcular os agregados; revisar ranking e registrar a mudança em changelog.
-2. **Separar APLs por vintagem e status:** incluir coluna de fonte, ano e status (consolidado, histórico, proposta); decidir regra de exclusão de propostas do total principal.
-3. **Corrigir o município não oficial** e registrar a cobertura do Censo (Madre de Deus).
-4. **Publicar o pacote de dados bruto e o ETL** com checksums, licenças e data de referência, além de confirmar a vigência da PAM 2025 preliminar.
-5. **Validar com os responsáveis técnicos** os pesos do IOI, os thresholds de Oportunidades/Desafios e a classificação de cadeias do SIPAF.
-
-Esses itens estão detalhados como Fase 0 em [ROADMAP_UI_UX.md](ROADMAP_UI_UX.md).
+1. **Validar D-004/D-006 com os responsáveis técnicos:** vigência da PAM 2025 preliminar, uso de APLs consolidados em futuros índices e validação das regras de Oportunidades/Desafios e da classificação de cadeias SIPAF.
+2. **Fechar D-08:** documentar origem, versão e licença das malhas geográficas e de `censo.mun`.
+3. **Validar as fontes externas:** conferir URLs, datas e eventuais atualizações das bases; não houve rebaixamento independente nesta entrega.
+4. **Levar o pipeline para CI:** executar `build_data.mjs --check`, `audit_data.mjs --strict` e `verify_data.mjs` em pull requests, com atualização versionada das camadas.
 
 ## 6. Fontes declaradas no HTML (checklist)
 
@@ -168,4 +194,4 @@ Esses itens estão detalhados como Fase 0 em [ROADMAP_UI_UX.md](ROADMAP_UI_UX.md
 - [ ] Territórios de Identidade: SEI / SDR-BA — Lei nº 13.214/2014 (sem URL no HTML)
 - [ ] Malhas geográficas e `censo.mun`: sem URL/versão no HTML — **lacuna**
 
-Os links foram preservados como estavam no painel; alguns podem mudar de endereço. A conferência de disponibilidade e licença de cada base deve fazer parte da Fase 0.
+Os links foram preservados como estavam no painel; alguns podem mudar de endereço. A conferência de disponibilidade e licença de cada base continua sendo parte da Fase 0.

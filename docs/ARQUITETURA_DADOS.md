@@ -1,0 +1,241 @@
+# Plano e arquitetura de dados, rastreabilidade e performance
+
+**Status:** executado na v19 — plano escrito antes da implementação; resultados medidos na seção 9
+**Data:** 15/12/2026
+**Referências:** [ROADMAP_UI_UX.md](ROADMAP_UI_UX.md) (Fases 0, 2 e 4), [DADOS_E_ORIGENS.md](DADOS_E_ORIGENS.md), [PALETA.md](PALETA.md)
+
+> Este documento foi escrito **antes** das alterações de código. Ele define o plano e a arquitetura que orientam a implementação das camadas de dados, do pipeline de rastreabilidade e do carregamento sob demanda. Os resultados medidos ao final ficam registrados na seção 9 e no [README](../README.md).
+
+## 1. Contexto e problema
+
+O snapshot v17/v18 tem 4,7 MB em um único `index.html`: 4,16 MB são o objeto `DATA` em uma única linha; o restante é CSS, JavaScript, marcação e logotipos em base64. Toda a base é baixada, interpretada e mantida em memória mesmo quando a pessoa só abre a Visão geral. Além disso:
+
+- não há arquivos de dados inspecionáveis fora do HTML, nem ETL reproduzível, manifesto ou checksum;
+- inconsistências conhecidas (SIPAF fora do agregado territorial, APLs de épocas diferentes, município não oficial em APL) não têm lugar claro para correção versionada;
+- os downloads completos e a atualização de dados dependem de manipular uma linha de 4 MB;
+- o carregamento é síncrono e não oferece estados de carregamento/erro.
+
+**Objetivo:** ter no repositório os dados que formam a análise, com rastreabilidade de ponta a ponta, correções explícitas e um runtime que carregue apenas o necessário para a tela atual.
+
+**Restrições:** continuar estático (sem backend/banco), publicável no GitHub Pages; não alterar pesos do IOI ou regras metodológicas sem decisão registrada; preservar a paleta e os componentes aprovados em [PALETA.md](PALETA.md); não introduzir dependências de runtime externas.
+
+## 2. Decisões de arquitetura (resumo)
+
+| ID | Decisão | Justificativa |
+| --- | --- | --- |
+| ADR-01 | **Snapshot bruto imutável** em `data/raw/` + camadas curadas versionadas em `data/curated/v1/` | Separa o que foi recebido do que foi normalizado; qualquer número pode ser rastreado até o bruto. |
+| ADR-02 | **Pipeline determinístico em Node.js sem dependências externas** (`scripts/build_data.mjs`) | Reprodutível em qualquer máquina com Node; gera camadas, sumário e manifesto com hashes. |
+| ADR-03 | **Manifesto como contrato** (`data/manifest.json`) | Lista arquivos, SHA-256, tamanhos, versão, decisões de curadoria e dependências de cada aba. O app não hardcoda caminhos de versão. |
+| ADR-04 | **Camadas por domínio e por custo** (`core`, `geo`, `apls`, `sipaf`, `pam`, `censo`, `organicos`, `panorama`, `emp-core`, `emp-list`) | A Visão geral carrega só `core`; cada aba carrega o mínimo necessário; a lista pesada de CNPJ só é buscada ao abrir Agroindústrias. |
+| ADR-05 | **Carregamento sob demanda via `fetch` + `Promise` cacheada** (`assets/data-loader.js`) | Sem bundler e sem servidor de aplicação; funciona em GitHub Pages e em servidor local. Requer HTTP(S), documentado no README. |
+| ADR-06 | **Integridade verificada no cliente** com Web Crypto (quando disponível) | O loader compara o SHA-256 de cada camada com o manifesto; divergência vira erro visível, não dado silenciosamente trocado. |
+| ADR-07 | **Correções de dados explícitas e testadas no ETL**, não em tempo de renderização | Aliases SIPAF, status/vintagem de APLs, localidade não oficial e rótulos de culturas são resolvidos uma vez; o bruto permanece. O changelog explica o antes/depois. |
+| ADR-08 | **Frontend separado em `assets/`** (`styles.css`, `data-loader.js`, `app.js`, imagens) | Cache do navegador, HTML pequeno, manutenção sem editar um blob de 4 MB, caminho livre para code splitting futuro. |
+| ADR-09 | **Fallback acessível e observável** | Estados de carregando, vazio e erro explicam causa e próximo passo; foco, contraste e semântica seguem a paleta e o roadmap. |
+| ADR-10 | **Sem quebra de contrato analítico** | Pesos do IOI e thresholds de Oportunidades/Desafios permanecem os da v18. A única mudança de resultado é a reconciliação SIPAF documentada (D-001). |
+
+## 3. Arquitetura em camadas
+
+```text
+data/raw/snapshot-2026-12-15.json        (imutável; cópia fiel do DATA v17)
+            │
+            ▼
+scripts/build_data.mjs                  (ETL determinístico, validações e reconciliações)
+            │
+            ├── data/curated/v1/core.json         ─┐
+            ├── data/curated/v1/geo.json           │
+            ├── data/curated/v1/apls.json          │
+            ├── data/curated/v1/sipaf.json         │
+            ├── data/curated/v1/pam.json           ├─► assets/data-loader.js
+            ├── data/curated/v1/censo.json         │      (fetch + cache + SHA-256)
+            ├── data/curated/v1/organicos.json     │              │
+            ├── data/curated/v1/panorama.json      │              ▼
+            ├── data/curated/v1/emp-core.json      │      assets/app.js
+            └── data/curated/v1/emp-list.json      ┘      (index.html + styles.css)
+            │
+            └── data/manifest.json  ◄── hashes, bytes, versão, dependências e decisões
+```
+
+Fluxo de uma requisição:
+
+1. O navegador baixa `index.html`, `assets/styles.css`, `assets/data-loader.js`, `assets/app.js` e as imagens de marca.
+2. O app busca `data/manifest.json` e carrega somente a camada `core` para renderizar a Visão geral (hero, indicadores-chave, caminhos e fontes).
+3. Ao abrir uma aba de dados, `switchTab()` consulta `manifest.runtime.tabs[aba]` e chama `ensureLayers(ids)`. Se a aba já foi carregada, nada é buscado de novo.
+4. Cada camada é baixada uma única vez (Promise cacheada), mesclada em `DATA` e passa pelo inicializador correspondente (`initCore`, `initGeo`, `initPam`, `initSipaf`, `initCenso`, `initEmp`).
+5. Enquanto carrega, a seção mostra um painel de carregamento com `aria-busy`. Em falha de rede, hash ou formato, mostra erro acionável com botão “Tentar novamente”.
+6. O download completo da Visão geral carrega todas as camadas **somente no clique**, com feedback de carregamento.
+
+### 3.1 Camadas e dependências
+
+| Camada | Conteúdo (chaves de `DATA`) | Usada por | Carregamento |
+| --- | --- | --- | --- |
+| `core` | `municipiosOficiais`, `territoriosList`, `municipioTerritorio`, `municipioCodigo`, `summary` (agregados da Visão geral, inclusive totais PAM) | Todas as telas; primeira dobra | Sempre no boot |
+| `geo` | `bounds`, `municipiosGeo`, `terrGeo`, `municipioIndex` | Mapas de todas as abas de dados | 1ª aba de dados |
+| `apls` | `apls` curado (com `status`, `anoReferencia`, `municipiosNaoOficiais`) | APLs; Panorama | Aba APLs / Panorama |
+| `sipaf` | `sipaf` com territórios canônicos | Certificação SIPAF; Panorama | Aba AF/PRONAMP / Panorama |
+| `pam` | `pam` (temporárias) + `pamPerm` (permanentes), com rótulos canônicos | PAM; QL; IOI; Panorama | Aba PAM / Panorama |
+| `censo` | `censo` (`t`, `ba`, `mun`, `fonte`) | AF/PRONAMP; mecanização no Panorama | Aba AF/PRONAMP / Panorama |
+| `organicos` | `organicos` | Bloco de orgânicos; IOI | Panorama |
+| `panorama` | `territorioAgg` reconciliado, `munPam` | Ranking, mapa e leitura do Panorama | Aba Panorama |
+| `emp-core` | `emp` sem `list`: `segs`, `nat`, `porte`, `cnae`, `agg`, `ref`, `total`, `restrito`, `resumo` | KPIs/mapa/atividade de Agroindústrias; cruzamentos do Panorama | Aba EMP / Panorama |
+| `emp-list` | `emp.list` (11.913 CNPJs) | Tabela nominal de Agroindústrias e exportação CSV | Somente aba EMP ou download completo |
+
+**Dependências declaradas no manifesto:**
+
+- `sobre`: `core`
+- `panorama`: `geo`, `panorama`, `apls`, `sipaf`, `pam`, `censo`, `organicos`, `emp-core`
+- `pam`: `geo`, `pam`
+- `apls`: `geo`, `apls`
+- `sipaf`: `geo`, `sipaf`, `censo`
+- `emp`: `geo`, `emp-core`, `emp-list`
+- download completo: todas as camadas
+
+## 4. Estratégia de rastreabilidade
+
+1. **Snapshot bruto imutável:** `data/raw/snapshot-2026-12-15.json` guarda exatamente o JSON que estava embutido no `index.html` que originou a v17/v18. O manifesto registra o SHA-256 e o tamanho do arquivo bruto.
+2. **Curadoria versionada:** as saídas ficam em `data/curated/v1/`. Mudanças futuras de curadoria criam `v2/` (ou novo datasetVersion) e entram em `data/CHANGELOG.md`; nunca sobrescrevem silenciosamente a versão anterior.
+3. **Manifesto:** `data/manifest.json` descreve versão, data de geração, arquivo bruto, hashes SHA-256 (novo e gzip), bytes, número de registros por camada, dependências de runtime e decisões de transformação. O ETL só considera a execução bem-sucedida se os hashes gravados corresponderem aos arquivos.
+4. **Pipeline determinístico:** `node scripts/build_data.mjs` recria as camadas a partir do bruto, sem rede e sem dependências. `--check` compara os arquivos gerados com os versionados e falha se houver divergência (incluindo hash). Ordenação estável, sem datas voláteis dentro do conteúdo regerado.
+5. **Verificação de integridade no cliente:** o loader calcula SHA-256 de cada camada com `crypto.subtle` quando disponível e compara com o manifesto; divergência gera erro de carregamento.
+6. **Changelog de dados:** `data/CHANGELOG.md` registra o que mudou em D-001 (SIPAF), D-002 (APLs), D-003 (localidade não oficial) e D-009 (rótulos PAM), com antes/depois e arquivos afetados.
+7. **Testes de contrato:** `scripts/verify_data.mjs` valida schema mínimo, somas, cobertura, aliases, hashes, dependências e invariantes de negócio; `scripts/audit_data.mjs` passa a ler as camadas versionadas.
+8. **Selo no produto:** rodapé e Visão geral exibem a versão do conjunto de dados e link para o manifesto; a aba APLs mostra status e ano de referência; a PAM declara “resultados preliminares”.
+
+## 5. Correções de dados desta versão
+
+As ações abaixo executam os itens P0 que podem ser resolvidos de forma objetiva no repositório. Decisões editoriais/metodológicas que exigem os responsáveis técnicos continuam sinalizadas no roadmap (D-006).
+
+### 5.1 D-001 — SIPAF (correção de joins e recálculo)
+
+- Normalizar os rótulos de território dos registros SIPAF para a lista oficial:
+  - `Semi-Árido Nordeste II` → `Semiárido Nordeste II`
+  - `Médio Rio das Contas` → `Médio Rio de Contas`
+  - `Metropolitana de Salvador` → `Metropolitano de Salvador`
+- Recalcular, por território: `nSipafEmp` (empreendimentos únicos), `nSipafProd` (registros produto × empreendimento), `ida` e o componente `densidade` do IOI; recalcular `ioi` mantendo pesos e regra de normalização existentes.
+- Critérios de aceite: `SUM(nSipafEmp) = 209`; os três territórios deixam de ter zero; ranking, changelog e notas metodológicas refletem a mudança; territórios não afetados mantêm seus valores.
+
+### 5.2 D-002 — APLs: status, vintagem e localidade não oficial
+
+- Acrescentar `status` (`consolidado`, `historico`, `proposta`), `anoReferencia` e `municipiosNaoOficiais`.
+- Mapeamento: cadastro 2022 → `consolidado`; proposta acadêmica → `proposta`; demais origens → `historico`.
+- **Decisão desta versão:** o catálogo principal continua com os 91 registros; a proposta não é removida, mas passa a ser explicitamente sinalizada. O usuário pode filtrar por status na aba APLs (Todos / Consolidados / Históricos / Propostas). Os indicadores do Panorama seguem usando os APLs com município-polo, sem nova mudança de peso; o status fica visível como ressalva de leitura.
+- `Vale do Rio Gavião` sai da lista oficial de municípios do APL e passa para `municipiosNaoOficiais`; o registro continua no catálogo e a interface avisa que é localidade não reconhecida entre os 417 municípios. Com isso, `municipios abrangidos` oficial converge para 246.
+- Critérios de aceite: 52 consolidados, 38 históricos, 1 proposta; `52+38+1=91`; filtro por status altera mapa, KPI e tabela; `municipiosNaoOficiais` não entra no mapa nem na contagem oficial.
+
+### 5.3 D-003/D-004/D-009
+
+- Cobertura do Censo em 416/417 municípios (Madre de Deus ausente) permanece explícita nas notas e no manifesto; não se inventa dado.
+- PAM 2025 permanece identificada como preliminar; a abertura padrão continua “Temporária”, agora com texto e rótulo explícitos (não há confirmação externa de nova versão).
+- Os quatro nomes de culturas PAM truncados são corrigidos nas chaves das camadas curadas (`pam.json` e agregações relacionadas), com mapa de equivalência em `data/reference/crop-labels.json`. O bruto preserva os nomes originais.
+
+## 6. Performance: orçamento e mecanismos
+
+**Antes:** um arquivo de 4,73 MB precisa ser baixado e parseado antes da primeira tela; o JSON tem 4,16 MB; o navegador não consegue reutilizar CSS/JS separadamente entre visitas.
+
+**Depois:** página inicial estática com CSS/JS/imagens em cache + `manifest.json` + `core`. Abas carregam camadas sob demanda. O pipeline calcula o custo gzip em memória e o grava no manifesto (`gzipBytes`); em produção (GitHub Pages) a compressão HTTP é automática.
+
+### 6.1 Metas iniciais
+
+| Métrica | Meta para esta iteração |
+| --- | ---: |
+| Peso inicial da Visão geral (HTML + CSS + JS + imagens + manifesto + core) | ≤ 500 KB sem compressão e ≤ 200 KB em gzip |
+| Número de requisições de dados para a Visão geral | 2 (`manifest.json` + `core.json`) |
+| Dados carregados ao abrir uma aba | somente as camadas listadas em `manifest.runtime.tabs[aba]` |
+| `emp-list` na abertura inicial ou em PAM/APLs/SIPAF | nunca carregado |
+| Camadas com SHA-256 conferido no cliente | 100%, quando Web Crypto disponível |
+| Dados servidos com cache imutável por versão | camadas em caminhos versionados |
+| Console limpo / fluxo funcional sem regressão | 0 erros; testes automatizados da v18 + novos testes aprovados |
+
+### 6.2 Mecanismos
+
+- **code splitting manual por camada** sem bundler; cada `fetch` é cacheado por Promise e o `manifest.json` define os arquivos;
+- **imagens de marca fora do HTML e em formato moderno** (WebP com fallback PNG), sem alterar cores ou conteúdo dos logotipos;
+- **CSS e JS externos** com `defer`, permitindo cache e reduzindo o HTML a alguns KB;
+- **`emp-core` vs `emp-list`:** o corte mais pesado (≈ 1,1 MB de lista nominal) só chega quando necessário;
+- **estado de carregamento:** sem tela em branco; `aria-busy`, mensagem e retry em erro;
+- **orçamento verificado por script:** `scripts/verify_data.mjs` relata pesos por camada e o custo inicial; os valores medidos entram no README.
+
+## 7. Plano de execução
+
+| Etapa | Entrega | Critério de saída |
+| --- | --- | --- |
+| **M0 · Base bruta** | Extrair o JSON original de `index.html` para `data/raw/snapshot-2026-12-15.json`; registrar hash | JSON bruto idêntico ao embutido na v18; nenhum dado perdido |
+| **M1 · ETL e manifesto** | `scripts/build_data.mjs` com validações, correções P0, camadas, manifesto, relatório de integridade e `.gz` | `node scripts/build_data.mjs --check` passa; somas e aliases conferem; `data/CHANGELOG.md` criado |
+| **M2 · Loader e assets** | Separar CSS/JS/imagens; criar `assets/data-loader.js`; adaptar `app.js` para inicialização assíncrona e dependências por aba | Visão geral renderiza carregando só `core`; abas carregam sob demanda; nenhuma referência a `DATA` antes da camada |
+| **M3 · Confiança no produto** | Status/vintagem e filtro na aba APLs; selo de versão/manifesto no rodapé e Visão geral; PAM preliminar explícita | USUÁRIO vê status, ano, ressalva de localidade e versão dos dados |
+| **M4 · UI-202/UI-205** | Chips removíveis de filtros ativos; estado vazio acionável nas tabelas; carregando/erro/retry com foco e ARIA; atualizar hash para status APL | QA de filtros, remoção individual, carregamento lento simulado e erro de rede |
+| **M5 · Verificação e documentação** | Atualizar `audit_data.mjs`/`verify_data.mjs`, testes Playwright, README, DADOS_E_ORIGENS, ROADMAP, PALETA se necessário, screenshots | 41+ verificações v18 adaptadas aprovadas; axe nos estados principais; pesos iniciais medidos |
+| **M6 · Publicação** | Commit incremental e push para `origin/main` | GitHub Pages-ready (sem backend); `origin/main` sincronizado |
+
+**Fora desta iteração:** validação externa das bases originais (D-006), backend/banco, autenticação, publicação automática em Pages, analytics, testes com usuários, reescrita completa do CSS legado e mudança nos pesos do IOI.
+
+## 8. Riscos e mitigação
+
+| Risco | Mitigação |
+| --- | --- |
+| `file://` bloqueia `fetch` de JSON | README e estado de erro orientam a abrir com servidor HTTP local (`python -m http.server 8000`); app continua estático para Pages/localhost |
+| Erro de caminho/versão de camada | Manifesto único + teste de todas as abas via HTTP + verificação de hashes |
+| Correção SIPAF alterar ranking sem explicação | Changelog com antes/depois, testes de invariantes, valores não afetados preservados e destaque nas notas |
+| Ainda haver campo dependente de dado antes do carregamento | Testes de boot com rede lenta/bloqueada; hooks de inicialização por camada; QA de cada aba |
+| Dados sensíveis/LGPD (CNPJ/MEI) | `emp-list` só carrega sob demanda; nenhuma nova exposição além do painel atual; documentar privacidade |
+| Regressão visual/UX | Reutilizar tokens da PALETA; QA de contraste, axe, previews e 41 verificações existentes adaptadas |
+| Escopo excessivo em uma única mudança | Commits incrementais (dados/ETL, runtime, UI, docs) e validação a cada etapa |
+
+## 9. Resultado medido após a implementação
+
+**Dataset:** `2026.12.15-v1` · **snapshot bruto:** `data/raw/snapshot-2026-12-15.json` (4.195.903 bytes; SHA-256 `2f7a95ba…762c`).
+**Scripts:** `node scripts/build_data.mjs --check`, `node scripts/audit_data.mjs --strict` (32/32) e `node scripts/verify_data.mjs` (todas as verificações) passam.
+
+### 9.1 Camadas geradas
+
+| Camada | Bytes | Gzip | Dependência de |
+| --- | ---: | ---: | --- |
+| `core` | 30.862 | 8.765 | boot (Visão geral) |
+| `geo` | 229.931 | 61.011 | abas de dados |
+| `apls` | 67.765 | 9.029 | APLs / Panorama |
+| `sipaf` | 443.135 | 34.852 | AF / Panorama |
+| `pam` | 1.128.651 | 79.232 | PAM / Panorama |
+| `censo` | 631.202 | 134.767 | AF / Panorama |
+| `organicos` | 4.041 | 1.357 | Panorama |
+| `panorama` | 40.923 | 9.988 | Panorama |
+| `emp-core` | 150.719 | 25.797 | EMP / Panorama |
+| `emp-list` | 1.145.881 | 341.510 | somente EMP ou download completo |
+| **Total das camadas** | **≈ 3,8 MB** | **≈ 690 KB** | — |
+
+O snapshot bruto (4,2 MB) permanece no repositório para auditoria, mas **nunca é baixado pelo runtime**.
+
+### 9.2 Orçamento da primeira tela
+
+| Recurso inicial (Visão geral) | Bytes | Gzip |
+| --- | ---: | ---: |
+| `index.html` + CSS + `data-loader.js` + `app.js` | 245,3 KB | 75,0 KB |
+| Logotipos (WebP + PNG pequeno) | 35,3 KB | 35,3 KB |
+| `data/manifest.json` + `data/curated/v1/core.json` | 37,5 KB | 11,1 KB |
+| **Total inicial** | **318,1 KB** | **121,3 KB** |
+
+**Antes (v18):** um único `index.html` de 4,73 MB precisava ser baixado/parseado antes da primeira tela. **Depois:** 318,1 KB sem compressão e 121,3 KB em gzip; o peso inicial caiu ~93% (27× menor em gzip). O orçamento verificado por `verify_data.mjs` é ≤ 400 KB sem compressão e ≤ 160 KB em gzip.
+
+### 9.3 Carregamento por aba (gzip, incluindo `geo`)
+
+- Visão geral: **8,6 KB** de dados (`core`), 2 requisições de dados (`manifest.json` + `core.json`).
+- PAM: **137,0 KB** (`geo` + `pam`) — sem Censo, CNPJ, SIPAF ou APLs.
+- APLs: **69,9 KB** (`geo` + `apls`).
+- AF/PRONAMP: **195,4 KB** (`geo` + `sipaf` + `censo`).
+- Agroindústrias: **418,3 KB** (`geo` + `emp-core` + `emp-list`); `emp-list` só é baixado ao abrir a aba.
+- Panorama: **347,7 KB** (`geo` + `panorama` + `apls` + `sipaf` + `pam` + `censo` + `organicos` + `emp-core`); não carrega `emp-list`.
+- Download das bases completas: carrega as camadas restantes somente após clique em “Baixar dados”, com mensagem de carregamento.
+
+### 9.4 Verificações executadas
+
+- **ETL determinístico:** 14 arquivos gerados (10 camadas, 3 referências e manifesto) conferem; `build_data.mjs --check` sem divergências.
+- **Integridade:** 10/10 camadas com bytes, `gzipBytes` e SHA-256 conferindo com o manifesto; snapshot bruto confere; Web Crypto ativo em HTTP local/HTTPS.
+- **Domínio:** 32/32 verificações — SIPAF 209/209 e 2.550/2.550; IOI reproduzido nos 27 territórios; APLs 52/38/1; 246 municípios oficiais; PAM R$ 56.234.222 mil; Censo fecha em 762.848; CNPJ 11.913.
+- **Playwright:** **66/66** verificações (carregamento sob demanda, deep links, filtros ativos e remoção individual, status/vintagem de APLs, download completo, carregamento, erro HTTP + retry, hash divergente + retry, mobile 360–390 px, viewports 768/1024/1920, sem erros de console).
+- **axe-core 4.10.2:** 14 estados (7 abas × desktop/mobile), incluindo estados expandidos/filtrados, com **0 violações** nas regras WCAG 2.0/2.1/2.2 A/AA. Isso não substitui a auditoria manual com leitor de tela da Fase 3.
+
+### 9.5 O que ficou deliberadamente para depois
+
+- Validação externa das bases (D-006) e decisão metodológica sobre usar apenas APLs consolidados em futuros índices.
+- Resumo executivo por aba (UI-201), exportação com metadados (UI-203), simplificação da AF (UI-204), revisão ampla de linguagem (UI-206).
+- Auditoria manual com leitor de tela e testes com pessoas usuárias; CI no GitHub Actions; design system extraído do CSS legado (ENG-403/404/405).
+- O app agora exige servir por HTTP(S) (README e estado de erro orientam). Abrir `index.html` direto por `file://` exibe um painel de erro explicando como subir o servidor local.
