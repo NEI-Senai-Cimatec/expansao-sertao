@@ -4,6 +4,8 @@ Painel territorial do **Projeto Expansão SENAI CIMATEC Sertão** para leitura i
 
 [Repositório no GitHub](https://github.com/NEI-Senai-Cimatec/expansao-sertao) · [Abrir o painel](index.html) · [Dados e origens](docs/DADOS_E_ORIGENS.md) · [Arquitetura de dados](docs/ARQUITETURA_DADOS.md) · [Roadmap de UI/UX](docs/ROADMAP_UI_UX.md) · [Paleta](docs/PALETA.md) · [Changelog dos dados](data/CHANGELOG.md)
 
+[![CI — dados e painel](https://github.com/NEI-Senai-Cimatec/expansao-sertao/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NEI-Senai-Cimatec/expansao-sertao/actions/workflows/ci.yml)
+
 ![Prévia da Visão geral do painel em desktop](docs/img/overview-desktop.png)
 
 ## Visão geral
@@ -177,6 +179,7 @@ O roadmap detalhado, com IDs, critérios de aceite e métricas, está em [docs/R
 - **Playwright — smoke portátil (`tests/smoke.py`):** **33/33** verificações, incluindo leituras executivas, chips, download ZIP/`METADADOS.json`, abas de temas da AF com persistência, glossário, deep link e mobile 390.
 - **Playwright — regressão estendida local:** **66/66** verificações (carregamento sob demanda, deep links, filtros, mapas/tabelas, download completo, estados de carregamento/erro/hash, teclado, viewports 360–1920), sem erros de console.
 - **axe-core 4.10.2:** 16 estados (8 recortes de aba × desktop/mobile), incluindo temas da AF, estado vazio e filtro de status, mais o glossário aberto em desktop e mobile, sem violações nas regras WCAG 2.0/2.1/2.2 A/AA testadas. Não substitui a auditoria manual com leitor de tela.
+- **GitHub Actions:** o workflow `CI — dados e painel` executou com sucesso os dois jobs (`dados` e `smoke`) no push do commit `fdb3b38` ([execução](https://github.com/NEI-Senai-Cimatec/expansao-sertao/actions/runs/49638390672)).
 - **Peso inicial:** 343,6 KB sem compressão / 128,5 KB em gzip (orçamento: 400 KB / 160 KB). Camadas em `data/curated/v1` somam ~3,8 MB (≈690 KB gzip), mas só são baixadas sob demanda.
 - Prévias da v20: [Visão geral desktop](docs/img/overview-desktop.png), [Visão geral mobile](docs/img/overview-mobile.png), [Panorama desktop](docs/img/panorama-desktop.png), [Panorama mobile](docs/img/panorama-mobile.png), [Produção Agrícola](docs/img/pam-desktop.png), [APLs com status/vintagem](docs/img/apls-desktop.png), [Agricultura Familiar com abas de temas](docs/img/af-desktop.png) e [Glossário](docs/img/glossary-desktop.png).
 
