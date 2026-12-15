@@ -1,0 +1,2 @@
+# Dependência apenas de CI / testes de navegador (não é usada em runtime)
+playwright==1.62.0

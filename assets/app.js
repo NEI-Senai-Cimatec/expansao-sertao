@@ -35,6 +35,14 @@ function friendlyLoadError(err){
   if(location.protocol==='file:')return 'Os dados versionados são carregados por HTTP. Na pasta do projeto, execute "python -m http.server 8000" e abra http://localhost:8000.';
   return String((err&&err.message)||err||'Erro desconhecido ao carregar os dados.');
 }
+function execSummary(spec){
+  const facts=(spec.facts||[]).filter(f=>f&&f.value!=null&&String(f.value).trim()!=='');
+  return '<section class="exec-summary" aria-label="'+esc(spec.ariaLabel||'Resumo executivo')+'">'+
+    '<div class="exec-copy"><span class="exec-kicker">'+esc(spec.label||'Leitura executiva')+'</span>'+
+    '<h3>'+esc(spec.headline)+'</h3><p>'+spec.text+'</p></div>'+
+    (facts.length?'<dl class="exec-facts">'+facts.map(f=>'<div><dt>'+esc(f.label)+'</dt><dd>'+esc(f.value)+'</dd></div>').join('')+'</dl>':'')+
+  '</section>';
+}
 
 /* ---------- sources (obrigatório em todo elemento) ---------- */
 const SRC={
@@ -474,48 +482,131 @@ function toCSV(rows){
     const s=String(v);return /[";\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
   return [keys.map(cell).join(';')].concat(rows.map(r=>keys.map(k=>cell(r[k])).join(';'))).join('\r\n');
 }
-function saveCSV(name,rows){
-  const blob=new Blob(['\ufeff'+toCSV(rows)],{type:'text/csv;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
-  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},800);
-}
 function slug(s){return norm(s).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'');}
 function recorteSlug(){return F.mun?slug(F.mun):(F.terr?slug(F.terr):'bahia');}
 function recorteNome(){return F.mun?F.mun+' ('+(terrOf(F.mun)||'')+')':(F.terr?'Território '+F.terr:'toda a Bahia');}
-function mountDownload(tab){
-  const s=$('#'+tab);if(!s||!DOWNLOADS[tab])return;
-  const box=document.createElement('div');box.className='dlbox';
-  box.innerHTML='<button type="button" class="dlbtn" aria-haspopup="true">⤓ Baixar dados</button><div class="dlmenu" role="menu"></div>';
-  box.classList.add('dlfoot');const foot=document.createElement('div');foot.className='dlwrap';foot.appendChild(box);s.appendChild(foot);
+const CRC32_TABLE=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+function crc32(bytes){let c=0xFFFFFFFF;for(let i=0;i<bytes.length;i++)c=CRC32_TABLE[(c^bytes[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(files,when){
+  const enc=new TextEncoder(),locals=[],centrals=[];let offset=0;
+  const dt=when||new Date();
+  const dosTime=((dt.getHours()&31)<<11)|((dt.getMinutes()&63)<<5)|((dt.getSeconds()>>1)&31);
+  const dosDate=(((Math.max(1980,dt.getFullYear())-1980)&127)<<9)|(((dt.getMonth()+1)&15)<<5)|(dt.getDate()&31);
+  for(const f of files){
+    const name=enc.encode(f.name),data=typeof f.data==='string'?enc.encode(f.data):f.data,crc=crc32(data);
+    const lh=new Uint8Array(30),lv=new DataView(lh.buffer);
+    lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(8,0,true);
+    lv.setUint16(10,dosTime,true);lv.setUint16(12,dosDate,true);lv.setUint32(14,crc,true);
+    lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);
+    locals.push(lh,name,data);
+    const ch=new Uint8Array(46),cv=new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);
+    cv.setUint16(12,dosTime,true);cv.setUint16(14,dosDate,true);cv.setUint32(16,crc,true);
+    cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);
+    cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,offset,true);
+    centrals.push(ch,name);offset+=lh.length+name.length+data.length;
+  }
+  const centralOffset=offset;let centralSize=0;centrals.forEach(p=>centralSize+=p.length);
+  const eocd=new Uint8Array(22),ev=new DataView(eocd.buffer);
+  ev.setUint32(0,0x06054b50,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);
+  ev.setUint32(12,centralSize,true);ev.setUint32(16,centralOffset,true);
+  return new Blob([...locals,...centrals,eocd],{type:'application/zip'});
+}
+function triggerBlobDownload(blob,name){
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},900);
+}
+function localDateISO(d){d=d||new Date();const p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());}
+function downloadSource(tab){
+  if(tab==='pam')return pamSrcTxt();
+  if(tab==='sipaf')return SRC.censo+' | '+SRC.sipaf;
+  if(tab==='apls')return SRC.apl;
+  if(tab==='emp')return SRC.cnpj;
+  if(tab==='panorama')return SRC.comp;
+  return 'Fontes declaradas em docs/DADOS_E_ORIGENS.md e data/manifest.json';
+}
+function downloadNotes(tab){
+  const common=['Dataset '+((window.ECData.manifest&&window.ECData.manifest.datasetVersion)||'n/d')+' — consulte data/CHANGELOG.md e docs/DADOS_E_ORIGENS.md.'];
+  if(tab==='pam')return common.concat(['PAM 2025: resultados preliminares. Valores monetários estão em milhares de reais quando a coluna indicar _mil_reais.']);
+  if(tab==='sipaf')return common.concat(['A classificação processado / in natura / não alimentício é uma regra do painel, não um campo oficial do SIPAF.']);
+  if(tab==='apls')return common.concat(['APLs incluem status consolidado, histórico e proposta. Localidades não reconhecidas como municípios oficiais ficam em localidades_nao_reconhecidas e fora do mapa.']);
+  if(tab==='emp')return common.concat(['CNPJ: dados abertos de outubro/2026; estabelecimentos ativos pela atividade principal, incluindo MEIs.']);
+  if(tab==='panorama')return common.concat(['IOI, IDA e componentes são índices relativos aos 27 territórios; ver notas metodológicas do painel.']);
+  return common.concat(['Bases completas do snapshot; o Censo 2017 não possui registro para Madre de Deus (416 de 417 municípios).']);
+}
+async function downloadBundle(tab,d){
+  if(!d.rows.length)return;
+  const manifest=window.ECData.manifest||{};
+  const now=new Date(),date=localDateISO(now);
+  const recorte=tab==='sobre'?'completa':recorteSlug();
+  const base=slug(d.file)+'_'+recorte+'_'+date;
+  const csvName=base+'.csv';
+  const csvText=toCSV(d.rows),csvBytes=new TextEncoder().encode('\ufeff'+csvText);
+  const cols=(d.rows.length?csvText.split('\r\n')[0].split(';'):[]);
+  const csvMeta={nome:csvName,linhas:d.rows.length,colunas:cols};
+  if(globalThis.crypto&&globalThis.crypto.subtle){
+    const digest=await globalThis.crypto.subtle.digest('SHA-256',csvBytes);
+    csvMeta.sha256=[...new Uint8Array(digest)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }
+  const metadata={
+    aplicacao:'Painel de Inteligência Territorial — Projeto Expansão SENAI CIMATEC Sertão',
+    datasetVersion:manifest.datasetVersion||'n/d',
+    snapshotDate:manifest.generatedAt||'n/d',
+    exportadoEm:now.toISOString(),
+    aba:tab,
+    conjunto:d.label,
+    recorte:tab==='sobre'?'base completa (todas as bases do painel)':recorteNome(),
+    filtrosAtivos:tab==='sobre'?[]:activeFilterItems().map(i=>i.label+': '+i.value),
+    fonte:downloadSource(tab),
+    observacoes:downloadNotes(tab),
+    arquivos:{csv:csvMeta,metadados:{nome:'METADADOS.json'}},
+    integridade:{algoritmo:'SHA-256',manifesto:'data/manifest.json',snapshotBrutoSha256:(manifest.source&&manifest.source.rawSha256)||null,curationRules:(manifest.curation&&manifest.curation.rules)||[]}
+  };
+  const zip=zipStore([{name:csvName,data:csvBytes},{name:'METADADOS.json',data:JSON.stringify(metadata,null,2)}],now);
+  triggerBlobDownload(zip,base+'.zip');
+}
+function createDownloadBox(tab,extraClass){
+  const box=document.createElement('div');box.className='dlbox '+extraClass;
+  box.innerHTML='<button type="button" class="dlbtn" aria-haspopup="true" aria-expanded="false">⤓ Baixar dados</button><div class="dlmenu" role="menu"></div>';
   const btn=$('.dlbtn',box),menu=$('.dlmenu',box);
   let busy=false;
+  function close(){box.classList.remove('open');btn.setAttribute('aria-expanded','false');}
   btn.onclick=async ev=>{
     ev.stopPropagation();
-    if(box.classList.contains('open')){box.classList.remove('open');return;}
+    if(box.classList.contains('open')){close();return;}
     if(busy)return;
     if(tab==='sobre'){
       try{
         const m=await window.ECData.getManifest();
         const pending=Object.keys(m.layers).filter(id=>!window.ECData.isLayerLoaded(id));
         if(pending.length){
-          busy=true;box.classList.add('is-loading','open');btn.setAttribute('aria-busy','true');
+          busy=true;box.classList.add('is-loading','open');btn.setAttribute('aria-busy','true');btn.setAttribute('aria-expanded','true');
           menu.innerHTML='<div class="dl-state">Carregando as bases completas do painel…</div>';
           await window.ECData.ensureAll();
           busy=false;box.classList.remove('is-loading');btn.removeAttribute('aria-busy');
         }
       }catch(err){
-        busy=false;box.classList.remove('is-loading');btn.removeAttribute('aria-busy');box.classList.add('open');
+        busy=false;box.classList.remove('is-loading');btn.removeAttribute('aria-busy');box.classList.add('open');btn.setAttribute('aria-expanded','true');
         menu.innerHTML='<div class="dl-state">'+esc(friendlyLoadError(err))+'</div>';return;
       }
     }
     const sets=DOWNLOADS[tab]?DOWNLOADS[tab]():[];
-    menu.innerHTML='<div class="dlh">'+(tab==='sobre'?'Bases completas do painel':'Recorte: '+esc(recorteNome()))+' · CSV'+(window.ECData.manifest?' · '+esc(window.ECData.manifest.datasetVersion):'')+'</div>'+sets.map((d,i)=>'<button type="button" data-i="'+i+'">'+esc(d.label)+'<small>'+fmt(d.rows.length)+' linha(s)</small></button>').join('');
-    $$('button[data-i]',menu).forEach(b=>b.onclick=()=>{const d=sets[+b.dataset.i];saveCSV(d.file+(tab==='sobre'?'':'_'+recorteSlug())+'.csv',d.rows);box.classList.remove('open');});
-    $$('.dlbox.open').forEach(x=>x.classList.remove('open'));
-    box.classList.add('open');
+    menu.innerHTML='<div class="dlh">'+(tab==='sobre'?'Bases completas do painel':'Recorte: '+esc(recorteNome()))+' · CSV + METADADOS.json (.zip)'+(window.ECData.manifest?' · '+esc(window.ECData.manifest.datasetVersion):'')+'</div>'+sets.map((d,i)=>'<button type="button" role="menuitem" data-i="'+i+'"'+(d.rows.length?'':' disabled')+'>'+esc(d.label)+'<small>'+fmt(d.rows.length)+' linha(s)</small></button>').join('');
+    $$('button[data-i]',menu).forEach(b=>b.onclick=()=>{
+      const d=sets[+b.dataset.i];if(!d.rows.length)return;
+      downloadBundle(tab,d);close();
+    });
+    $$('.dlbox.open').forEach(x=>{x.classList.remove('open');const bb=$('.dlbtn',x);if(bb)bb.setAttribute('aria-expanded','false');});
+    box.classList.add('open');btn.setAttribute('aria-expanded','true');
   };
+  return box;
 }
-document.addEventListener('click',ev=>{if(!ev.target.closest('.dlbox'))$$('.dlbox.open').forEach(x=>x.classList.remove('open'));});
+function mountDownload(tab){
+  const s=$('#'+tab);if(!s||!DOWNLOADS[tab])return;
+  s.insertBefore(createDownloadBox(tab,'dltop'),s.firstChild);
+  const foot=document.createElement('div');foot.className='dlwrap';foot.appendChild(createDownloadBox(tab,'dlfoot'));s.appendChild(foot);
+}
+document.addEventListener('click',ev=>{if(!ev.target.closest('.dlbox'))$$('.dlbox.open').forEach(x=>{x.classList.remove('open');const b=$('.dlbtn',x);if(b)b.setAttribute('aria-expanded','false');});});
 
 function matchNK(nk){
   if(F.mun)return nk===norm(F.mun);
@@ -733,12 +824,39 @@ function interpIDA(){
     '<b>No estado:</b> '+lowN+' dos 27 territórios ficam abaixo de 0,5.']);
 }
 const GLOSS=[
- ['APL','Arranjo Produtivo Local'],['CNAE','Classificação Nacional de Atividades Econômicas'],['CNPO','Cadastro Nacional de Produtores Orgânicos'],
- ['IBGE','Instituto Brasileiro de Geografia e Estatística'],['IDA','Índice de Densidade Institucional'],['IOI','Índice de Oportunidade de Investimento'],
- ['MAPA','Ministério da Agricultura e Pecuária'],['PAM','Pesquisa Agrícola Municipal'],['QL','Quociente Locacional'],
- ['SDR-BA','Secretaria de Desenvolvimento Rural da Bahia'],['SEI','Superintendência de Estudos Econômicos e Sociais da Bahia'],
- ['SIPAF','Selo de Identificação da Participação da Agricultura Familiar'],['VP','Valor da produção']
+  ['APL','Arranjo Produtivo Local'],['CNAE','Classificação Nacional de Atividades Econômicas'],['CNPO','Cadastro Nacional de Produtores Orgânicos'],
+  ['IBGE','Instituto Brasileiro de Geografia e Estatística'],['IDA','Índice de Densidade Institucional'],['IOI','Índice de Oportunidade de Investimento'],
+  ['MAPA','Ministério da Agricultura e Pecuária'],['PAM','Pesquisa Agrícola Municipal'],['QL','Quociente Locacional'],
+  ['SDR-BA','Secretaria de Desenvolvimento Rural da Bahia'],['SEI','Superintendência de Estudos Econômicos e Sociais da Bahia'],
+  ['SIPAF','Selo de Identificação da Participação da Agricultura Familiar'],['VP','Valor da produção']
 ];
+const GLOSS_EXTRA=[
+  ['CNPJ','Cadastro Nacional da Pessoa Jurídica'],
+  ['MEI','Microempreendedor Individual'],
+  ['PRONAMP','Programa Nacional de Apoio ao Médio Produtor Rural'],
+  ['Território de Identidade','Recorte territorial oficial da Bahia (SEI / SDR-BA), usado na agregação dos indicadores.'],
+  ['Oportunidade de Verticalização','Componente do IOI que combina escala agrícola e ausência relativa de APLs de agroindústria.'],
+  ['Consolidado, histórico e proposta','Status de vintagem dos APLs: cadastro de 2022, registros de bases/estudos anteriores ou estudo de implantação.'],
+  ['Valor da produção','Valor bruto da produção agrícola, em reais correntes; na PAM, soma dos valores municipais. Na base CNPJ, valor não se aplica.'],
+  ['Escala produtiva','Componente do IOI calculado a partir do valor da produção agrícola do território (escala logarítmica).'],
+  ['Densidade institucional','Componente do IOI baseado no número de APLs com polo, empreendimentos SIPAF e organizações de orgânicos.']
+];
+function openGlossary(){
+  const dialog=$('#glossaryDialog');if(!dialog||typeof dialog.showModal!=='function')return;
+  const list=$('#glossaryList');
+  if(list&&!list.dataset.ready){
+    const all=[...GLOSS,...GLOSS_EXTRA].slice().sort((a,b)=>a[0].localeCompare(b[0],'pt'));
+    list.innerHTML=all.map(([t,d])=>'<div class="glossary-item"><strong class="glossary-term">'+esc(t)+'</strong><p class="glossary-def">'+esc(d)+'</p></div>').join('');
+    list.dataset.ready='1';
+  }
+  dialog.showModal();
+}
+function bindGlossary(){
+  const btn=$('#glossaryBtn'),dialog=$('#glossaryDialog'),close=$('#glossaryClose');if(!btn||!dialog)return;
+  btn.onclick=openGlossary;
+  if(close)close.onclick=()=>dialog.close();
+  dialog.addEventListener('click',ev=>{if(ev.target===dialog)dialog.close();});
+}
 function methodologyNotes(){
   const notes=[
    {t:'1. Especialização Produtiva: Quociente Locacional (QL)',
@@ -827,11 +945,29 @@ function renderApls(){
     [['todos','Todos'],['consolidado','Consolidados'],['historico','Históricos'],['proposta','Propostas']].map(([k,l])=>
       '<button type="button" data-apl-status="'+k+'" aria-pressed="'+(aplStatus===k)+'">'+l+' <span>'+fmt(counts[k]||0)+'</span></button>').join('')+
   '</div></div>';
+  const aplScope=F.mun?'em '+F.mun:(F.terr?'no Território '+F.terr:'na Bahia');
+  let aplSummary;
+  if(!disp.length){
+    aplSummary=execSummary({headline:'Nenhum APL encontrado para o recorte',text:'Nenhum arranjo atende simultaneamente aos filtros atuais. Remova um chip de filtro ou clique em “Limpar filtros” para ampliar a busca.',facts:[{label:'APLs no recorte',value:'0'}]});
+  }else if(aplStatus==='todos'&&!F.terr&&!F.mun&&!F.item&&!aplActivity){
+    aplSummary=execSummary({
+      headline:'52 dos 91 APLs são consolidados no cadastro de 2022',
+      text:'O catálogo reúne ainda <b>38 registros históricos</b> e <b>1 proposta</b> sem município-polo. <b>44</b> APLs têm plano declarado e <b>246</b> municípios oficiais são abrangidos.',
+      facts:[{label:'APLs no catálogo',value:'91 · 52 consolidados'},{label:'Municípios oficiais abrangidos',value:'246'},{label:'Com plano declarado',value:'44'}]
+    });
+  }else{
+    aplSummary=execSummary({
+      headline:'O recorte reúne '+fmt(disp.length)+' APL'+(disp.length===1?'':'s')+' '+aplScope,
+      text:'<b>'+fmt(nPlanos)+'</b> têm plano declarado e o conjunto abrange <b>'+fmt(nMun.size)+'</b> municípios oficiais.'+(aplStatus!=='todos'?' Status selecionado: <b>'+esc(APL_STATUS_LABEL[aplStatus])+'</b>.':''),
+      facts:[{label:'APLs no recorte',value:fmt(disp.length)+' de 91'},{label:'Municípios oficiais abrangidos',value:fmt(nMun.size)},{label:'Com plano declarado',value:fmt(nPlanos)}]
+    });
+  }
 
   s.innerHTML='<div class="kicker">Distribuição espacial</div>'+
   '<h2 class="title">Arranjos Produtivos Locais</h2>'+
   tabDesc('Um <b>Arranjo Produtivo Local (APL)</b> reúne produtores e instituições de um mesmo território em torno de uma especialização, com vínculos de cooperação. Para a expansão do CIMATEC Sertão, os APLs mostram onde as cadeias agroindustriais já estão organizadas e quem são os interlocutores para articular projetos de inovação, capacitação e serviços tecnológicos.',
     APL_EXCL_TXT,'Exemplo: um município que integra vários APLs de leite tem base organizada para receber um projeto de beneficiamento de laticínios.','Sobre esta aba')+
+  aplSummary+
   statusSeg+
   '<p class="status-note"><b>Como ler:</b> <b>Consolidado</b> = Cadastro de APLs Brasileiros (2022); <b>Histórico</b> = registros de bases e estudos anteriores (RedeSist/BNDES 2008–2009, RAIS 2010, imprensa ou estudo acadêmico); <b>Proposta</b> = estudo de implantação, sem município-polo. O filtro de status vale para mapa, atividades, indicadores e tabela.</p>'+
   (nonOfficialHere.length?'<div class="apl-nonmun-note"><b>Localidade não reconhecida como município oficial:</b> '+esc(nonOfficialHere.join(', '))+' consta apenas no registro original e não entra no mapa nem na contagem de municípios oficiais.</div>':'')+
@@ -1122,10 +1258,31 @@ function renderPam(){
   const varOpts=PAM_VARS.map(v=>'<option value="'+v.k+'"'+(v.k===pamVar?' selected':'')+(pamNA(C,v.k)?' disabled':'')+'>'+esc(pamVarLabel(C,v.k))+(pamNA(C,v.k)?' · indisponível no Total':'')+'</option>').join('');
   const nCult=pamTipo==='all'?PAM_CULTS_BY.temp.length+PAM_CULTS_BY.perm.length:pamCults().length;
   const areaLab=pamTipo==='temp'?'hectares plantados':(pamTipo==='perm'?'hectares destinados à colheita':'hectares plantados ou destinados à colheita');
+  const scopePrep=F.mun?'em '+F.mun:(F.terr?'no Território '+F.terr:'na Bahia');
+  const pamTypePhrase=pamTipo==='temp'?'lavoura temporária':(pamTipo==='perm'?'lavoura permanente':'lavouras temporárias e permanentes');
+  const leadRank=rankRows[0];
+  let pamSummary;
+  if(!rows.length||!(totVal>0)){
+    pamSummary=execSummary({headline:'Sem produção registrada para o recorte',text:'Não há produção de '+esc(cultLabel(C))+' registrada nos municípios do recorte para este tipo de lavoura. Ajuste os filtros ou selecione outro cultivo.',facts:[{label:'Valor da produção',value:money(totVal)},{label:'Municípios produtores',value:fmt(nMun)}]});
+  }else if(pamCult){
+    pamSummary=execSummary({
+      headline:cultLabel(C)+' movimenta '+money(totVal)+' '+scopePrep,
+      text:'O cultivo ocupa <b>'+fmt(totArea)+' ha</b> e aparece em <b>'+fmt(nMun)+'</b> municípios do recorte. Representa '+fmt1(share)+'% do valor de '+esc(pamTypePhrase)+' no recorte ('+esc(money(totValAll))+').',
+      facts:[{label:'Valor da produção',value:money(totVal)},{label:'Área',value:fmt(totArea)+' ha'},{label:'Municípios produtores',value:fmt(nMun)}]
+    });
+  }else{
+    const leadShare=(totVal>0&&leadRank)?leadRank.value/totVal*100:0;
+    pamSummary=execSummary({
+      headline:leadRank?leadRank.label+' lidera a produção agrícola '+scopePrep:'Produção agrícola '+scopePrep,
+      text:'A produção de '+esc(pamTypePhrase)+' soma <b>'+esc(money(totVal))+'</b> em <b>'+fmt(nMun)+'</b> municípios do recorte.'+(leadRank?' '+esc(leadRank.label)+' responde por '+esc(money(leadRank.value))+' ('+fmt1(leadShare)+'% do valor do recorte).':''),
+      facts:[{label:'Valor da produção',value:money(totVal)},{label:'Cultura líder',value:leadRank?leadRank.label+' · '+money(leadRank.value):'—'},{label:'Municípios produtores',value:fmt(nMun)}]
+    });
+  }
 
   s.innerHTML='<div class="kicker">Escala e vocação produtiva</div>'+
   '<h2 class="title">Produção Agrícola Municipal (PAM)</h2>'+
   tabDesc('Mostra o valor, a área e a especialização da produção agrícola de cada município em <b>2025</b> (resultados preliminares), separando lavouras temporárias e permanentes. Para o projeto, revela as cadeias com escala e vocação para receber beneficiamento e agregação de valor, que é onde a atuação do CIMATEC Sertão tende a gerar mais resultado.')+
+  pamSummary+
   '<div class="kpis">'+
     kpi({val:money(totVal),lab:(pamCult?'valor da produção de '+cultLabel(C):'valor da produção')+' · '+(pamTipo==='temp'?'lavouras temporárias':(pamTipo==='perm'?'lavouras permanentes':'temporárias + permanentes'))+' (2025)',how:'Valor total da produção agrícola no recorte em 2025 ('+PAM_TIPO_LABEL[pamTipo].toLowerCase()+')'+(pamCult?', apenas da cultura selecionada.':'.'),ex:'Na Bahia, '+PAM_TIPO_LABEL[pamTipo].toLowerCase()+' somou '+money(pamBaTotal())+' em 2025: compare o recorte com esse total para medir seu peso.'})+
     kpi({val:fmt(totArea),lab:areaLab,sfx:'ha',how:'Área somada no recorte'+(pamCult?' para a cultura selecionada.':'.'),ex:'Relaciona a escala física da produção.'})+
@@ -1661,7 +1818,7 @@ function renderTab(tab){TT.style.display='none';RENDER[tab]();mountDownload(tab)
 function writeHash(){
   const q=new URLSearchParams();
   if(F.terr)q.set('terr',F.terr);if(F.mun)q.set('mun',F.mun);if(F.item)q.set('item',F.item);
-  if(current==='sipaf')q.set('rec',afRec);
+  if(current==='sipaf'){q.set('rec',afRec);q.set('tema',afTema);}
   if(current==='pam'){q.set('tipo',pamTipo);if(pamCult)q.set('cult',pamCult);}
   if(current==='apls'&&aplStatus!=='todos')q.set('aplstatus',aplStatus);
   const h='#'+current+(q.toString()?'?'+q.toString():'');
@@ -1679,6 +1836,10 @@ function readHash(){
   const qc=q.get('cult')||'';pamCult=tab==='pam'?(CULT_LABEL[qc]||qc):'';
   const st=q.get('aplstatus');
   aplStatus=(tab==='apls'&&(st==='consolidado'||st==='historico'||st==='proposta'))?st:'todos';
+  if(tab==='sipaf'){
+    const rec=q.get('rec'), recForTema=rec==='pronamp'?'pronamp':(rec==='af'?'af':afRec);
+    const tema=q.get('tema');afTema=tema&&afTemas(recForTema).some(([k])=>k===tema)?tema:'est';
+  }
   return {tab,rec:q.get('rec')};
 }
 let current='sobre';
@@ -1758,9 +1919,32 @@ function renderPanorama(){
   if(panOpen&&!trows.some(t=>t.territorio===panOpen))panOpen=null;
   const munsOf=t=>DATA.municipiosOficiais.filter(m=>terrOf(m)===t).sort((a,b)=>a.localeCompare(b,'pt'));
   const ioiMap={};DATA.municipiosOficiais.forEach(m=>{const o=allT.find(x=>x.territorio===terrOf(m));if(o)ioiMap[norm(m)]=o.ioi;});
+  let panSummary;
+  if(terrObj){
+    const pos=rank.indexOf(terrObj)+1;
+    const dims=Object.keys(IOI_W).slice().sort((a,b)=>terrObj.ioiParts[b]-terrObj.ioiParts[a]);
+    const strong=dims.slice(0,2).map(k=>IOI_DIM[k].toLowerCase()).join(' e ');
+    const weakest=dims[dims.length-1];
+    const scopeName=F.mun||('Território '+terrObj.territorio);
+    panSummary=execSummary({
+      headline:scopeName+' ocupa '+pos+'º lugar em oportunidade de investimento',
+      text:'O IOI de <b>'+fmt1(terrObj.ioi)+'</b> é sustentado por '+esc(strong)+', enquanto '+esc(IOI_DIM[weakest].toLowerCase())+' ('+terrObj.ioiParts[weakest]+'/100) limita a nota. O valor agrícola do território é de '+esc(money(terrObj.pamValor))+'.',
+      facts:[{label:'IOI (0–100)',value:fmt1(terrObj.ioi)+' · '+pos+'º de 27'},{label:'IDA',value:fmt2(terrObj.ida)+' org./município'},{label:'Valor agrícola (PAM 2025)',value:money(terrObj.pamValor)}]
+    });
+  }else{
+    const top3=rank.slice(0,3),totalVal=allT.reduce((s,t)=>s+t.pamValor,0);
+    const top3Share=totalVal?top3.reduce((s,t)=>s+t.pamValor,0)/totalVal*100:0;
+    const noAgro=allT.filter(t=>!t.nAplAgro).length;
+    panSummary=execSummary({
+      headline:top3[0].territorio+' lidera o IOI; '+top3[1].territorio+' e '+top3[2].territorio+' completam o top 3',
+      text:'Os três primeiros territórios alcançam <b>'+fmt1(top3[0].ioi)+'</b>, <b>'+fmt1(top3[1].ioi)+'</b> e <b>'+fmt1(top3[2].ioi)+'</b> pontos e concentram '+fmt1(top3Share)+'% do valor agrícola estadual. '+noAgro+' dos 27 territórios não têm APL de agroindústria com polo local.',
+      facts:[{label:'1º no IOI',value:top3[0].territorio+' · '+fmt1(top3[0].ioi)},{label:'Valor agrícola estadual',value:money(totalVal)},{label:'Sem APL de agroindústria',value:noAgro+' de 27 territórios'}]
+    });
+  }
   s.innerHTML='<div class="kicker">Diagnóstico integrado</div>'+
   '<h2 class="title">Panorama &amp; Oportunidades</h2>'+
   '<div class="kicker" style="color:#7A5100;margin:14px 0 2px">'+esc(F.mun||F.terr||'Bahia')+'</div>'+
+  panSummary+
   '<div class="grid g2">'+
     '<details class="blk" open><summary><h3>Oportunidades</h3></summary>'+iBtn('Gerado a partir dos dados do painel e atualizado a cada filtro: cadeias de maior valor da produção (PAM 2025) ponderado pela especialização, cruzadas com produtos certificados da agricultura familiar, arranjos produtivos, orgânicos, agroindústrias ativas (CNPJ), mecanização (Censo Agropecuário 2017) e unidades do SENAI CIMATEC.','Filtre um território para ver as oportunidades específicas dele.','Como esta leitura é feita')+'<div class="bbody">'+op+'</div></details>'+
     '<details class="blk" open><summary><h3>Desafios</h3></summary>'+iBtn('O que as bases do painel mostram como limitação para o recorte selecionado.','')+'<div class="bbody">'+de+'</div></details>'+
@@ -1814,7 +1998,15 @@ function renderPanorama(){
    cada tema em bloco que abre e fecha, com Mapa e Tabela também retráteis.
    ============================================================ */
 const AF_TEMAS=[['est','Estabelecimentos'],['prod','Produção'],['cert','Certificação'],['mec','Mecanização'],['ene','Energia elétrica'],['irr','Irrigação']];
-const AF_OPEN=new Set(['est']);
+const AF_TEMA_DESC={
+  est:'Quantos estabelecimentos rurais existem no recorte e como se distribuem pelos municípios.',
+  prod:'Valor da produção vegetal e animal, por tipo de atividade.',
+  cert:'Empreendimentos com selo SIPAF, produtos certificados e classes de cadeia.',
+  mec:'Tratores, semeadeiras, colhedoras e outras máquinas nos estabelecimentos.',
+  ene:'Acesso à energia elétrica nos estabelecimentos rurais.',
+  irr:'Estabelecimentos que irrigam e os métodos utilizados.'
+};
+let afTema='est';
 const AF_SUB={};          // estado aberto/fechado de Mapa e Tabela, por tema
 const CV={};              // variável selecionada por tema
 function subDet(tema,part,title,body){
@@ -1860,11 +2052,23 @@ function renderEmp(){
   const topRows=Object.entries(cnK).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([c,v])=>({key:c,label:cnaeNome(c),value:v,active:c===empCnae,color:c===empCnae?'#A66A00':'#164194',tip:cnaeFmt(c)+' · '+cnaeNome(c)+': '+fmt(v)+' · clique para filtrar'}));
   const anyF=empCnae!==''||empPorte!==''||empNat!=='';
   const SRC_CNPJ=SRC.cnpj;
+  const leadAct=topRows[0];
+  let empSummary;
+  if(!tot){
+    empSummary=execSummary({headline:'Nenhum estabelecimento agroindustrial ativo no recorte',text:'Nenhum CNPJ atende simultaneamente aos filtros atuais. Remova um chip de filtro ou ajuste a atividade, o porte ou a natureza jurídica para ampliar a busca.',facts:[{label:'Estabelecimentos ativos',value:'0'}]});
+  }else{
+    empSummary=execSummary({
+      headline:fmt(tot)+' estabelecimentos agroindustriais ativos '+scopeEm(),
+      text:'<b>'+pc(mp,tot)+'%</b> são de micro ou pequeno porte ('+fmt(mp)+' estabelecimentos). A atividade com mais estabelecimentos no recorte é <b>'+esc(leadAct.label)+'</b>, com '+fmt(leadAct.value)+'.',
+      facts:[{label:'Ativos no recorte',value:fmt(tot)},{label:'Micro e pequeno porte',value:pc(mp,tot)+'%'},{label:'Atividade líder',value:leadAct.label+' · '+fmt(leadAct.value)}]
+    });
+  }
   s.innerHTML='<div class="kicker">Estabelecimentos agroindustriais</div>'+
   '<h2 class="title">Agroindústrias</h2>'+
   tabDesc('Estabelecimentos <b>ativos</b> no Cadastro Nacional da Pessoa Jurídica (CNPJ), em <b>outubro de 2026</b>, da Receita Federal cuja atividade está na delimitação de agroindústria.',
     'Entram os estabelecimentos cuja atividade econômica principal está no conceito restrito de agroindústria de Favro e Alves (2020) ou nas divisões 01 a 03 da CNAE (agropecuária, produção florestal e pesca), já sem os serviços de alimentação registrados como fábrica. MEIs e pequenos produtores estão incluídos. Os critérios estão na nota metodológica ao final da aba.',
     'Em Feira de Santana, filtrar "Fabricação de laticínios" mostra quantas indústrias de laticínios estão instaladas no município e quais são.','Sobre esta aba')+
+  empSummary+
   filters+
   (anyF?'<div class="selbanner">Filtros da aba aplicados. <button type="button" class="chipx" id="empClear">limpar filtros da aba ✕</button></div>':'')+
   '<div class="kpis k2">'+
@@ -1923,15 +2127,49 @@ function afTemas(rec){return AF_TEMAS.filter(([k])=>k!=='cert'||rec==='af');}
 function renderSipaf(){
   const s=$('#sipaf');
   censoTipo=afRec;
+  const allAf=!F.mun&&!F.terr;
+  const munsAf=DATA.municipiosOficiais.filter(m=>munMatchesFilter(m));
+  const SAf=allAf?CENSO_BA[afRec]:censoSum(munsAf,afRec);
+  const STotAf=allAf?CENSO_BA.tot:censoSum(munsAf,'tot');
+  const afEst=Number(SAf.est)||0,afTotEst=Number(STotAf.est)||0;
+  const afShare=afTotEst?afEst/afTotEst*100:0;
+  const afTrac=afEst?((Number(SAf.m_tr)||0)/afEst*100):0;
+  const afScope=allAf?'na Bahia':(F.mun?'em '+F.mun:'no Território '+F.terr);
+  let afSummary;
+  if(!afEst){
+    afSummary=execSummary({headline:'Sem dados do Censo para o recorte',text:'Não há registro do Censo Agropecuário 2017 para este recorte. O painel não imputa valores ausentes; escolha outro município ou território.'});
+  }else{
+    const who=afRec==='af'?'A agricultura familiar':'O médio produtor rural (PRONAMP)';
+    afSummary=execSummary({
+      headline:who+' reúne '+fmt(afEst)+' estabelecimentos '+afScope,
+      text:'Esses estabelecimentos representam <b>'+fmt1(afShare)+'%</b> do total de estabelecimentos rurais do recorte. A mecanização ainda é limitada: <b>'+fmt1(afTrac)+'%</b> dos estabelecimentos do recorte têm trator.',
+      facts:[{label:'Estabelecimentos',value:fmt(afEst)},{label:'Participação no total rural',value:fmt1(afShare)+'%'},{label:'Com trator',value:fmt1(afTrac)+'%'}]
+    });
+  }
+  const temas=afTemas(afRec);
+  if(!temas.some(([k])=>k===afTema))afTema=temas[0][0];
+  const activeLabel=(temas.find(([k])=>k===afTema)||temas[0])[1];
+  const afTabs='<div class="af-tabs" role="tablist" aria-label="Temas de '+esc(AF_NAME[afRec])+'">'+
+    temas.map(([k,l])=>'<button type="button" role="tab" id="afTab_'+k+'" aria-controls="afD_'+k+'" aria-selected="'+(k===afTema)+'" tabindex="'+(k===afTema?'0':'-1')+'" data-af-tema="'+k+'"'+(k===afTema?' class="active"':'')+'>'+esc(l)+'</button>').join('')+
+  '</div>';
   s.innerHTML='<div class="kicker">Base produtiva familiar e médio produtor rural</div>'+
     '<h2 class="title">'+(afRec==='af'?'Agricultura Familiar':'Médio Produtor Rural (PRONAMP)')+'</h2>'+
     tabDesc(AF_DESCS[afRec])+
-    afTemas(afRec).map(([k,l])=>'<details class="blk afT" id="afD_'+k+'" data-t="'+k+'"'+(AF_OPEN.has(k)?' open':'')+'><summary><h3>'+l+'</h3></summary><div class="bbody" id="afT_'+k+'"></div></details>').join('');
-  $$('details.afT',s).forEach(d=>{
-    const k=d.dataset.t;
-    if(d.open)afFill(k);
-    d.addEventListener('toggle',()=>{if(d.open){AF_OPEN.add(k);if(!$('#afT_'+k).innerHTML)afFill(k);}else AF_OPEN.delete(k);});
-  });
+    afSummary+afTabs+
+    '<section class="card af-panel" role="tabpanel" id="afD_'+afTema+'" aria-labelledby="afTab_'+afTema+'" data-t="'+afTema+'">'+
+      '<div class="af-panel-head"><h3>'+esc(activeLabel)+'</h3><p class="csub">'+esc(AF_TEMA_DESC[afTema]||'')+'</p></div>'+
+      '<div class="bbody" id="afT_'+afTema+'"></div>'+
+    '</section>';
+  $$('.af-tabs button',s).forEach(b=>b.onclick=()=>gotoTema(b.dataset.afTema));
+  $$('.af-tabs',s).forEach(list=>list.addEventListener('keydown',ev=>{
+    const tabs=$$('[role="tab"]',list),i=tabs.indexOf(document.activeElement);if(i<0)return;
+    let n=-1;
+    if(ev.key==='ArrowRight'||ev.key==='ArrowDown')n=(i+1)%tabs.length;
+    else if(ev.key==='ArrowLeft'||ev.key==='ArrowUp')n=(i-1+tabs.length)%tabs.length;
+    else if(ev.key==='Home')n=0;else if(ev.key==='End')n=tabs.length-1;
+    if(n>=0){ev.preventDefault();const k=tabs[n].dataset.afTema;gotoTema(k);setTimeout(()=>{const b=$('#afTab_'+k);if(b)b.focus();},40);}
+  }));
+  afFill(afTema);
   bindInfo(s);
 }
 function afFill(k){
@@ -2050,18 +2288,21 @@ function updateNav(){
   const g=$('#navAF');g.classList.toggle('child-active',current==='sipaf');
   $$('#nav .navsub2').forEach(d=>{
     if(current==='sipaf'&&d.dataset.rec===afRec){
-      d.innerHTML=afTemas(afRec).map(([k,l])=>'<button type="button" data-goto="'+k+'">'+l+'</button>').join('');
+      d.innerHTML=afTemas(afRec).map(([k,l])=>'<button type="button" data-goto="'+k+'"'+(k===afTema?' class="active" aria-current="true"':'')+'>'+l+'</button>').join('');
       $$('button',d).forEach(b=>b.onclick=()=>gotoTema(b.dataset.goto));
     }else d.innerHTML='';
   });
 }
 function setAFOpen(v){const g=$('#navAF'),sub=$('#navAFsub');sub.hidden=!v;g.classList.toggle('open',v);g.setAttribute('aria-expanded',v?'true':'false');}
 function gotoTema(k){
-  AF_OPEN.add(k);
-  const d=$('#afD_'+k);if(!d)return;
-  if(!d.open){d.open=true;}
-  if(!$('#afT_'+k).innerHTML)afFill(k);
-  setTimeout(()=>{const y=d.getBoundingClientRect().top+window.scrollY-120;window.scrollTo({top:y,behavior:'smooth'});},60);
+  if(!afTemas(afRec).some(([t])=>t===k))return;
+  afTema=k;
+  if(current==='sipaf'){
+    KEEPZOOM=true;renderTab('sipaf');KEEPZOOM=false;updateNav();
+    setTimeout(()=>{const d=$('#afD_'+k);if(d){const y=d.getBoundingClientRect().top+window.scrollY-110;window.scrollTo({top:y,behavior:'smooth'});}},60);
+    return;
+  }
+  switchTab('sipaf',afRec);
 }
 let tabRequest=0;
 const TAB_LABEL={sobre:'Visão geral',panorama:'Panorama',pam:'Produção Agrícola',apls:'Arranjos Produtivos Locais',sipaf:'Agricultura Familiar',emp:'Agroindústrias'};
@@ -2111,6 +2352,7 @@ async function switchTab(tab,rec){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 async function init(){
+  bindGlossary();
   try{
     await window.ECData.ensureLayers(['core']);
   }catch(err){

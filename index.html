@@ -34,6 +34,7 @@
     <button data-tab="apls">Arranjos Produtivos Locais</button>
     <button data-tab="emp">Estabelecimentos agroindustriais</button>
   </nav>
+  <button type="button" class="nav-util" id="glossaryBtn" aria-haspopup="dialog">Glossário de termos</button>
 </aside>
 <div class="content">
 <div class="sticky">
@@ -76,6 +77,16 @@
 </div></footer>
 
 <div id="tooltip" role="tooltip"></div>
+
+<dialog id="glossaryDialog" class="glossary-dialog" aria-labelledby="glossaryTitle">
+  <div class="glossary-head">
+    <div><span class="glossary-kicker">Consulta rápida</span><h2 id="glossaryTitle">Glossário do painel</h2></div>
+    <button type="button" class="glossary-close" id="glossaryClose" aria-label="Fechar glossário">×</button>
+  </div>
+  <p class="glossary-intro">Siglas, indicadores e termos usados nas abas. As definições completas e as fontes ficam em <a href="docs/DADOS_E_ORIGENS.md" target="_blank" rel="noopener">Dados e origens</a>.</p>
+  <div id="glossaryList" class="glossary-list" tabindex="0" role="region" aria-label="Termos do glossário"></div>
+  <div class="glossary-foot"><a href="data/manifest.json" target="_blank" rel="noopener">Manifesto e checksums dos dados</a> · <a href="docs/ARQUITETURA_DADOS.md" target="_blank" rel="noopener">Arquitetura de dados</a></div>
+</dialog>
 
 <script src="assets/data-loader.js" defer></script>
 <script src="assets/app.js" defer></script>

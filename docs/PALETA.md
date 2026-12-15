@@ -155,3 +155,11 @@ Os componentes introduzidos na v19 (chips de filtros ativos, estado de carregame
 - **Alvos de toque:** os botões de informação passaram de 20 px para **24×24 px** (WCAG 2.5.8), mantendo a mesma aparência circular e contraste. O logotipo principal foi apenas recomprimido para WebP; suas cores não foram alteradas.
 
 A auditoria automatizada axe-core 4.10.2 não encontrou violações de contraste ou de alvo nas regras WCAG A/AA testadas nos 14 estados da v19 (ver [README](../README.md) e [ARQUITETURA_DADOS.md](ARQUITETURA_DADOS.md)).
+
+## 9. Atualização v20 — Fase 2 sem introduzir novas cores de marca
+
+- **Leitura executiva:** cartão branco com filete superior `--gold` e tint de fundo quase imperceptível (`#FFFDF7` → `#fff` → `#F7FAFD`); o rótulo “Leitura executiva” usa `--gold-ink` (#7A5100) e o texto, `--navy` e `#3B536B`. Os fatos-âncora usam branco translúcido, borda `--line` e valores `--navy`.
+- **Abas de temas da Agricultura Familiar:** trilho `#EAF1F8` com borda `--line`; aba inativa em `#2D4C6A`; aba ativa em `--navy` com texto branco; foco pelo contorno global `--navy`.
+- **Download no topo e pacote ZIP:** mesmo botão branco/borda `--blue` já existente, sem nova cor; o menu mantém `--navy` em títulos e `--muted` nos estados.
+- **Glossário:** cabeçalho com o mesmo gradiente suave da leitura executiva; “Consulta rápida” em `--gold-ink`; título e termos em `--navy`; definições em `#3F566D`; fundo do diálogo `rgba(1,42,94,.56)` (derivado do `--navy`); botão fechar com contorno `--blue`.
+- **Nenhum token de marca novo foi criado.** A auditoria axe-core 4.10.2 foi repetida em 16 estados principais (incluindo o tema Certificação e o estado vazio de Agroindústrias) e com o glossário aberto em desktop e mobile: 0 violações nas regras WCAG 2.0/2.1/2.2 A/AA testadas.

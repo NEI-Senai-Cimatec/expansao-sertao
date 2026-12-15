@@ -1,0 +1,43 @@
+name: CI — dados e painel
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dados:
+    name: Build determinístico e auditoria de dados
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Conferir ETL determinístico
+        run: node scripts/build_data.mjs --check
+      - name: Auditoria de domínio
+        run: node scripts/audit_data.mjs --strict
+      - name: Integridade, hashes e orçamento de performance
+        run: node scripts/verify_data.mjs
+
+  smoke:
+    name: Smoke Playwright (HTTP local)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: Instalar Playwright e Chromium
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m playwright install --with-deps chromium
+      - name: Executar smoke portátil
+        run: python tests/smoke.py

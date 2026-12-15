@@ -19,7 +19,7 @@ O painel ajuda a responder três perguntas: **onde há escala produtiva**, **que
 | **Agroindústrias** | Quantos e quais estabelecimentos agroindustriais ativos existem? | Base CNPJ de outubro/2026 por município, CNAE, porte e natureza jurídica, com busca e nota de limpeza |
 | **Orgânicos (dentro do Panorama)** | Onde há associações e cooperativas de orgânicos? | 7 organizações do CNPO usadas no componente de Diferenciação do IOI |
 
-Recursos transversais: filtros por território e município; chips removíveis para todos os filtros ativos; busca por itens/produtos; seleção por mapa, barra ou linha de tabela; estado do recorte no hash da URL; textos de “como interpretar”; download dos dados filtrados em CSV; e estados de carregamento, erro e vazio com orientação de próximo passo.
+Recursos transversais: **leitura executiva dinâmica** no topo de cada aba; filtros por território e município; chips removíveis para todos os filtros ativos; busca por itens/produtos; seleção por mapa, barra ou linha de tabela; estado do recorte no hash da URL; **glossário acessível**; textos de “como interpretar”; download no topo e no rodapé em **ZIP com CSV + `METADADOS.json`**; e estados de carregamento, erro e vazio com orientação de próximo passo.
 
 ## Como executar
 
@@ -32,6 +32,25 @@ python -m http.server 8000
 ```
 
 Não há build, backend ou dependência externa em tempo de execução. Para publicar no GitHub Pages, basta servir a raiz do repositório com `index.html` como entrada. O estado do recorte fica no hash da URL (por exemplo, `#pam?tipo=perm&cult=...`).
+
+### Testes e CI
+
+O workflow [.github/workflows/ci.yml](.github/workflows/ci.yml) roda em `push`, pull request e manualmente:
+
+1. `node scripts/build_data.mjs --check`, `node scripts/audit_data.mjs --strict` e `node scripts/verify_data.mjs`;
+2. um smoke Playwright portátil em [tests/smoke.py](tests/smoke.py), que sobe um servidor HTTP local e testa desktop e mobile.
+
+Para repetir localmente:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m playwright install chromium
+python tests/smoke.py
+
+# Opcional no Windows: usar o Chrome já instalado em vez do Chromium do Playwright
+$env:CHROME_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+python tests/smoke.py
+```
 
 ## Arquitetura de dados, rastreabilidade e performance
 
@@ -52,7 +71,7 @@ assets/app.js  +  assets/styles.css  +  index.html
 - **Rastreabilidade:** o snapshot bruto é a cópia fiel do `DATA` da v18; as camadas curadas são derivadas dele por `scripts/build_data.mjs`. O manifesto registra SHA-256, tamanho, gzip, versão, decisões de curadoria e dependências de cada aba; `data/CHANGELOG.md` explica as correções.
 - **Integridade:** cada camada tem o SHA-256 conferido no navegador com Web Crypto (quando disponível). Se o arquivo não corresponder ao manifesto, o app bloqueia a renderização daquela aba e mostra um erro com “Tentar novamente”.
 - **Performance:** a Visão geral carrega apenas `manifest.json` + `core.json` (8,6 KB gzip de dados). Cada aba carrega somente suas dependências; a lista nominal de 11.913 CNPJs (`emp-list`, 1,1 MB) só é baixada em Agroindústrias ou no download completo.
-- **Peso inicial:** **318,1 KB sem compressão / 121,3 KB em gzip**, contra um único `index.html` de 4,73 MB na v18 — redução de ~93% no peso inicial em gzip. O orçamento é verificado por `scripts/verify_data.mjs` (≤ 400 KB sem compressão, ≤ 160 KB em gzip).
+- **Peso inicial:** **343,6 KB sem compressão / 128,5 KB em gzip**. Na v18, o arquivo único tinha 4,73 MB (≈1,05 MB em gzip): redução de ~93% no peso bruto e ~88% no peso comprimido. O orçamento é verificado por `scripts/verify_data.mjs` (≤ 400 KB sem compressão, ≤ 160 KB em gzip).
 - **Pipeline reproduzível:** `node scripts/build_data.mjs` regenera camadas, referências e manifesto; `node scripts/build_data.mjs --check` falha se os arquivos em disco divergirem do build.
 - **Manutenção:** CSS, JavaScript, logotipos e dados saíram do HTML único para `assets/` e `data/`. O logotipo principal foi servido em WebP (30 KB) com fallback PNG, sem alteração de cor. O JavaScript continua sem bundler e sem dependências externas.
 
@@ -104,17 +123,17 @@ As origens são as **declaradas no snapshot**; não houve download e validação
 - As **fontes primárias e as malhas geográficas** ainda não têm validação independente, checksum de origem ou licença registrada no repositório. O HTML não informa a proveniência completa das geometrias e de `censo.mun`.
 - A **classificação das cadeias SIPAF** (processado / in natura / não alimentício) é uma regra do painel, não um campo oficial do SIPAF.
 
-## Roadmap: o que foi entregue nesta iteração
+## Roadmap: o que foi entregue até aqui
 
 O roadmap detalhado, com IDs, critérios de aceite e métricas, está em [docs/ROADMAP_UI_UX.md](docs/ROADMAP_UI_UX.md).
 
-| Frente | Entrega v19 | Estado |
+| Frente | Entregas | Estado |
 | --- | --- | --- |
 | **Fase 0 · dados** | D-001 SIPAF, D-002 status/vintagem de APLs, D-003 localidade não oficial, D-005 dados/ETL/manifesto/checksums/changelog, D-009 rótulos PAM | Entregue; D-004 (confirmação externa da PAM) e D-006 (validação técnica/estratégica) permanecem pendentes |
 | **Fase 1 · UI** | Visão geral estática, paleta institucional, navegação e filtros mobile, tabelas, acessibilidade básica | Entregue na v18 |
-| **Fase 2 · fluxo guiado** | UI-202 chips removíveis de todos os filtros ativos; UI-205 carregamento, erro com retry e estado vazio orientado à ação; selo de versão e status/vintagem de APLs (UI-207 parcial) | Parcial; restam UI-201, UI-203, UI-204, UI-206 e UI-208 |
-| **Fase 3 · acessibilidade** | Alvos de 24 px, regiões roláveis acessíveis por teclado, axe-core sem violações nos 14 estados testados | Avanço; auditoria manual com leitor de tela, mapas alternativos e testes com pessoas usuárias continuam na Fase 3 |
-| **Fase 4 · arquitetura e performance** | ENG-401 dados/camadas sob demanda; ENG-402 orçamento de performance e lazy loading; scripts de verificação; remoção de `DATA` e CSS/JS/imagens do HTML único | Avanço relevante; CI, design system e limpeza ampla do CSS legado permanecem no backlog |
+| **Fase 2 · fluxo guiado** | **v20:** UI-201 leitura executiva dinâmica em todas as abas; UI-203 download no topo + pacote ZIP com CSV e metadados do recorte; UI-204 Agricultura Familiar em abas de temas com URL persistente e teclado; UI-206 glossário dialog acessível; UI-207 selo de versão, status/vintagem e PAM preliminar. **v19:** UI-202 chips de filtros ativos; UI-205 carregamento/erro/retry/estado vazio | Quase completa; UI-208 (teste de árvore com pessoas e ajuste fino de navegação) e o teste de compreensão de UI-206 dependem de sessões com usuárias/os |
+| **Fase 3 · acessibilidade** | v19/v20: alvos de 24 px, regiões roláveis acessíveis por teclado, abas ARIA com setas/Home/End, glossário em `<dialog>` nativo, axe-core sem violações em 16 estados + glossário aberto | Avanço; auditoria manual com leitor de tela, mapas alternativos e testes com pessoas usuárias continuam na Fase 3 |
+| **Fase 4 · arquitetura e performance** | ENG-401 dados/camadas sob demanda; ENG-402 orçamento de performance; ENG-404 workflow de CI com auditoria de dados + smoke Playwright; scripts de verificação; assets separados | Avanço relevante; medição de LCP/INP/CLS em campo, deploy automático de Pages, design system e limpeza ampla do CSS legado permanecem no backlog |
 
 ## Estrutura do repositório
 
@@ -122,7 +141,7 @@ O roadmap detalhado, com IDs, critérios de aceite e métricas, está em [docs/R
 .
 ├── index.html                         # entrada estática (HTML sem dados embutidos)
 ├── assets/
-│   ├── styles.css                     # estilos (v18 + v19)
+│   ├── styles.css                     # estilos (v18 + v19 + v20)
 │   ├── data-loader.js                 # manifesto, fetch sob demanda, cache, SHA-256
 │   ├── app.js                         # painel, inicializadores de camada e estados
 │   └── img/                           # logo-expansao.webp/.png, logo-cimatec.png
@@ -141,7 +160,11 @@ O roadmap detalhado, com IDs, critérios de aceite e métricas, está em [docs/R
 │   ├── DADOS_E_ORIGENS.md
 │   ├── ROADMAP_UI_UX.md
 │   ├── PALETA.md
-│   └── img/                           # prévias da v19
+│   └── img/                           # prévias da v20
+├── tests/
+│   └── smoke.py                       # smoke portátil (Playwright) usado na CI
+├── .github/workflows/ci.yml           # dados + smoke em push/PR/manual
+├── requirements-dev.txt               # dependência apenas de CI/testes
 ├── README.md
 └── .gitignore
 ```
@@ -151,10 +174,11 @@ O roadmap detalhado, com IDs, critérios de aceite e métricas, está em [docs/R
 - `node scripts/build_data.mjs --check`: **14 arquivos** (10 camadas, 3 referências e manifesto) reproduzidos de forma determinística.
 - `node scripts/audit_data.mjs --strict`: **32/32** verificações de domínio (SIPAF 209/209 e 2.550/2.550, IOI reproduzido nos 27 territórios, APLs 52/38/1, 246 municípios, PAM, Censo, CNPJ, orgânicos).
 - `node scripts/verify_data.mjs`: hashes/bytes/gzip de **10/10 camadas**, snapshot bruto, referências, dependências de runtime, ETL determinístico e orçamento de performance — todas as verificações aprovadas.
-- **Playwright (Chromium):** **66/66** verificações — carregamento somente das camadas necessárias por aba, deep links, chips e remoção individual de filtros, status/vintagem de APLs, download completo, estados de carregamento, erro HTTP + retry, divergência de SHA-256 + retry, teclado/skip link, mobile 360–390 px e viewports 768/1024/1920, sem erros de console.
-- **axe-core 4.10.2:** 14 estados (7 abas × desktop/mobile), incluindo blocos expandidos e filtros, sem violações nas regras WCAG 2.0/2.1/2.2 A/AA testadas. Não substitui a auditoria manual com leitor de tela.
-- **Peso inicial:** 318,1 KB sem compressão / 121,3 KB em gzip (orçamento: 400 KB / 160 KB). Camadas em `data/curated/v1` somam ~3,8 MB (≈690 KB gzip), mas só são baixadas sob demanda.
-- Prévias da v19: [Visão geral desktop](docs/img/overview-desktop.png), [Visão geral mobile](docs/img/overview-mobile.png), [Panorama desktop](docs/img/panorama-desktop.png), [Panorama mobile](docs/img/panorama-mobile.png), [Produção Agrícola](docs/img/pam-desktop.png) e [APLs com status/vintagem](docs/img/apls-desktop.png).
+- **Playwright — smoke portátil (`tests/smoke.py`):** **33/33** verificações, incluindo leituras executivas, chips, download ZIP/`METADADOS.json`, abas de temas da AF com persistência, glossário, deep link e mobile 390.
+- **Playwright — regressão estendida local:** **66/66** verificações (carregamento sob demanda, deep links, filtros, mapas/tabelas, download completo, estados de carregamento/erro/hash, teclado, viewports 360–1920), sem erros de console.
+- **axe-core 4.10.2:** 16 estados (8 recortes de aba × desktop/mobile), incluindo temas da AF, estado vazio e filtro de status, mais o glossário aberto em desktop e mobile, sem violações nas regras WCAG 2.0/2.1/2.2 A/AA testadas. Não substitui a auditoria manual com leitor de tela.
+- **Peso inicial:** 343,6 KB sem compressão / 128,5 KB em gzip (orçamento: 400 KB / 160 KB). Camadas em `data/curated/v1` somam ~3,8 MB (≈690 KB gzip), mas só são baixadas sob demanda.
+- Prévias da v20: [Visão geral desktop](docs/img/overview-desktop.png), [Visão geral mobile](docs/img/overview-mobile.png), [Panorama desktop](docs/img/panorama-desktop.png), [Panorama mobile](docs/img/panorama-mobile.png), [Produção Agrícola](docs/img/pam-desktop.png), [APLs com status/vintagem](docs/img/apls-desktop.png), [Agricultura Familiar com abas de temas](docs/img/af-desktop.png) e [Glossário](docs/img/glossary-desktop.png).
 
 ## Autoria e licença
 

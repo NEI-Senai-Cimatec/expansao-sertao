@@ -1,10 +1,10 @@
 # Roadmap inicial de UI/UX — Painel Expansão CIMATEC Sertão
 
-**Versão:** 1.1 · 15/12/2026
+**Versão:** 1.2 · 15/12/2026
 
 **Escopo:** experiência do painel web estático e da camada de dados que o alimenta.
 
-**Estado atual:** v17 preservada no histórico; v18 (quick wins de UI) e v19 (dados versionados, performance, UI-202/UI-205/UI-207 parcial) entregues na branch `main`.
+**Estado atual:** v17 preservada no histórico; v18 (quick wins de UI), v19 (dados versionados, performance e base da Fase 2) e v20 (Fase 2 — clareza, fluxo guiado e CI) entregues na branch `main`.
 
 ## 1. Norte e princípios
 
@@ -61,6 +61,20 @@ Princípios de decisão:
 
 **Evidência da v19:** 66/66 verificações Playwright; 32/32 de domínio; verificador de integridade/orçamento aprovado. Detalhes em [ARQUITETURA_DADOS.md](ARQUITETURA_DADOS.md).
 
+### 2.4 O que a v20 entregou
+
+| ID | Entrega | Evidência |
+| --- | --- | --- |
+| **UI-201** | **Leitura executiva dinâmica** em Panorama, PAM, APLs, Agricultura Familiar/PRONAMP e Agroindústrias: manchete, 2–3 frases e três fatos-âncora recalculados com os filtros | Smoke Playwright confirma resumos por aba e mudança em PAM/AF/APL; revisão visual desktop/mobile |
+| **UI-203** | **Exportação contextual:** botão “Baixar dados” no topo e no rodapé; cada download gera `.zip` com CSV e `METADADOS.json` (versão do dataset, snapshot, data/hora, recorte, filtros ativos, fonte, observações, colunas, contagem, SHA-256 do CSV e hash do snapshot bruto); nome do arquivo inclui conjunto, recorte e data (`AAAA-MM-DD`) | QA local abre o ZIP com `zipfile`, confere CRC/hashes e metadados; `tests/smoke.py` cobre PAM+filtro |
+| **UI-204** | **Agricultura Familiar em abas de temas** (Estabelecimentos, Produção, Certificação, Mecanização, Energia elétrica, Irrigação; PRONAMP sem Certificação), somente um painel ativo, navegação por setas/Home/End, `role=tablist/tab/tabpanel`, tema persistido no hash (`tema=cert`) e restaurado ao recarregar | Smoke Playwright: troca, persistência, PRONAMP sem Certificação; axe zero em estados `tema=cert` |
+| **UI-206 (glossário)** | **Glossário de termos** em `<dialog>` nativo, com 22 termos (siglas, indicadores e conceitos), disponível no menu lateral em todas as telas; fecha com ×, Esc ou clique no fundo; lista rolável acessível por teclado | Smoke abre/fecha por Esc; axe zero com o glossário aberto em desktop e mobile |
+| **UI-207 (complemento)** | Metadados de download com fonte, versão, status preliminar da PAM, ressalvas de APLs e hash do snapshot | Verificações do ZIP em `tests/smoke.py` e QA estendido |
+| **ENG-404 (base)** | Workflow `.github/workflows/ci.yml` com dois jobs: dados (`build --check`, `audit --strict`, `verify`) e smoke Playwright portátil em `tests/smoke.py`; `requirements-dev.txt` fixa a versão do Playwright | 33/33 verificações no smoke local; YAML/CI prontos para push/PR/manual |
+| **Acessibilidade (avanço)** | Abas ARIA com teclado, glossário em `<dialog>`, foco e lista rolável; axe-core cobre 16 estados + glossário aberto | 0 violações A/AA nos estados testados |
+
+**Evidência da v20:** smoke portátil 33/33; regressão estendida 66/66; 32/32 de domínio; axe-core 0 violações nos 16 estados principais + glossário aberto; peso inicial 343,6 KB (128,5 KB gzip), dentro do orçamento.
+
 ## 3. Roadmap por fases
 
 As durações são **estimativas relativas** para uma pessoa desenvolvedora com apoio de design/conteúdo; devem ser replanejadas após a Fase 0.
@@ -103,7 +117,7 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 | UI-207 | P2 | **Selo de confiança do dado**: componentes com período, cobertura e “prévia/consolidado”; alertas para APL histórico/proposta | Toda base tem procedência, data e status visíveis; dados marcados como preliminares quando for o caso |
 | UI-208 | P2 | **Navegação mais curta**: destacar Panorama e Produção Agrícola; agrupar AF/PRONAMP; âncora persistente da seção | Teste de árvore: 5 participantes encontram “Agroindústrias” e “Certificação SIPAF” em ≤ 2 cliques |
 
-**Status v19:** UI-202 e UI-205 entregues; UI-207 parcialmente entregue (versão do dataset, status/vintage APL, PAM preliminar). Permanecem UI-201, UI-203, UI-204, UI-206, UI-208 e a parte de contagem/escopo de UI-202.
+**Status v20:** UI-201, UI-202, UI-203, UI-204 e UI-205 entregues; UI-206 tem o glossário e textos revisados (teste de compreensão com 3–5 pessoas ainda pendente); UI-207 entregue com versão/status/PAM preliminar e metadados de exportação. UI-208 (teste de árvore, ajuste fino de navegação e feedback de usuárias/os) permanece dependente de sessões com pessoas.
 
 **Métrica de saída da fase:** em teste moderado com 5 pessoas, ≥ 80% concluem “encontrar o território com maior oportunidade” e “baixar os dados de um município” sem ajuda; tempo mediano para o primeiro insight ≤ 2 min.
 
@@ -120,7 +134,7 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 | A11Y-305 | P2 | **Testes com pessoas**: pelo menos 3 participantes com necessidades de acessibilidade (leitor de tela, baixa visão, mobilidade) | Relatório de barreiras priorizado e correções críticas concluídas |
 | A11Y-306 | P2 | **Conteúdo e linguagem simples**: revisão de textos para leitura Clara; evitar siglas sem expansão; consistência de unidades e valores | Checklist de conteúdo aprovado; revisão de pelo menos todos os textos de ajuda e erros |
 
-**Status v19:** avanço em A11Y-303 (alvos de informação 24×24 px) e A11Y-304 (regiões roláveis acessíveis por teclado); axe-core 4.10.2 sem violações nos 14 estados testados. Permanecem auditoria manual com leitor de tela, zoom/reflow completo, mapas acessíveis, testes com pessoas e revisão de linguagem.
+**Status v20:** A11Y-303 e A11Y-304 avançam com abas ARIA navegáveis por teclado, glossário em diálogo nativo, listas roláveis focáveis e alvos de 24 px; axe-core 4.10.2 sem violações em 16 estados + glossário aberto. Permanecem auditoria manual com leitor de tela, zoom/reflow completo, mapas com alternativa em tabela, teste com pessoas e revisão ampliada de linguagem.
 
 **Métrica de saída:** zero violações críticas ou sérias em axe; todos os fluxos principais concluídos apenas com teclado; relatório de teste com usuários sem barreira bloqueante.
 
@@ -137,7 +151,7 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 | ENG-405 | P2 | **Remover código e CSS legados** de carrossel/abas antigas; padronizar escape, acessibilidade e nomes; quebrar o JS em módulos | Sem estilos mortos evidentes; bundle analisado; documentação de arquitetura para manutenção |
 | ENG-406 | P2 | **Observabilidade ética**: página de status do snapshot, changelog de dados, contato de correção | Usuário sabe a data da última atualização e como reportar erro |
 
-**Status v19:** ENG-401 entregue (dados versionados + camadas sob demanda + app estático funcional em HTTP); ENG-402 parcialmente entregue (orçamento inicial medido e aprovado: 318,1 KB / 121,3 KB gzip; falta medir LCP/INP/CLS em campo e otimizações finas); ENG-406 parcial (changelog, manifesto e selo de versão; falta página de status/contato de correção); ENG-405 parcial (assets separados; CSS legado permanece). ENG-403 e ENG-404 seguem pendentes.
+**Status v20:** ENG-401 entregue; ENG-402 parcial (orçamento inicial medido e aprovado: 343,6 KB / 128,5 KB gzip; falta medir LCP/INP/CLS em 4G e otimizações finas); ENG-404 base entregue (workflow de CI com dados + smoke; falta deploy automático de Pages e navegador em produção); ENG-406 parcial (changelog, manifesto, selo de versão e metadados; falta página de status/contato de correção); ENG-405 parcial (assets separados e CSS v20 adicionado; CSS legado permanece). ENG-403 (design system formal) segue pendente.
 
 **Métrica de saída:** orçamento de performance atendido em celular intermediário/4G; pipeline de PR com smoke + auditoria de dados; redução do tempo de manutenção de uma alteração simples de texto/filtro.
 
@@ -153,8 +167,8 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 
 | | **Baixo esforço** | **Alto esforço** |
 | --- | --- | --- |
-| **Alto impacto** | Feito: v18 (quick wins de UI), D-001/D-003/D-009, UI-202, UI-205, ENG-401 e base de ENG-402 | Próximo: UI-201 resumos executivos, UI-203 exportação contextual, A11Y-302 mapas acessíveis, ENG-404 (CI), aprofundar ENG-403/405 |
-| **Médio/baixo impacto** | Feito: UI-207 (versão, status/vintage APL, PAM preliminar); ajustes de textos e ícones | Analytics avançado; relatórios PDF; novos indicadores sem validação; D-008 (proveniência geo) |
+| **Alto impacto** | Feito: v18 (quick wins), D-001/D-003/D-009, UI-201/UI-202/UI-203/UI-204/UI-205, glossário (UI-206), ENG-401, base de ENG-402 e ENG-404 | Próximo: A11Y-302 mapas acessíveis, ENG-403 design system, ENG-405 limpeza do CSS legado, testes com usuárias/os e medição de LCP/INP/CLS |
+| **Médio/baixo impacto** | Feito: UI-207 (versão, status/vintage APL, PAM preliminar, metadados de exportação); ajustes de textos e ícones | Analytics avançado; relatórios PDF; novos indicadores sem validação; D-008 (proveniência geo); UI-208 (teste de árvore) |
 
 Itens de “alto esforço” de UI agora podem avançar sobre dados versionados; decisões que alterem o significado dos índices continuam condicionadas a D-006.
 
@@ -162,17 +176,18 @@ Itens de “alto esforço” de UI agora podem avançar sobre dados versionados;
 
 **Baseline técnico medido**
 
-| Métrica | v17 (observado) | v18 (observado) | v19 (observado) |
-| --- | ---: | ---: | ---: |
-| Altura do cabeçalho no desktop | 138 px | 115 px | 115 px |
-| Altura do cabeçalho no mobile (390 px) | ~179 px + navegação em bloco de ~214 px | ~120 px + navegação em uma linha rolável | ~120 px + navegação rolável |
-| Overflow horizontal da página em 390 px | sem overflow, mas tabelas cortadas | zero overflow; tabela PAM rola em contêiner interno | zero overflow também com chips ativos |
-| Altura da barra de filtros no mobile | várias linhas, estática | ~74 px, sticky | ~74 px sem chips; ~112 px com um chip ativo |
-| Carrossel automático | 5 slides, 7 s cada | removido | removido |
-| Verificações de fumaça | sem suíte | 41/41 | 66/66 Playwright + 32/32 domínio |
-| Peso inicial / entrada | arquivo único de 4,70 MB | arquivo único de 4,73 MB | 318,1 KB (121,3 KB gzip) até a Visão geral; camadas sob demanda |
-| Dados carregados ao abrir a Visão geral | 4,16 MB de JSON inline | 4,16 MB de JSON inline | apenas `core` (30,9 KB / 8,6 KB gzip) + manifesto |
-| Camadas com hash conferido no cliente | não havia | não havia | 10/10 quando Web Crypto disponível |
+| Métrica | v17 (observado) | v18 (observado) | v19 (observado) | v20 (observado) |
+| --- | ---: | ---: | ---: | ---: |
+| Altura do cabeçalho no desktop | 138 px | 115 px | 115 px | 115 px |
+| Altura do cabeçalho no mobile (390 px) | ~179 px + navegação em bloco de ~214 px | ~120 px + navegação em uma linha rolável | ~120 px + navegação rolável | ~120 px + navegação e glossário em linha própria |
+| Overflow horizontal da página em 390 px | sem overflow, mas tabelas cortadas | zero overflow; tabela PAM rola em contêiner interno | zero overflow também com chips ativos | zero overflow com resumos, abas AF, download no topo e glossário |
+| Altura da barra de filtros no mobile | várias linhas, estática | ~74 px, sticky | ~74 px sem chips; ~112 px com um chip ativo | idem (inalterada) |
+| Carrossel automático | 5 slides, 7 s cada | removido | removido | removido |
+| Verificações de fumaça | sem suíte | 41/41 | 66/66 Playwright + 32/32 domínio | 33/33 smoke portátil + 66/66 regressão estendida + 32/32 domínio |
+| Peso inicial / entrada | arquivo único de 4,70 MB | arquivo único de 4,73 MB (≈1,05 MB gzip) | 318,1 KB (121,3 KB gzip) | **343,6 KB (128,5 KB gzip)** até a Visão geral |
+| Dados carregados ao abrir a Visão geral | 4,16 MB de JSON inline | 4,16 MB de JSON inline | apenas `core` (30,9 KB / 8,6 KB gzip) + manifesto | apenas `core` + manifesto |
+| Camadas com hash conferido no cliente | não havia | não havia | 10/10 quando Web Crypto disponível | 10/10 quando Web Crypto disponível |
+| Cobertura axe-core (A/AA) | não medida | 14 estados, 0 violações | 14 estados, 0 violações | **16 estados + glossário, 0 violações** |
 
 **Metas propostas para as próximas fases** (serão medidas após instrumentação):
 
@@ -180,7 +195,7 @@ Itens de “alto esforço” de UI agora podem avançar sobre dados versionados;
 - **Sucesso de tarefas-chave:** ≥ 85% para “identificar território prioritário”, “comparar uma cultura”, “baixar dados de um recorte”.
 - **Erros de interpretação:** reduzir confusão entre valor temporário e total, e entre APL consolidado e histórico.
 - **Acessibilidade:** zero violações críticas/sérias em axe; todos os fluxos por teclado; contraste ≥ 4,5:1 para texto e ≥ 3:1 para componentes/gráficos essenciais.
-- **Performance:** orçamento inicial já atendido (318,1 KB sem compressão / 121,3 KB gzip; meta era ≤ 500/200 KB). Próxima meta: medir e manter LCP ≤ 2,5 s em 4G mobile, CLS < 0,1 e INP ≤ 200 ms com dados reais de campo.
+- **Performance:** orçamento inicial atendido (343,6 KB sem compressão / 128,5 KB gzip; limite do verificador: 400/160 KB). Próxima meta: medir e manter LCP ≤ 2,5 s em 4G mobile, CLS < 0,1 e INP ≤ 200 ms com dados reais de campo.
 - **Downloads:** taxa de conclusão ≥ 90% dos cliques em “Baixar dados”; arquivos abrem corretamente no Excel/LibreOffice em pt-BR.
 - **Qualidade percebida:** CSAT pós-tarefa ≥ 4/5; pelo menos 70% dos participantes recomendariam a um colega.
 
@@ -204,7 +219,7 @@ Itens de “alto esforço” de UI agora podem avançar sobre dados versionados;
 
 ### Próximo ciclo sugerido (2 semanas)
 
-1. Validar D-004/D-006 com os responsáveis técnicos e registrar a comunicação da mudança SIPAF.
-2. Implementar UI-201 (resumo executivo por aba) e UI-203 (exportação contextual com metadados) como incremento v19.1.
-3. Rodar teste rápido de árvore/primeira impressão com 3–5 pessoas e revisar linguagem (UI-206/UI-208).
-4. Configurar CI (build determinístico + audit_data + verify_data + smoke Playwright) e medir LCP/INP/CLS em 4G.
+1. Validar D-004/D-006 com os responsáveis técnicos e registrar a comunicação da mudança SIPAF; fechar D-008 (proveniência e licença das malhas).
+2. Rodar teste rápido de árvore/primeira impressão e de compreensão do glossário com 3–5 pessoas (UI-206/UI-208).
+3. Iniciar a Fase 3: auditoria manual com leitor de tela, mapas com tabela alternativa e teste com participantes com necessidades de acessibilidade.
+4. Medir LCP/INP/CLS em 4G, ativar deploy automático do GitHub Pages via CI e planejar o design system/limpeza do CSS legado (ENG-403/405).

@@ -1,6 +1,6 @@
 # Plano e arquitetura de dados, rastreabilidade e performance
 
-**Status:** executado na v19 — plano escrito antes da implementação; resultados medidos na seção 9
+**Status:** executado na v19 (dados e performance) e ampliado na v20 (Fase 2 e CI) — plano escrito antes da implementação; resultados medidos nas seções 9 e 10
 **Data:** 15/12/2026
 **Referências:** [ROADMAP_UI_UX.md](ROADMAP_UI_UX.md) (Fases 0, 2 e 4), [DADOS_E_ORIGENS.md](DADOS_E_ORIGENS.md), [PALETA.md](PALETA.md)
 
@@ -208,12 +208,12 @@ O snapshot bruto (4,2 MB) permanece no repositório para auditoria, mas **nunca 
 
 | Recurso inicial (Visão geral) | Bytes | Gzip |
 | --- | ---: | ---: |
-| `index.html` + CSS + `data-loader.js` + `app.js` | 245,3 KB | 75,0 KB |
+| `index.html` + CSS + `data-loader.js` + `app.js` | 270,8 KB | 82,2 KB |
 | Logotipos (WebP + PNG pequeno) | 35,3 KB | 35,3 KB |
 | `data/manifest.json` + `data/curated/v1/core.json` | 37,5 KB | 11,1 KB |
-| **Total inicial** | **318,1 KB** | **121,3 KB** |
+| **Total inicial** | **343,6 KB** | **128,5 KB** |
 
-**Antes (v18):** um único `index.html` de 4,73 MB precisava ser baixado/parseado antes da primeira tela. **Depois:** 318,1 KB sem compressão e 121,3 KB em gzip; o peso inicial caiu ~93% (27× menor em gzip). O orçamento verificado por `verify_data.mjs` é ≤ 400 KB sem compressão e ≤ 160 KB em gzip.
+**Antes (v18):** um único `index.html` de 4,73 MB (≈1,05 MB em gzip) precisava ser baixado/parseado antes da primeira tela. **Depois:** 343,6 KB sem compressão e 128,5 KB em gzip; o peso inicial caiu ~93% em bruto e ~88% em gzip. O orçamento verificado por `verify_data.mjs` é ≤ 400 KB sem compressão e ≤ 160 KB em gzip. Os valores acima são os medidos na v20; a v19 fechou em 318,1 KB / 121,3 KB antes dos recursos da Fase 2.
 
 ### 9.3 Carregamento por aba (gzip, incluindo `geo`)
 
@@ -230,12 +230,25 @@ O snapshot bruto (4,2 MB) permanece no repositório para auditoria, mas **nunca 
 - **ETL determinístico:** 14 arquivos gerados (10 camadas, 3 referências e manifesto) conferem; `build_data.mjs --check` sem divergências.
 - **Integridade:** 10/10 camadas com bytes, `gzipBytes` e SHA-256 conferindo com o manifesto; snapshot bruto confere; Web Crypto ativo em HTTP local/HTTPS.
 - **Domínio:** 32/32 verificações — SIPAF 209/209 e 2.550/2.550; IOI reproduzido nos 27 territórios; APLs 52/38/1; 246 municípios oficiais; PAM R$ 56.234.222 mil; Censo fecha em 762.848; CNPJ 11.913.
-- **Playwright:** **66/66** verificações (carregamento sob demanda, deep links, filtros ativos e remoção individual, status/vintagem de APLs, download completo, carregamento, erro HTTP + retry, hash divergente + retry, mobile 360–390 px, viewports 768/1024/1920, sem erros de console).
-- **axe-core 4.10.2:** 14 estados (7 abas × desktop/mobile), incluindo estados expandidos/filtrados, com **0 violações** nas regras WCAG 2.0/2.1/2.2 A/AA. Isso não substitui a auditoria manual com leitor de tela da Fase 3.
+- **Playwright — smoke portátil (`tests/smoke.py`):** **33/33** verificações, usado no workflow de CI; inclui leituras executivas, ZIP + metadados, abas AF persistentes, glossário e mobile 390.
+- **Playwright — regressão estendida:** **66/66** verificações (carregamento sob demanda, deep links, filtros ativos e remoção individual, status/vintagem de APLs, download completo, carregamento, erro HTTP + retry, hash divergente + retry, mobile 360–390 px, viewports 768/1024/1920, sem erros de console).
+- **axe-core 4.10.2:** 16 estados (8 recortes de aba × desktop/mobile), incluindo tema de certificação, filtros e estado vazio, mais o glossário aberto em desktop e mobile, com **0 violações** nas regras WCAG 2.0/2.1/2.2 A/AA. Isso não substitui a auditoria manual com leitor de tela da Fase 3.
 
 ### 9.5 O que ficou deliberadamente para depois
 
 - Validação externa das bases (D-006) e decisão metodológica sobre usar apenas APLs consolidados em futuros índices.
-- Resumo executivo por aba (UI-201), exportação com metadados (UI-203), simplificação da AF (UI-204), revisão ampla de linguagem (UI-206).
-- Auditoria manual com leitor de tela e testes com pessoas usuárias; CI no GitHub Actions; design system extraído do CSS legado (ENG-403/404/405).
+- Testes de árvore/compreensão com pessoas usuárias (UI-206/UI-208) e revisão ampliada de linguagem.
+- Auditoria manual com leitor de tela, mapas com tabela alternativa e testes com pessoas com necessidades de acessibilidade; design system extraído do CSS legado (ENG-403/405); deploy automático do Pages e medição de LCP/INP/CLS em campo.
 - O app agora exige servir por HTTP(S) (README e estado de erro orientam). Abrir `index.html` direto por `file://` exibe um painel de erro explicando como subir o servidor local.
+
+## 10. Evolução v20 — Fase 2 e base de CI
+
+O dataset `2026.12.15-v1` **não mudou** nesta etapa: o ETL, o manifesto, os hashes e as camadas de `data/curated/v1/` permanecem iguais aos da v19.
+
+- **UI-201:** cada aba de dados ganhou uma `exec-summary` (leitura executiva) dinâmica, com manchete, texto curto e três fatos-âncora derivados dos mesmos dados do recorte. Ex.: Panorama mostra o top 3 do IOI e a participação no valor agrícola; PAM mostra a cultura líder e sua participação; AF/PRONAMP mostram estabelecimentos, participação e mecanização; APLs mostram a composição por status; Agroindústrias mostram porte e atividade líder.
+- **UI-203:** `mountDownload()` agora cria a ação de download no topo e no rodapé; `downloadBundle()` monta um ZIP (método store, com CRC32 e UTF-8) contendo o CSV com BOM e `METADADOS.json`, com dataset, snapshot, data/hora, recorte, filtros ativos, fonte, observações, colunas, contagem, SHA-256 do CSV e hash do snapshot bruto. O nome inclui conjunto, recorte e data local. O menu desabilita conjuntos com zero linhas.
+- **UI-204:** a aba Agricultura Familiar deixou de empilhar acordeões: agora há abas ARIA (`tablist`/`tab`/`tabpanel`) para Estabelecimentos, Produção, Certificação (somente AF), Mecanização, Energia elétrica e Irrigação, com um painel ativo, navegação por setas/Home/End e tema persistido no hash (`tema=cert`).
+- **UI-206:** `<dialog id="glossaryDialog">` nativo com 22 termos; abre pelo botão “Glossário de termos” no menu lateral em qualquer tela, fecha por ×, Esc ou clique no fundo e tem lista rolável focável.
+- **CI:** `.github/workflows/ci.yml` define os jobs `dados` e `smoke`; `requirements-dev.txt` fixa Playwright 1.62.0; `tests/smoke.py` é portátil (Chromium do Playwright ou `CHROME_PATH`) e executa 33 verificações.
+- **Acessibilidade:** a lista do glossário e as regiões roláveis são focáveis; abas AF suportam teclado; axe-core cobre 16 estados + glossário aberto sem violações A/AA testadas.
+- **Orçamento:** o crescimento de CSS/JS da Fase 2 elevou o peso inicial de 318,1 KB/121,3 KB gzip (v19) para **343,6 KB/128,5 KB gzip (v20)**, ainda dentro do limite de 400 KB/160 KB verificado por `verify_data.mjs`.
