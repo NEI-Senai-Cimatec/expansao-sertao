@@ -1020,6 +1020,10 @@ button.lbar:hover{background:#F1F7FD}
 button.lbar.on{background:#FFF7DF}
 button.lbar:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 
+/* Gráficos de barras: colunas flexíveis para não estourar em 320 px com fontes largas (Linux/DejaVu). */
+.bar-row{grid-template-columns:minmax(0,1.3fr) minmax(40px,1fr) auto}
+.bar-row .bl,.bar-row .bar-track,.bar-val{min-width:0}
+
 /* A11Y-303 · alvos de toque no mobile: controles primários com 44 px de altura.
    Botões de informação ficam com 32 px (mínimo WCAG 2.5.8 = 24 px) por densidade dos cartões. */
 @media(max-width:700px){
