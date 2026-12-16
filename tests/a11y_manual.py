@@ -90,6 +90,11 @@ def main():
         select = page.locator("select[data-map-select]").first
         select.focus()
         page.keyboard.press("ArrowDown")
+        page.wait_for_timeout(180)
+        # No Windows/Chromium, ArrowDown já confirma a opção e dispara change;
+        # em outros ambientes o menu nativo pode exigir Enter para confirmar.
+        if page.locator("#fMun").input_value() == "":
+            page.keyboard.press("Enter")
         page.wait_for_timeout(550)
         check("Combobox do mapa seleciona município por teclado", page.locator("#fMun").input_value() != "" and "Município" in page.locator("#activeFilters").inner_text(), page.locator("#fMun").input_value())
         page.locator("#fClear").click()
@@ -192,5 +197,7 @@ if __name__ == "__main__":
     try:
         main()
     except Exception as exc:
+        message = str(exc).replace("\n", " ")[:500]
+        print(f"::error title=A11Y manual::{message}")
         print(f"\nA11Y MANUAL FALHOU: {exc}", file=sys.stderr)
         raise
