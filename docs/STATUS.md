@@ -23,7 +23,7 @@ Esta é a fonte pública de status do painel. O mesmo resumo, com os dados lidos
 - A **auditoria de domínio** (`scripts/audit_data.mjs --strict`) executa 32/32 verificações, incluindo reconciliação SIPAF (209 empreendimentos / 2.550 produtos), IOI/IDA nos 27 territórios, APLs 52 consolidadas / 38 históricas / 1 proposta, 246 municípios oficiais abrangidos, PAM, Censo e CNPJ.
 - O **verificador de integridade** (`scripts/verify_data.mjs`) confere bytes, gzip, SHA-256 de 10/10 camadas, snapshot bruto, dependências de runtime e orçamento de peso inicial (≤ 400 KB sem compressão / ≤ 160 KB gzip).
 - No navegador, cada camada é verificada por **SHA-256 com Web Crypto** antes de renderizar a aba; uma divergência bloqueia a seção com mensagem e botão “Tentar novamente”.
-- O **CI no GitHub Actions** executa auditoria de dados, smoke Playwright, axe-core (WCAG A/AA), verificações assistidas de teclado/reflow/toque, links internos e orçamento de performance em laboratório. Consulte [.github/workflows/ci.yml](../.github/workflows/ci.yml) e os resultados na aba Actions do repositório.
+- O **CI no GitHub Actions** executa auditoria de dados, links internos, smoke Playwright, axe-core (WCAG A/AA), verificações assistidas de teclado/reflow/toque e orçamento de performance em laboratório. A execução do commit `92b50d7` passou em todos os jobs e passos ([ver execução](https://github.com/NEI-Senai-Cimatec/expansao-sertao/actions/runs/49825824310)); consulte [.github/workflows/ci.yml](../.github/workflows/ci.yml) e a aba Actions do repositório.
 
 ## Bases, período e ressalvas conhecidas
 
@@ -45,7 +45,7 @@ Esta é a fonte pública de status do painel. O mesmo resumo, com os dados lidos
 ## Acessibilidade e desempenho
 
 - **Acessibilidade:** auditoria axe-core 4.10.2 em 20 estados (desktop/mobile, alternativa dos mapas aberta, glossário e status dos dados), zero violações WCAG 2.0/2.1/2.2 A/AA testadas; verificações assistidas de teclado, reflow e alvos de toque em `tests/a11y_manual.py`. Limitações e protocolo de testes com pessoas em [ACESSIBILIDADE.md](ACESSIBILIDADE.md). **A auditoria manual com leitor de tela real e as sessões com participantes ainda não foram realizadas.**
-- **Desempenho:** orçamento de peso inicial e medições de laboratório (LCP, CLS, long tasks, transferência gzip) em [PERFORMANCE.md](PERFORMANCE.md). INP e Core Web Vitals de campo dependem de instrumentação RUM com usuários reais e ainda não estão disponíveis.
+- **Desempenho:** orçamento de peso inicial e medições de laboratório (LCP, CLS, long tasks, transferência gzip) em [PERFORMANCE.md](PERFORMANCE.md); os 3 cenários de laboratório passaram no CI Linux. INP e Core Web Vitals de campo dependem de instrumentação RUM com usuários reais e ainda não estão disponíveis.
 
 ## Como reportar um erro ou dúvida
 

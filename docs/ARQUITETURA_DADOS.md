@@ -1,6 +1,6 @@
 # Plano e arquitetura de dados, rastreabilidade e performance
 
-**Status:** executado na v19 (dados e performance) e ampliado na v20 (Fase 2 e CI) e v21 (Fase 3 — acessibilidade) — plano escrito antes da implementação; resultados medidos nas seções 9 a 11
+**Status:** executado na v19 (dados e performance) e ampliado nas v20 (Fase 2 e CI), v21 (Fase 3 — acessibilidade) e v22 (Fase 4 — manutenção, performance, status e design system) — plano escrito antes da implementação; resultados medidos nas seções 9 a 12
 **Data:** 15/12/2026
 **Referências:** [ROADMAP_UI_UX.md](ROADMAP_UI_UX.md) (Fases 0, 2 e 4), [DADOS_E_ORIGENS.md](DADOS_E_ORIGENS.md), [PALETA.md](PALETA.md)
 
@@ -208,12 +208,12 @@ O snapshot bruto (4,2 MB) permanece no repositório para auditoria, mas **nunca 
 
 | Recurso inicial (Visão geral) | Bytes | Gzip |
 | --- | ---: | ---: |
-| `index.html` + CSS + `data-loader.js` + `app.js` | 280,7 KB | 84,5 KB |
+| `index.html` + CSS + `data-loader.js` + `app.js` | 286,4 KB | 86,3 KB |
 | Logotipos (WebP + PNG pequeno) | 35,3 KB | 35,3 KB |
 | `data/manifest.json` + `data/curated/v1/core.json` | 37,5 KB | 11,1 KB |
-| **Total inicial** | **353,5 KB** | **131,0 KB** |
+| **Total inicial** | **359,1 KB** | **132,6 KB** |
 
-**Antes (v18):** um único `index.html` de 4,73 MB (≈1,05 MB em gzip) precisava ser baixado/parseado antes da primeira tela. **Depois:** 353,5 KB sem compressão e 131,0 KB em gzip; o peso inicial caiu ~92,5% em bruto e ~88% em gzip. O orçamento verificado por `verify_data.mjs` é ≤ 400 KB sem compressão e ≤ 160 KB em gzip. Os valores acima são os medidos na v21; a v19 fechou em 318,1 KB / 121,3 KB e a v20 em 343,6 KB / 128,5 KB.
+**Antes (v18):** um único `index.html` de 4,73 MB (≈1,05 MB em gzip) precisava ser baixado/parseado antes da primeira tela. **Depois:** 359,1 KB sem compressão e 132,6 KB em gzip; o peso inicial caiu ~92,4% em bruto e ~87% em gzip. O orçamento verificado por `verify_data.mjs` é ≤ 400 KB sem compressão e ≤ 160 KB em gzip. Os valores acima são os medidos na v22; a v19 fechou em 318,1 KB / 121,3 KB, a v20 em 343,6 KB / 128,5 KB e a v21 em 353,5 KB / 131,0 KB. Os componentes são arredondados e o total é o calculado por `verify_data.mjs`.
 
 ### 9.3 Carregamento por aba (gzip, incluindo `geo`)
 
@@ -230,16 +230,18 @@ O snapshot bruto (4,2 MB) permanece no repositório para auditoria, mas **nunca 
 - **ETL determinístico:** 14 arquivos gerados (10 camadas, 3 referências e manifesto) conferem; `build_data.mjs --check` sem divergências.
 - **Integridade:** 10/10 camadas com bytes, `gzipBytes` e SHA-256 conferindo com o manifesto; snapshot bruto confere; Web Crypto ativo em HTTP local/HTTPS.
 - **Domínio:** 32/32 verificações — SIPAF 209/209 e 2.550/2.550; IOI reproduzido nos 27 territórios; APLs 52/38/1; 246 municípios oficiais; PAM R$ 56.234.222 mil; Censo fecha em 762.848; CNPJ 11.913.
-- **Playwright — smoke portátil (`tests/smoke.py`):** **33/33** verificações, usado no workflow de CI; inclui leituras executivas, ZIP + metadados, abas AF persistentes, glossário e mobile 390.
+- **Playwright — smoke portátil (`tests/smoke.py`):** **35/35** verificações, usado no workflow de CI; inclui leituras executivas, ZIP + metadados, abas AF persistentes, glossário, status dos dados e mobile 390.
 - **Playwright — regressão estendida:** **66/66** verificações (carregamento sob demanda, deep links, filtros ativos e remoção individual, status/vintagem de APLs, download completo, carregamento, erro HTTP + retry, hash divergente + retry, mobile 360–390 px, viewports 768/1024/1920, sem erros de console).
-- **axe-core 4.10.2 (`tests/a11y.py`, v21):** **18 estados** (8 recortes × desktop/mobile + glossário aberto), com tabela alternativa do mapa aberta, **0 violações** nas regras WCAG 2.0/2.1/2.2 A/AA.
-- **Verificações assistidas (`tests/a11y_manual.py`, v21):** **38/38** (reflow 320/720 px em 8 estados, skip link, teclado em mapa/tabelas/gráficos/abas/glossário, movimento reduzido, alvos de toque). Não substitui a auditoria manual com leitor de tela nem os testes com pessoas da Fase 3.
+- **axe-core 4.10.2 (`tests/a11y.py`, v22):** **20 estados** (8 recortes × desktop/mobile + glossário e status dos dados abertos), com tabela alternativa do mapa aberta, **0 violações** nas regras WCAG 2.0/2.1/2.2 A/AA.
+- **Verificações assistidas (`tests/a11y_manual.py`, v22):** **40/40** (reflow 320/720 px em 8 estados, skip link, teclado em mapa/tabelas/gráficos/abas/glossário/status, movimento reduzido, alvos de toque). Não substitui a auditoria manual com leitor de tela nem os testes com pessoas da Fase 3.
+- **Performance de laboratório (`tests/perf.py`, v22):** 3/3 cenários aprovados no CI Linux (LCP, CLS, TBT proxy, transferência gzip e camadas); método e limites em [PERFORMANCE.md](PERFORMANCE.md). INP/Core Web Vitals de campo exigem RUM e não foram medidos.
+- **Links internos (`tests/links.py`, v22):** documentação e `index.html` sem referências locais ausentes.
 
 ### 9.5 O que ficou deliberadamente para depois
 
 - Validação externa das bases (D-006) e decisão metodológica sobre usar apenas APLs consolidados em futuros índices.
 - Testes de árvore/compreensão com pessoas usuárias (UI-206/UI-208) e revisão ampliada de linguagem.
-- Auditoria manual com leitor de tela/zoom real e testes com pessoas com necessidades de acessibilidade (A11Y-305); design system extraído do CSS legado (ENG-403/405); deploy automático do Pages e medição de LCP/INP/CLS em campo.
+- Auditoria manual com leitor de tela/zoom real e testes com pessoas com necessidades de acessibilidade (A11Y-305); RUM/INP de campo; deploy automático do Pages (decisão do projeto); divisão do JS em módulos, virtualização incremental das tabelas muito longas e linha de base visual automatizada.
 - O app agora exige servir por HTTP(S) (README e estado de erro orientam). Abrir `index.html` direto por `file://` exibe um painel de erro explicando como subir o servidor local.
 
 ## 10. Evolução v20 — Fase 2 e base de CI
@@ -263,3 +265,14 @@ Novamente **sem alterar o dataset** `2026.12.15-v1` nem os valores calculados. A
 - **Alvos de toque móveis (≤ 700 px):** controles primários ganham altura mínima de 44 px; botões `.info` ficam com 32×32 px (exceção documentada acima do mínimo AA de 24 px) e links inline seguem a exceção da WCAG 2.5.8.
 - **Auditoria e CI:** `tests/vendor/axe.min.js` (axe-core 4.10.2, MPL-2.0) versionado; `tests/a11y.py` cobre 18 estados (desktop/mobile, tabela alternativa aberta e glossário) com zero violações; `tests/a11y_manual.py` cobre 38 verificações assistidas; o workflow de CI roda os três scripts Playwright. Relatório completo em [ACESSIBILIDADE.md](ACESSIBILIDADE.md).
 - **Orçamento:** o peso inicial passou de 343,6 KB/128,5 KB gzip (v20) para **353,5 KB/131,0 KB gzip (v21)**, ainda dentro de 400 KB/160 KB.
+
+## 12. Evolução v22 — Fase 4 (arquitetura, performance e manutenção)
+
+O dataset `2026.12.15-v1` permanece **inalterado**.
+
+- **ENG-406 · Observabilidade ética:** botão **Status dos dados** no menu lateral abre `#statusDialog` (diálogo nativo acessível) com versão do dataset, data de geração, integridade SHA-256, totais de camadas (≈3,7 MB / ≈690 KB gzip), snapshot bruto e hash, nota da PAM preliminar, cobertura do Censo, composição de APLs, limites de uso e canal de correção. A página [STATUS.md](STATUS.md) consolida o mesmo status para leitura humana.
+- **ENG-402 · Performance:** `tests/perf.py` mede em laboratório FCP/LCP/CLS, long tasks (proxy de TBT), bytes transferidos, requisições e camadas em servidor local com gzip; cenários desktop e mobile 4G lento com CPU 4×. Otimizações aplicadas: tabelas alternativas de mapas sob demanda, pintura de tabelas pesadas após o primeiro frame (`afterPaint` + cancelamento por token), rolagem instantânea em troca de aba/deep link (respeitando movimento reduzido no salto de temas), rodapé revelado só após o app estar pronto (CLS mobile da Visão geral de 0,2358 para 0) e gráfico de barras com trilhas flexíveis em 320 px. Limites e resultados no [PERFORMANCE.md](PERFORMANCE.md).
+- **ENG-403 · Design system mínimo:** [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) documenta tokens únicos, tipografia, espaçamento/foco, componentes (card, KPI, leitura executiva, abas AF, filtros/chips, tabelas, gráficos, mapas, selos, downloads, diálogos, estados), padrões de interação e governança de mudanças; prévias versionadas em `docs/img/`.
+- **ENG-404 · CI:** workflow acrescenta `tests/links.py`, `tests/perf.py` e auditoria axe-core/verificações assistidas já existentes; o job de dados permanece independente. Deploy automático de GitHub Pages não foi ativado (decisão do projeto).
+- **ENG-405 · Limpeza legada:** removidos o bloco CSS morto do carrossel v17 (`.carousel`, `.slide`, `.car-*`, `.dots`, `.car-progress` etc.) e a definição duplicada inicial de tokens `:root`; restou uma única fonte de tokens. O JS segue em `assets/app.js` clássico (sem bundler) — divisão em módulos e virtualização incremental das tabelas longas ficam para o próximo ciclo.
+- **Orçamento:** o peso inicial passou de 353,5 KB/131,0 KB gzip (v21) para **359,1 KB/132,6 KB gzip (v22)**, ainda dentro de 400 KB/160 KB.

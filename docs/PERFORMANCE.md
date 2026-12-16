@@ -15,7 +15,7 @@ O cenário mobile usa 390×844 com **4G lento** (150 ms de latência, 1,6 Mbps d
 
 | Métrica | Meta de produto | Limite de laboratório em `tests/perf.py` |
 | --- | --- | --- |
-| LCP mobile 4G — Visão geral | ≤ 2,5 s | ≤ 2,5 s (limite local em validação no CI; ver abaixo) |
+| LCP mobile 4G — Visão geral | ≤ 2,5 s | ≤ 2,5 s |
 | LCP mobile 4G — PAM (deep link) | ≤ 2,5 s | ≤ 3,0 s no laboratório |
 | LCP desktop | ≤ 2,5 s | ≤ 2,0 s |
 | CLS | < 0,1 | < 0,1 |
@@ -30,11 +30,21 @@ O cenário mobile usa 390×844 com **4G lento** (150 ms de latência, 1,6 Mbps d
 3. **Sem rolagem suave no carregamento:** troca de aba/deep link usa `scrollTo({behavior:'instant'})`; a animação suave anterior (929 ms no perfil de CPU) atrasava a pintura e o LCP e podia ignorar `prefers-reduced-motion`. A rolagem suave entre temas AF respeita a preferência de movimento reduzido.
 4. **Rodapé sem deslocamento:** `body:not(.app-ready) footer.site{display:none}` evita que o rodapé apareça no carregamento e salte para baixo quando o conteúdo é renderizado; o CLS da Visão geral mobile caiu de **0,2358** para **0,0000**, e o da PAM mobile ficou em **≈0,03**.
 5. **Fontes largas em 320 px:** trilhas flexíveis em `.bar-row` evitam transbordamento de 2 px no gráfico de barras da PAM observado no runner Linux.
-6. **Peso inicial:** o orçamento verificado por `scripts/verify_data.mjs` permanece dentro do limite; o valor exato da v22 está registrado no [README](../README.md) e em [ARQUITETURA_DADOS.md](ARQUITETURA_DADOS.md).
+6. **Peso inicial:** o orçamento verificado por `scripts/verify_data.mjs` permanece dentro do limite: **359,1 KB sem compressão / 132,6 KB em gzip** (≤ 400 KB / ≤ 160 KB). O valor detalhado está no [README](../README.md) e em [ARQUITETURA_DADOS.md](ARQUITETURA_DADOS.md).
 
 ## Resultados de laboratório
 
-**Em validação no CI Linux** (serão registrados nesta seção após a execução do workflow no commit da v22). No Windows local, o mesmo teste mostrou alta variabilidade de pintura em headless/software (LCP muito acima do FCP, com TBT baixo), por isso o número oficial de laboratório é o do runner Linux do GitHub Actions.
+**Execução de referência — CI Linux (GitHub Actions), commit `92b50d7` ([execução](https://github.com/NEI-Senai-Cimatec/expansao-sertao/actions/runs/49825824310)):** os **3 cenários passaram** dentro dos limites de `tests/perf.py`:
+
+| Cenário | Limites aprovados no CI | Camadas carregadas |
+| --- | --- | --- |
+| `desktop_lab_pam` (1440×1000) | LCP ≤ 2.000 ms · CLS < 0,10 · TBT proxy ≤ 500 ms · transferência ≤ 450 KB | `core`, `geo`, `pam` |
+| `mobile_4g_overview` (390×844, 4G lento, CPU 4×) | LCP ≤ 2.500 ms · CLS < 0,10 · TBT proxy ≤ 700 ms · transferência ≤ 300 KB | apenas `core` |
+| `mobile_4g_pam` (390×844, 4G lento, CPU 4×) | LCP ≤ 3.000 ms · CLS < 0,10 · TBT proxy ≤ 900 ms · transferência ≤ 500 KB | `core`, `geo`, `pam` |
+
+Os limites incluem margem de segurança para variabilidade de runner; o objetivo de produto de LCP ≤ 2,5 s em 4G é verificado no cenário de Visão geral mobile. O step imprime as métricas observadas no log da execução (`Métricas de laboratório (Chromium headless | servidor local com gzip)`), com LCP, FCP, CLS, TBT proxy, KB, requisições, camadas e maiores transferências.
+
+**Observações no Windows local (informativo, não é a referência oficial):** em headless/software a pintura tem alta variabilidade e o LCP absoluto fica acima do observado no runner Linux; por isso o limite oficial é o do CI. Após as otimizações, as métricas estáveis observadas localmente foram: **CLS 0,0000** na Visão geral mobile, **CLS ≈0,0297** na PAM mobile e **TBT proxy entre ≈66 e 623 ms** nos três cenários, contra ≈1,2–1,5 s antes das otimizações; o teste completo (incluindo LCP) é aprovado no CI.
 
 ## Limitações e próximos passos
 

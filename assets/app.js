@@ -933,9 +933,9 @@ function openStatus(){
         '<div class="status-card"><span class="status-lab">Versão dos dados</span><b>'+esc(m.datasetVersion||'—')+'</b><span class="status-sub">Gerado em '+esc(statusDateBR(m.generatedAt))+' · '+fmt(layers.length)+' camadas JSON versionadas</span></div>'+
         '<div class="status-card"><span class="status-lab">Integridade</span><b>SHA-256 verificável</b><span class="status-sub">Cada camada é conferida no navegador ao carregar; o ETL determinístico é testado no CI</span></div>'+
       '</div>'+
-      '<p class="status-note">A Visão geral carrega apenas o núcleo (<b>core</b>). As '+fmt(layers.length)+' camadas somam <b>'+fmt(mb(bytes))+' MB</b> (≈ '+fmt(Math.round(gz/1024))+' KB gzip) e são baixadas sob demanda, conforme a aba aberta.</p>'+
+      '<p class="status-note">A Visão geral carrega apenas o núcleo (<b>core</b>). As '+fmt(layers.length)+' camadas somam <b>'+mb(bytes)+' MB</b> (≈ '+fmt(Math.round(gz/1024))+' KB gzip) e são baixadas sob demanda, conforme a aba aberta.</p>'+
       '<dl class="status-details">'+
-        '<div><dt>Snapshot bruto</dt><dd><code>'+esc(rawSnapshot)+'</code> · '+fmt(mb((m.source&&m.source.rawBytes)||0))+' MB</dd></div>'+
+        '<div><dt>Snapshot bruto</dt><dd><code>'+esc(rawSnapshot)+'</code> · '+mb((m.source&&m.source.rawBytes)||0)+' MB</dd></div>'+
         '<div><dt>SHA-256 do snapshot</dt><dd><code class="status-hash">'+esc(rawHash)+'</code></dd></div>'+
         '<div><dt>PAM</dt><dd>2025 · resultados preliminares, sujeitos a revisão do IBGE.</dd></div>'+
         '<div><dt>Censo Agropecuário</dt><dd>2017 · 416 dos 417 municípios baianos; Madre de Deus não tem registro na base.</dd></div>'+

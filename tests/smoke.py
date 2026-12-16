@@ -174,7 +174,7 @@ def run():
         page.locator("#statusBtn").click()
         page.wait_for_timeout(180)
         status_text = page.locator("#statusBody").inner_text()
-        check("Status dos dados mostra versão, integridade e limites", page.locator("#statusDialog").get_attribute("open") is not None and "2026.12.15-v1" in status_text and "SHA-256" in status_text and "PAM" in status_text and "Limites de uso" in status_text)
+        check("Status dos dados mostra versão, integridade, totais e limites", page.locator("#statusDialog").get_attribute("open") is not None and "2026.12.15-v1" in status_text and "SHA-256" in status_text and "3,7 MB" in status_text and "4,0 MB" in status_text and "PAM" in status_text and "Limites de uso" in status_text)
         page.keyboard.press("Escape")
         page.wait_for_timeout(150)
         check("Escape fecha o status dos dados", page.locator("#statusDialog").get_attribute("open") is None)

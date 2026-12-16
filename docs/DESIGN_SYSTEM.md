@@ -60,7 +60,7 @@ Regras: cor nunca é o único código (sempre há rótulo, valor, selo ou padrã
 | **Selos e tags** | `.status-badge.is-consolidado/.is-historico/.is-proposta`, `.vintage-tag`, `.tag`, `.cchip` | status, vintagem, classe de produto | Sempre acompanhados de texto legível; padrões de cor semântica de `--good/--warn/--bad` |
 | **Ações de download** | `.dlbox`, `.dlbtn`, `.dlmenu`, `.dlfoot` | fechado, aberto, carregando, item sem linhas desabilitado | `aria-haspopup`, `aria-expanded`; menu fecha com Esc/clique fora; pacote ZIP com CSV + `METADADOS.json` |
 | **Botões utilitários** | `.nav-util`, `.ov-btn`, `.state-btn`, `.lg-btn`, `.glossary-close` | hover, foco, desabilitado | Altura mínima 44 px no mobile; `.glossary-close` 44×44; ícone com `aria-label` |
-| **Diálogos** | `dialog.glossary-dialog`, `.glossary-head`, `.glossary-body`, `.glossary-foot` | fechado, aberto, status dos dados | `<dialog>` nativo com foco preso, Esc fecha, clique no fundo fecha e devolve foco ao botão de origem |
+| **Diálogos** | `dialog.glossary-dialog`, `.glossary-head`, `.glossary-list`/`.status-body`, `.glossary-foot` | fechado, aberto, status dos dados | `<dialog>` nativo com foco preso, Esc fecha, clique no fundo fecha e devolve foco ao botão de origem |
 | **Estados de página** | `.state-panel`, `.state-error`, `.empty`, `.empty-row`, `.pill-note` | carregando, erro com retry, vazio orientado à ação | `role=status/alert`, `aria-busy`, motivo + próximo passo; nunca tela em branco |
 | **Links e fontes** | `a`, `.viz-src`, `.dataset-meta`, `.glossary-foot` | hover, foco | Links inline com sublinhado no hover/foco; fonte e período junto de cada visualização |
 

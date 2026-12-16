@@ -1,6 +1,6 @@
-# Acessibilidade — auditoria e decisões da v21
+# Acessibilidade — auditoria e decisões (atualizada na v22)
 
-**Data da auditoria:** 16/12/2026 · **Versão do painel:** v21 (Fase 3 em andamento) · **Dataset:** `2026.12.15-v1`
+**Data da auditoria:** 16/12/2026 · **Versão do painel:** v22 (Fase 3 avançada + Fase 4) · **Dataset:** `2026.12.15-v1`
 
 **Escopo:** painel estático servido por HTTP local, em Chromium (Playwright). A automação cobre o DOM, teclado, foco, reflow e contraste calculado pelo axe-core. **Não substitui** auditoria manual com leitor de tela (NVDA, VoiceOver, TalkBack) nem os testes com pessoas usuárias da A11Y-305; essas duas etapas permanecem pendentes e estão descritas abaixo.
 
@@ -8,15 +8,15 @@
 
 | Evidência | Resultado |
 | --- | --- |
-| axe-core 4.10.2 — regras WCAG 2.0/2.1/2.2 A/AA | **0 violações** em **18 estados** auditados (8 recortes × desktop 1440×1000 e mobile 390×844 + glossário aberto nos dois tamanhos), com a tabela alternativa do mapa aberta |
-| Verificações assistidas (`tests/a11y_manual.py`) | **38/38** aprovadas: reflow em 320 e 720 px, skip link, teclado em mapa/tabelas/abas/glossário, movimento reduzido e alvos de toque |
-| Alvos de toque no mobile (390 px) | **971 controles** mensurados em 8 estados; **60 ocorrências** abaixo de 44 px, todas em exceções documentadas: botões `.info` (32×32 px) e links inline (exceção da própria WCAG 2.5.8). Nenhum controle primário abaixo de 44 px |
+| axe-core 4.10.2 — regras WCAG 2.0/2.1/2.2 A/AA | **0 violações** em **20 estados** auditados (8 recortes × desktop 1440×1000 e mobile 390×844 + glossário e status dos dados abertos nos dois tamanhos), com a tabela alternativa do mapa aberta |
+| Verificações assistidas (`tests/a11y_manual.py`) | **40/40** aprovadas: reflow em 320 e 720 px, skip link, teclado em mapa/tabelas/abas/glossário/status, movimento reduzido e alvos de toque |
+| Alvos de toque no mobile (390 px) | **958 controles visíveis** mensurados em 8 estados; **58 ocorrências** abaixo de 44 px, todas em exceções documentadas: botões `.info` (32×32 px) e links inline (exceção da própria WCAG 2.5.8). Nenhum controle primário abaixo de 44 px |
 | Dados/ETL | `build_data.mjs --check` e `verify_data.mjs` aprovados; 32/32 verificações de domínio; dataset e valores inalterados |
-| Peso inicial | 353,5 KB sem compressão / 131,0 KB gzip (orçamento ≤ 400 KB / ≤ 160 KB) |
+| Peso inicial | 359,1 KB sem compressão / 132,6 KB gzip (orçamento ≤ 400 KB / ≤ 160 KB) |
 
 O bundle do axe-core usado no CI está versionado em `tests/vendor/axe.min.js` (axe-core 4.10.2, MPL-2.0; licença em `tests/vendor/axe-core.LICENSE.txt`). A auditoria completa é repetível com `python tests/a11y.py`.
 
-O CI em Linux confirmou os três passos Playwright (smoke, axe-core e verificações assistidas) no commit `4488acf` ([execução](https://github.com/NEI-Senai-Cimatec/expansao-sertao/actions/runs/49809737932)). Durante a validação no runner, a tipografia mais larga do Linux revelou um transbordamento de 2 px no gráfico de barras da PAM em 320 px; as trilhas do gráfico foram tornadas flexíveis (`minmax(0, …)` em `.bar-row` e `.bar-val` sem largura mínima rígida) e o reflow voltou a passar em todos os estados também com fontes largas.
+O CI em Linux confirmou os passos Playwright (smoke, axe-core, verificações assistidas e performance) no commit `92b50d7` ([execução](https://github.com/NEI-Senai-Cimatec/expansao-sertao/actions/runs/49825824310)). Durante a validação no runner, a tipografia mais larga do Linux revelou um transbordamento de 2 px no gráfico de barras da PAM em 320 px; as trilhas do gráfico foram tornadas flexíveis (`minmax(0, …)` em `.bar-row` e `.bar-val` sem largura mínima rígida) e o reflow passou em todos os estados também com fontes largas.
 
 ## 2. O que a v21 mudou
 
@@ -27,7 +27,7 @@ Todos os mapas gerados por `choropleth()` agora entregam, além do SVG visual:
 1. **nome e papel acessíveis no SVG** (`role="img"` + `aria-label` com o título do mapa) e `aria-label` em cada caminho de município (município + valor);
 2. **resumo textual dinâmico** logo abaixo do mapa, recalculado conforme território/município selecionado: quantos municípios têm valor positivo no recorte e qual é o maior valor, com nome do município;
 3. **combobox de seleção de município** (`<label for>` + `<select data-map-select>`) com todos os municípios do mapa e seus valores; a opção vazia permite limpar a seleção. Selecionar pelo combobox usa a mesma ação do clique no mapa (`selectMun`), preservando o recorte no hash e os demais filtros;
-4. **tabela alternativa** dentro de `<details>` (aberta por teclado com Enter/Espaço), com todos os municípios, cabeçalhos `scope="col"`, município como `scope="row"`, valores legíveis e região rolável focável (`tabindex="0"`, `role="region"`).
+4. **tabela alternativa** dentro de `<details>` (aberta por teclado com Enter/Espaço), com todos os municípios, cabeçalhos `scope="col"`, município como `scope="row"`, valores legíveis e região rolável focável (`tabindex="0"`, `role="region"`). Na v22 as linhas passaram a ser montadas sob demanda no evento `toggle` ao abrir, reduzindo o custo de renderização sem alterar a experiência de leitura.
 
 A tabela e o combobox ficam imediatamente após o mapa, na mesma ordem de leitura. O mapa visual não cria 417 paradas de tabulação por caminho: ele é anunciado como **uma imagem nomeada** e o detalhe por município é oferecido nos controles equivalentes. Essa decisão evita sobrecarga de teclado sem perder informação.
 
@@ -43,7 +43,7 @@ Cobertura: Panorama (IOI por território), Produção Agrícola (PAM), APLs, Agr
 
 ### A11Y-303 — alvos de toque e controles no mobile
 
-Em viewport ≤ 700 px, os controles primários passam a ter altura mínima de **44 px**: navegação principal e grupos, botão de glossário, limpar filtros, selects e buscas, chips de filtros ativos, download, abas AF, botões de ordenação, linhas clicáveis, botões de barras, controles de zoom, legenda acionável e controles do glossário.
+Em viewport ≤ 700 px, os controles primários passam a ter altura mínima de **44 px**: navegação principal e grupos, botões de glossário e status dos dados, limpar filtros, selects e buscas, chips de filtros ativos, download, abas AF, botões de ordenação, linhas clicáveis, botões de barras, controles de zoom, legenda acionável e controles dos diálogos.
 
 Exceções documentadas:
 
@@ -52,9 +52,10 @@ Exceções documentadas:
 
 ### A11Y-301 — auditoria automatizada versionada
 
-- `tests/a11y.py`: carrega o painel em contexto isolado, testa os estados principais em desktop e mobile, força o estado vazio de Agroindústrias, o filtro de status Propostas dos APLs, uma busca sem resultado em Certificação SIPAF, abre as tabelas alternativas dos mapas e o glossário, e falha o CI para qualquer violação nas tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22a`, `wcag22aa`.
-- O workflow `.github/workflows/ci.yml` agora executa, depois de instalar o Chromium do Playwright: `tests/smoke.py`, `tests/a11y.py` e `tests/a11y_manual.py`.
-- `tests/a11y_manual.py`: verificações assistidas por script para reflow (320×700 e 720×560), skip link, mapa por combobox e tabela alternativa, ordenação por teclado, linha por Enter, barra por Espaço, abas AF por setas, foco e fechamento do glossário, `prefers-reduced-motion` e metas de 44 px.
+- `tests/a11y.py`: carrega o painel em contexto isolado, testa os estados principais em desktop e mobile, força o estado vazio de Agroindústrias, o filtro de status Propostas dos APLs, uma busca sem resultado em Certificação SIPAF, abre as tabelas alternativas dos mapas, o glossário e o status dos dados, e falha o CI para qualquer violação nas tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22a`, `wcag22aa`.
+- O workflow `.github/workflows/ci.yml` executa, depois de instalar o Chromium do Playwright: `tests/smoke.py`, `tests/a11y.py`, `tests/a11y_manual.py` e `tests/perf.py`; antes, `tests/links.py` valida links internos.
+- `tests/a11y_manual.py`: verificações assistidas por script para reflow (320×700 e 720×560), skip link, mapa por combobox e tabela alternativa, ordenação por teclado, linha por Enter, barra por Espaço, abas AF por setas, foco e fechamento do glossário e do status dos dados, `prefers-reduced-motion` e metas de 44 px.
+- **Status dos dados (v22, ENG-406):** novo diálogo nativo `#statusDialog`, aberto pelo botão “Status dos dados”, com versão/hash do snapshot, integridade, totais, limites de uso e canal de correção; axe-core zero nas versões desktop e mobile e teste de foco/teclado/Esc em `tests/a11y_manual.py`.
 
 ### A11Y-306 — conteúdo e linguagem simples (checklist)
 
@@ -65,6 +66,7 @@ Checklist aplicado nesta revisão:
 - [x] Fontes, período e ressalvas visíveis nos cartões e no selo de versão; PAM marcada como resultados preliminares;
 - [x] Unidades e casas decimais consistentes nos textos de leitura executiva, tooltips e tabelas;
 - [x] Glossário com termos em linguagem direta e links para `DADOS_E_ORIGENS.md`/`ARQUITETURA_DADOS.md`;
+- [x] Status público com versão do dataset, ressalvas, limites de uso e instruções de correção em `docs/STATUS.md` e no diálogo do painel;
 - [ ] Aprovação formal do checklist por responsáveis de conteúdo e teste de compreensão com 3–5 pessoas (pendente; UI-206/A11Y-306).
 
 ### A11Y-305 — testes com pessoas (planejado, não executado)
@@ -95,8 +97,10 @@ python -m playwright install chromium
 python tests/smoke.py
 python tests/a11y.py
 python tests/a11y_manual.py
+python tests/perf.py
+python tests/links.py
 # No Windows, com Chrome local:
 # $env:CHROME_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"
 ```
 
-**Resultado desta entrega:** smoke 33/33; axe-core 18 estados, 0 violações; verificações assistidas 38/38; integridade de dados 32/32; orçamento inicial 353,5 KB / 131,0 KB gzip. O CI do GitHub Actions executa essas etapas automaticamente.
+**Resultado desta entrega (v22):** smoke 35/35; axe-core 20 estados, 0 violações; verificações assistidas 40/40; regressão estendida 66/66; integridade de dados 32/32; performance de laboratório 3/3 cenários aprovados no CI Linux; orçamento inicial 359,1 KB / 132,6 KB gzip. O CI do GitHub Actions executa essas etapas automaticamente.

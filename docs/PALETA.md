@@ -170,3 +170,9 @@ A auditoria automatizada axe-core 4.10.2 não encontrou violações de contraste
 - **Foco visível:** botões de ordenação sobre o cabeçalho azul-marinho usam contorno `--gold` (contraste sobre `--navy2`); linhas, barras, selects e controles de mapa usam contorno `--blue` ou `--navy` conforme o fundo, com 3 px de espessura e deslocamento explícito.
 - **Alvos de toque:** o aumento para 44 px no mobile é de dimensão, não de cor; botões `.info` permanecem com o contorno azul existente e 32×32 px no mobile (exceção documentada).
 - **Auditoria:** axe-core 4.10.2 em 18 estados + 38 verificações assistidas, 0 violações A/AA; nenhum token de cor novo foi introduzido na v21. Detalhes em [ACESSIBILIDADE.md](ACESSIBILIDADE.md).
+
+## 11. Atualização v22 — status dos dados sem novas cores de marca
+
+- **Status dos dados:** o diálogo reutiliza a superfície e o cabeçalho de `.glossary-dialog`, `--navy` nos títulos e valores, `--gold-ink` nos rótulos de seção, `--blue` nos links e na borda da nota de contexto, `#F7FAFD`/`--line` no bloco do hash e `#3F566D`/`#52677E` nos textos de apoio — todos já usados no painel desde a v20/v21.
+- **Limpeza de tokens:** a definição duplicada inicial de `:root` (paleta legada sobrescrita) foi removida; a fonte única de tokens é o bloco `:root` da v18+. Nenhum valor de marca mudou visualmente.
+- **Design system:** [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) passa a ser o guia de uso dos tokens e componentes; [ACESSIBILIDADE.md](ACESSIBILIDADE.md) registra a reauditoria axe-core 4.10.2 em **20 estados + verificações assistidas 40/40**, incluindo o status dos dados aberto em desktop e mobile, sem violações A/AA testadas.

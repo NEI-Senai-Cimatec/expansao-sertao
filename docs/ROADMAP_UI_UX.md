@@ -1,10 +1,10 @@
 # Roadmap inicial de UI/UX — Painel Expansão CIMATEC Sertão
 
-**Versão:** 1.2 · 15/12/2026
+**Versão:** 1.3 · 16/12/2026
 
 **Escopo:** experiência do painel web estático e da camada de dados que o alimenta.
 
-**Estado atual:** v17 preservada no histórico; v18 (quick wins de UI), v19 (dados versionados, performance e base da Fase 2), v20 (Fase 2 — clareza, fluxo guiado e CI) e v21 (Fase 3 — acessibilidade verificável: mapas alternativos, teclado, alvos e auditoria axe-core versionada) entregues na branch `main`.
+**Estado atual:** v17 preservada no histórico; v18 (quick wins de UI), v19 (dados versionados, performance e base da Fase 2), v20 (Fase 2 — clareza, fluxo guiado e CI), v21 (Fase 3 — acessibilidade verificável) e v22 (Fase 4 — status dos dados, performance de laboratório, design system mínimo, link checker e limpeza de CSS legado) entregues na branch `main`.
 
 ## 1. Norte e princípios
 
@@ -88,6 +88,19 @@ Princípios de decisão:
 
 **Evidência da v21:** `tests/a11y.py` 18 estados / 0 violações; `tests/a11y_manual.py` 38/38; smoke 33/33; 32/32 de domínio; peso inicial **353,5 KB (131,0 KB gzip)**, ainda dentro do orçamento; reflow sem overflow em 320, 720 e 390 px.
 
+### 2.6 O que a v22 entregou (Fase 4 em andamento)
+
+| ID | Entrega | Evidência |
+| --- | --- | --- |
+| **ENG-406** | **Status dos dados e governança:** diálogo nativo “Status dos dados” no menu lateral com versão, data, integridade SHA-256, totais, hash do snapshot, PAM preliminar, cobertura do Censo, composição de APLs, limites de uso e canal de correção; página [STATUS.md](STATUS.md) com o mesmo conteúdo e histórico | Smoke 35/35 (abre, conteúdo e Esc); axe 20 estados inclui status aberto em desktop/mobile; verificações assistidas 40/40 incluem foco/teclado/retorno |
+| **ENG-402 (laboratório + otimizações)** | `tests/perf.py` mede FCP/LCP/CLS, long tasks (proxy de TBT), bytes gzip, requisições e camadas em servidor local gzip; cenários desktop e mobile 4G lento com CPU 4×. Otimizações: tabela alternativa do mapa sob demanda, tabelas pesadas após o primeiro frame (`afterPaint`), scroll instantâneo no carregamento/troca de aba, rodapé revelado após `app-ready` (CLS Visão geral mobile 0,2358 → 0), barras flexíveis em 320 px | **3/3 cenários aprovados no CI Linux**; relatório em [PERFORMANCE.md](PERFORMANCE.md). INP e métricas de campo seguem pendentes de RUM |
+| **ENG-403** | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) formaliza tokens, tipografia, espaçamento/foco, componentes e estados, padrões de interação e governança de mudanças; prévias versionadas em `docs/img/` | Documento único + tokens únicos em `:root`; regressão coberta por smoke, axe, verificações estruturais e revisão das capturas; linha de base pixel-a-pixel automatizada pendente |
+| **ENG-404 (ampliado)** | CI ganhou `tests/links.py` (referências internas), `tests/perf.py`, além de smoke/axe/verificações assistidas e dados; `README.md`, `PERFORMANCE.md` e `STATUS.md` descrevem os comandos e resultados | Workflow verde no CI Linux em `92b50d7` ([execução](https://github.com/NEI-Senai-Cimatec/expansao-sertao/actions/runs/49825824310)); deploy automático do Pages não foi ativado por depender de decisão do projeto |
+| **ENG-405 (parcial)** | Removido o CSS morto do carrossel v17 (`.carousel`, `.slide`, `.car-*`, `.dots`, `.car-progress` etc.) e a definição duplicada inicial de tokens; uma única fonte de tokens; relatório de arquitetura atualizado | `styles.css` sem grep de seletores de carrossel; layout/axe/smoke preservados; divisão do JS em módulos e virtualização incremental de tabelas longas permanecem no backlog |
+| **Acessibilidade (reauditada)** | Inclusão do status na matriz de acessibilidade; tabela alternativa sob demanda continua operável por Enter/Espaço | axe-core **20 estados, 0 violações**; verificações assistidas **40/40**; 958 controles móveis, 58 exceções documentadas (`.info` 32×32 e links inline) |
+
+**Evidência da v22:** smoke 35/35; regressão estendida 66/66; axe-core 20 estados / 0 violações; verificações assistidas 40/40; performance 3/3 aprovada no CI Linux; links internos OK; 32/32 de domínio; peso inicial **359,1 KB / 132,6 KB gzip**, dentro do orçamento de 400/160 KB; dataset e valores inalterados.
+
 ## 3. Roadmap por fases
 
 As durações são **estimativas relativas** para uma pessoa desenvolvedora com apoio de design/conteúdo; devem ser replanejadas após a Fase 0.
@@ -147,11 +160,11 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 | A11Y-305 | P2 | **Testes com pessoas**: pelo menos 3 participantes com necessidades de acessibilidade (leitor de tela, baixa visão, mobilidade) | Relatório de barreiras priorizado e correções críticas concluídas |
 | A11Y-306 | P2 | **Conteúdo e linguagem simples**: revisão de textos para leitura Clara; evitar siglas sem expansão; consistência de unidades e valores | Checklist de conteúdo aprovado; revisão de pelo menos todos os textos de ajuda e erros |
 
-**Status v21:** A11Y-301 (parte automatizada e relatório), A11Y-302, A11Y-303 e A11Y-304 entregues; A11Y-306 com checklist aplicado, aguardando aprovação formal e teste de compreensão. A auditoria manual com leitor de tela/zoom real e os testes com pessoas (A11Y-305) continuam pendentes e são pré-requisito para declarar conformidade plena. Detalhes e limitações em [ACESSIBILIDADE.md](ACESSIBILIDADE.md).
+**Status v22:** A11Y-301 (parte automatizada e relatório), A11Y-302, A11Y-303 e A11Y-304 entregues e reauditados com o status dos dados; A11Y-306 com checklist aplicado, aguardando aprovação formal e teste de compreensão. A auditoria manual com leitor de tela/zoom real e os testes com pessoas (A11Y-305) continuam pendentes e são pré-requisito para declarar conformidade plena. Detalhes e limitações em [ACESSIBILIDADE.md](ACESSIBILIDADE.md).
 
 **Métrica de saída:** zero violações críticas ou sérias em axe; todos os fluxos principais concluídos apenas com teclado; relatório de teste com usuários sem barreira bloqueante.
 
-### Fase 4 — Arquitetura, performance e manutenção (iniciada na v19 · restante em ~2–3 sprints)
+### Fase 4 — Arquitetura, performance e manutenção (em andamento · v22)
 
 **Problema:** um único arquivo de 4,7 MB mistura dados, estilos, código e imagens; cada ajuste exige manipular uma linha de 4,16 MB; o carregamento inicial paga por tudo antes de a primeira tela aparecer.
 
@@ -164,7 +177,7 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 | ENG-405 | P2 | **Remover código e CSS legados** de carrossel/abas antigas; padronizar escape, acessibilidade e nomes; quebrar o JS em módulos | Sem estilos mortos evidentes; bundle analisado; documentação de arquitetura para manutenção |
 | ENG-406 | P2 | **Observabilidade ética**: página de status do snapshot, changelog de dados, contato de correção | Usuário sabe a data da última atualização e como reportar erro |
 
-**Status v21:** ENG-401 entregue; ENG-402 parcial (orçamento inicial medido e aprovado: 353,5 KB / 131,0 KB gzip; falta medir LCP/INP/CLS em 4G e otimizações finas); ENG-404 ampliado (CI com dados + smoke + axe-core + verificações assistidas; falta deploy automático de Pages e navegador em produção); ENG-406 parcial (changelog, manifesto, selo de versão, metadados e relatório de acessibilidade; falta página de status/contato de correção); ENG-405 parcial (assets separados e CSS v21 adicionado; CSS legado permanece). ENG-403 (design system formal) segue pendente.
+**Status v22:** ENG-401 entregue; ENG-402 com orçamento de peso e laboratório aprovados em 3 cenários 4G/desktop (LCP/CLS/TBT/transferência) e otimizações de renderização aplicadas — INP e CWV de campo continuam pendentes de RUM; ENG-403 com design system mínimo documentado e componentes governados por tokens — linha de base visual pixel-a-pixel automatizada pendente; ENG-404 ampliado (dados + links + smoke + axe + verificações assistidas + performance no CI) — deploy automático do Pages depende de decisão do projeto; ENG-405 parcial (tokens duplicados e CSS de carrossel v17 removidos; JS ainda clássico em um arquivo e tabelas longas não são virtualizadas); ENG-406 entregue (diálogo Status dos dados, página `docs/STATUS.md`, changelog e canal de correção).
 
 **Métrica de saída:** orçamento de performance atendido em celular intermediário/4G; pipeline de PR com smoke + auditoria de dados; redução do tempo de manutenção de uma alteração simples de texto/filtro.
 
@@ -180,7 +193,7 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 
 | | **Baixo esforço** | **Alto esforço** |
 | --- | --- | --- |
-| **Alto impacto** | Feito: v18 (quick wins), D-001/D-003/D-009, UI-201/UI-202/UI-203/UI-204/UI-205, glossário (UI-206), ENG-401, base de ENG-402/ENG-404 e A11Y-301/302/303/304 na v21 | Próximo: auditoria manual com leitor de tela, A11Y-305 testes com pessoas, ENG-403 design system, ENG-405 limpeza do CSS legado e medição de LCP/INP/CLS |
+| **Alto impacto** | Feito: v18 (quick wins), D-001/D-003/D-009, UI-201–UI-207, ENG-401, ENG-402 (laboratório + otimizações), ENG-403 (design system mínimo), ENG-404 (CI completo) e ENG-406 na v22, além das A11Y-301/302/303/304 | Próximo: auditoria manual com leitor de tela, A11Y-305 testes com pessoas, RUM/INP de campo, divisão do JS em módulos, virtualização incremental e deploy automático (decisão do projeto) |
 | **Médio/baixo impacto** | Feito: UI-207 (versão, status/vintage APL, PAM preliminar, metadados de exportação); ajustes de textos e ícones | Analytics avançado; relatórios PDF; novos indicadores sem validação; D-008 (proveniência geo); UI-208 (teste de árvore) |
 
 Itens de “alto esforço” de UI agora podem avançar sobre dados versionados; decisões que alterem o significado dos índices continuam condicionadas a D-006.
@@ -204,13 +217,15 @@ Itens de “alto esforço” de UI agora podem avançar sobre dados versionados;
 
 **Atualização v21 (16/12/2026):** peso inicial **353,5 KB (131,0 KB gzip)**; `tests/smoke.py` **33/33**; `tests/a11y.py` **18 estados, 0 violações** (alternativa do mapa aberta + glossário em desktop/mobile); `tests/a11y_manual.py` **38/38** (reflow 320/720 px em 8 estados, teclado, foco, movimento reduzido); **971 controles** de toque medidos no mobile, 60 ocorrências restritas às exceções documentadas (`.info` 32×32 e links inline); 32/32 de domínio; dataset e valores inalterados.
 
+**Atualização v22 (16/12/2026):** peso inicial **359,1 KB (132,6 KB gzip)**; smoke **35/35**; axe-core **20 estados / 0 violações** (inclui status dos dados); verificações assistidas **40/40**; alvos de toque em 958 controles visíveis no mobile, 58 ocorrências restritas às mesmas exceções documentadas; regressão estendida 66/66; performance de laboratório 3/3 cenários no CI Linux; links internos OK; 32/32 de domínio; CLS mobile da Visão geral 0,2358 → 0,0000.
+
 **Metas propostas para as próximas fases** (serão medidas após instrumentação):
 
 - **Tempo até o primeiro insight:** ≤ 2 min (teste moderado) e ≤ 20 s para reconhecer “para que serve” na primeira tela.
 - **Sucesso de tarefas-chave:** ≥ 85% para “identificar território prioritário”, “comparar uma cultura”, “baixar dados de um recorte”.
 - **Erros de interpretação:** reduzir confusão entre valor temporário e total, e entre APL consolidado e histórico.
 - **Acessibilidade:** zero violações críticas/sérias em axe; todos os fluxos por teclado; contraste ≥ 4,5:1 para texto e ≥ 3:1 para componentes/gráficos essenciais.
-- **Performance:** orçamento inicial atendido (353,5 KB sem compressão / 131,0 KB gzip; limite do verificador: 400/160 KB). Próxima meta: medir e manter LCP ≤ 2,5 s em 4G mobile, CLS < 0,1 e INP ≤ 200 ms com dados reais de campo.
+- **Performance:** orçamento inicial atendido (359,1 KB sem compressão / 132,6 KB gzip; limite do verificador: 400/160 KB); LCP/CLS/TBT proxy de laboratório aprovados no CI. Próxima meta: instrumentar RUM e medir/manter LCP ≤ 2,5 s em 4G mobile, CLS < 0,1 e INP ≤ 200 ms com dados reais de campo.
 - **Downloads:** taxa de conclusão ≥ 90% dos cliques em “Baixar dados”; arquivos abrem corretamente no Excel/LibreOffice em pt-BR.
 - **Qualidade percebida:** CSAT pós-tarefa ≥ 4/5; pelo menos 70% dos participantes recomendariam a um colega.
 
@@ -237,4 +252,4 @@ Itens de “alto esforço” de UI agora podem avançar sobre dados versionados;
 1. Validar D-004/D-006 com os responsáveis técnicos e registrar a comunicação da mudança SIPAF; fechar D-008 (proveniência e licença das malhas).
 2. Rodar teste rápido de árvore/primeira impressão e de compreensão do glossário com 3–5 pessoas (UI-206/UI-208).
 3. Concluir a Fase 3: auditoria manual com NVDA/VoiceOver e zoom real em Chromium/Firefox/Safari, aprovação formal do checklist de conteúdo (A11Y-306) e testes com 3–5 participantes com necessidades de acessibilidade (A11Y-305).
-4. Medir LCP/INP/CLS em 4G, ativar deploy automático do GitHub Pages via CI e planejar o design system/limpeza do CSS legado (ENG-403/405).
+4. Instrumentar RUM para INP/CWV de campo, decidir sobre deploy automático no GitHub Pages, iniciar divisão do JS em módulos e virtualização incremental das tabelas longas; agendar auditoria manual com leitor de tela e sessões A11Y-305.
