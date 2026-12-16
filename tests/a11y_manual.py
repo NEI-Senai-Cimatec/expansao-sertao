@@ -22,7 +22,7 @@ TARGET_JS = """
   const els = [...document.querySelectorAll('button, a, select, input, textarea, summary, [role="tab"], [role="button"], [tabindex="0"]')]
     .filter(e => {
       const s = getComputedStyle(e), r = e.getBoundingClientRect();
-      return e.offsetParent !== null && r.width > 0 && r.height > 0 && s.visibility !== 'hidden';
+      return !e.closest('details:not([open])') && e.offsetParent !== null && r.width > 0 && r.height > 0 && s.visibility !== 'hidden';
     });
   const small = [];
   for (const e of els) {
@@ -156,6 +156,14 @@ def main():
         page.keyboard.press("Escape")
         page.wait_for_timeout(180)
         check("Esc fecha o glossário e devolve o foco ao botão", page.locator("#glossaryDialog").get_attribute("open") is None and page.evaluate("document.activeElement.id") == "glossaryBtn")
+        page.locator("#statusBtn").focus()
+        page.keyboard.press("Enter")
+        page.wait_for_timeout(200)
+        status_inside = page.evaluate("document.querySelector('#statusDialog').contains(document.activeElement)")
+        check("Status dos dados abre por teclado com foco no diálogo", page.locator("#statusDialog").get_attribute("open") is not None and status_inside)
+        page.keyboard.press("Escape")
+        page.wait_for_timeout(180)
+        check("Esc fecha o status e devolve o foco ao botão", page.locator("#statusDialog").get_attribute("open") is None and page.evaluate("document.activeElement.id") == "statusBtn")
         ctx.close()
 
         # 10) Movimento reduzido respeitado.

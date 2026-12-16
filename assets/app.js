@@ -289,6 +289,13 @@ function pinsSvg(){
    opt: ramp, max, fmt, tipFn, richHover, legEnd, colorFn(v,max,nk), styleFn(nk,v)->{fill,stroke,sw,op,top},
         legendHtml, overlay (html sobre o mapa), clickable (bool) */
 let MAP_A11Y_COUNT=0;
+const MAP_A11Y_TABLES=new Map();
+function ensureMapA11yTable(d){
+  if(!d||!d.open||d.dataset.filled==='1')return;
+  const entry=MAP_A11Y_TABLES.get(d.dataset.a11yTable),body=d.querySelector('tbody');if(!entry||!body)return;
+  body.innerHTML=entry.rows();d.dataset.filled='1';
+}
+document.addEventListener('toggle',ev=>{const d=ev.target&&ev.target.closest?ev.target.closest('details.map-a11y-table'):null;if(d)ensureMapA11yTable(d);},true);
 function mapA11yBlock(valueByNorm,opt){
   const entries=Object.entries(valueByNorm).map(([nk,raw])=>{const munName=munOfficialByNorm[nk]||nk;const num=Number(raw);return {nk,munName,num:Number.isFinite(num)?num:0};}).filter(x=>x.nk&&x.munName);
   const recorte=entries.filter(x=>matchNK(x.nk));
@@ -304,15 +311,17 @@ function mapA11yBlock(valueByNorm,opt){
   const current=F.mun||'';
   const options='<option value="">Selecione um município…</option>'+all.map(x=>'<option value="'+esc(x.munName)+'"'+(norm(x.munName)===norm(current)?' selected':'')+'>'+esc(x.munName+' — '+(x.num>0?fmtOne(x.num):'sem valor'))+'</option>').join('');
   const id='map-a11y-'+(++MAP_A11Y_COUNT);
-  const rows=all.length
+  const rows=()=>all.length
     ?all.map(x=>'<tr><th scope="row">'+esc(x.munName)+'</th><td class="num">'+esc(x.num>0?fmtOne(x.num):'—')+'</td></tr>').join('')
     :'<tr><td colspan="2">Sem dados municipais para este mapa.</td></tr>';
+  MAP_A11Y_TABLES.set(id,{rows});
+  if(MAP_A11Y_TABLES.size>32)MAP_A11Y_TABLES.delete(MAP_A11Y_TABLES.keys().next().value);
   return '<div class="map-a11y">'+
     '<div class="map-a11y-head"><span class="map-a11y-kicker">Acesso pelo teclado e leitor de tela</span><strong class="map-a11y-title">Resumo do mapa · '+esc(title)+'</strong></div>'+
     '<p class="map-a11y-summary">'+esc(summary)+'</p>'+
     '<div class="map-a11y-control"><label for="'+id+'-sel">Selecionar município neste mapa</label><select id="'+id+'-sel" data-map-select>'+options+'</select></div>'+
-    '<details class="map-a11y-table"><summary>Ver tabela alternativa do mapa ('+fmt(all.length)+' município(s))</summary>'+
-      '<div class="tscroll" tabindex="0" role="region" aria-label="Tabela alternativa do mapa"><table class="dt"><thead><tr><th scope="col">Município</th><th scope="col" class="num">Valor no mapa</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<details class="map-a11y-table" data-a11y-table="'+id+'"><summary>Ver tabela alternativa do mapa ('+fmt(all.length)+' município(s))</summary>'+
+      '<div class="tscroll" tabindex="0" role="region" aria-label="Tabela alternativa do mapa"><table class="dt"><thead><tr><th scope="col">Município</th><th scope="col" class="num">Valor no mapa</th></tr></thead><tbody></tbody></table></div>'+
     '</details>'+
   '</div>';
 }
@@ -442,8 +451,16 @@ document.addEventListener('pointerdown',ev=>{if(ev.pointerType==='touch'&&!ev.ta
    o: {id, cols:[{k,label,w,num,val(r),html(r)}], rows, defSort:{k,dir}, pin(r)->bool,
        rowCls(r), onRow(r), after(r)->html extra, visibleRows, maxH, empty}
    ============================================================ */
+function afterPaint(fn){if(window.requestAnimationFrame)requestAnimationFrame(()=>setTimeout(fn,0));else setTimeout(fn,0);}
 function mountTable(box,o){
   if(!box)return;
+  const seq=box._mtSeq=(box._mtSeq||0)+1;
+  /* TABELAS GRANDES: o HTML é pequeno, mas a criação de centenas de linhas
+     bloqueia a pintura. Adiar a inserção para a próxima tarefa deixa a
+     leitura executiva e o recorte aparecerem primeiro; chamadas antigas
+     são canceladas pelo token quando há nova ordenação/filtro. */
+  afterPaint(()=>{
+  if(box._mtSeq!==seq)return;
   const st=SORT[o.id]||o.defSort||null;
   let rows=o.rows.slice();
   if(st){
@@ -486,7 +503,7 @@ function mountTable(box,o){
     const c=o.cols.find(c=>c.k===k);
     SORT[o.id]={k,dir:(cur&&cur.k===k)?(cur.dir==='asc'?'desc':'asc'):(c&&c.num?'desc':'asc')};
     mountTable(box,o);
-    const nb=$('.th-sort[data-k="'+k+'"]',box);if(nb)nb.focus();
+    afterPaint(()=>{const nb=$('.th-sort[data-k="'+k+'"]',box);if(nb)nb.focus();});
   });
   if(box._anchor){const a=box._anchor;box._anchor=null;const tr=$('tbody tr[data-i="'+a.i+'"]',box);if(tr&&sc)sc.scrollTop=Math.max(0,tr.offsetTop-a.top);}
   if(o.onRow){
@@ -496,6 +513,7 @@ function mountTable(box,o){
       tr.onkeydown=ev=>{if(ev.target!==tr)return;if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick(tr);}};
     });
   }
+  },0);
 }
 
 /* barras horizontais com rótulo longo (rótulo acima da barra), linhas clicáveis opcionais */
@@ -893,6 +911,46 @@ function openGlossary(){
 function bindGlossary(){
   const btn=$('#glossaryBtn'),dialog=$('#glossaryDialog'),close=$('#glossaryClose');if(!btn||!dialog)return;
   btn.onclick=openGlossary;
+  if(close)close.onclick=()=>dialog.close();
+  dialog.addEventListener('click',ev=>{if(ev.target===dialog)dialog.close();});
+}
+function statusDateBR(iso){const p=String(iso||'').split('-');return p.length===3?p[2]+'/'+p[1]+'/'+p[0]:'—';}
+function openStatus(){
+  const dialog=$('#statusDialog'),body=$('#statusBody');if(!dialog||typeof dialog.showModal!=='function')return;
+  const m=window.ECData&&window.ECData.manifest;
+  if(body){
+    if(!m){
+      body.innerHTML='<p class="status-loading">O manifesto de dados ainda está carregando. Aguarde a Visão geral aparecer e abra este painel novamente.</p>';
+    }else{
+      const layers=Object.values(m.layers||{});
+      const bytes=layers.reduce((s,l)=>s+(+l.bytes||0),0),gz=layers.reduce((s,l)=>s+(+l.gzipBytes||0),0);
+      const mb=n=>(n/1048576).toFixed(1).replace('.',',');
+      const counts=m.curation&&m.curation.aplStatusCounts||{consolidado:52,historico:38,proposta:1};
+      const aplTotal=(+counts.consolidado||0)+(+counts.historico||0)+(+counts.proposta||0);
+      const rawHash=(m.source&&m.source.rawSha256)||'—';
+      const rawSnapshot=(m.source&&m.source.rawSnapshot)||'data/raw/snapshot-2026-12-15.json';
+      body.innerHTML='<div class="status-grid">'+
+        '<div class="status-card"><span class="status-lab">Versão dos dados</span><b>'+esc(m.datasetVersion||'—')+'</b><span class="status-sub">Gerado em '+esc(statusDateBR(m.generatedAt))+' · '+fmt(layers.length)+' camadas JSON versionadas</span></div>'+
+        '<div class="status-card"><span class="status-lab">Integridade</span><b>SHA-256 verificável</b><span class="status-sub">Cada camada é conferida no navegador ao carregar; o ETL determinístico é testado no CI</span></div>'+
+      '</div>'+
+      '<p class="status-note">A Visão geral carrega apenas o núcleo (<b>core</b>). As '+fmt(layers.length)+' camadas somam <b>'+fmt(mb(bytes))+' MB</b> (≈ '+fmt(Math.round(gz/1024))+' KB gzip) e são baixadas sob demanda, conforme a aba aberta.</p>'+
+      '<dl class="status-details">'+
+        '<div><dt>Snapshot bruto</dt><dd><code>'+esc(rawSnapshot)+'</code> · '+fmt(mb((m.source&&m.source.rawBytes)||0))+' MB</dd></div>'+
+        '<div><dt>SHA-256 do snapshot</dt><dd><code class="status-hash">'+esc(rawHash)+'</code></dd></div>'+
+        '<div><dt>PAM</dt><dd>2025 · resultados preliminares, sujeitos a revisão do IBGE.</dd></div>'+
+        '<div><dt>Censo Agropecuário</dt><dd>2017 · 416 dos 417 municípios baianos; Madre de Deus não tem registro na base.</dd></div>'+
+        '<div><dt>APLs</dt><dd>'+fmt(aplTotal)+' arranjos no recorte agroindustrial: '+fmt(counts.consolidado||0)+' consolidados, '+fmt(counts.historico||0)+' históricos e '+fmt(counts.proposta||0)+' proposta. Localidades não reconhecidas como municípios oficiais ficam fora do mapa.</dd></div>'+
+        '<div><dt>Limites de uso</dt><dd>IOI, IDA e QL são medidas relativas ao recorte e não são previsões de retorno financeiro. Resultados preliminares e bases externas podem ser revisados nas fontes originais.</dd></div>'+
+        '<div><dt>Reportar erro ou dúvida</dt><dd>Envie a versão dos dados, a aba e o recorte — ou o arquivo ZIP baixado — para <a href="mailto:cimatec-ecoindustrial@fieb.org.br?subject=Paineis%20Expansao%20Sertao%20-%20retorno%20sobre%20dados">cimatec-ecoindustrial@fieb.org.br</a>.</dd></div>'+
+      '</dl>'+
+      '<p class="status-footnote">Painel v22 · atualizado em 16/12/2026. Consulte também <a href="docs/STATUS.md" target="_blank" rel="noopener">a página de status</a>, o <a href="data/CHANGELOG.md" target="_blank" rel="noopener">changelog dos dados</a> e <a href="docs/ACESSIBILIDADE.md" target="_blank" rel="noopener">a auditoria de acessibilidade</a>.</p>';
+    }
+  }
+  dialog.showModal();
+}
+function bindStatus(){
+  const btn=$('#statusBtn'),dialog=$('#statusDialog'),close=$('#statusClose');if(!btn||!dialog)return;
+  btn.onclick=openStatus;
   if(close)close.onclick=()=>dialog.close();
   dialog.addEventListener('click',ev=>{if(ev.target===dialog)dialog.close();});
 }
@@ -2338,7 +2396,7 @@ function gotoTema(k){
   afTema=k;
   if(current==='sipaf'){
     KEEPZOOM=true;renderTab('sipaf');KEEPZOOM=false;updateNav();
-    setTimeout(()=>{const d=$('#afD_'+k);if(d){const y=d.getBoundingClientRect().top+window.scrollY-110;window.scrollTo({top:y,behavior:'smooth'});}},60);
+    setTimeout(()=>{const d=$('#afD_'+k);if(d){const y=d.getBoundingClientRect().top+window.scrollY-110;const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;window.scrollTo({top:y,behavior:reduced?'instant':'smooth'});}},60);
     return;
   }
   switchTab('sipaf',afRec);
@@ -2350,6 +2408,7 @@ function updateDatasetMeta(){
   el.innerHTML='Dados <b>'+esc(m.datasetVersion)+'</b> · snapshot '+esc(m.generatedAt)+' · '+(window.ECData.integrityAvailable()?'SHA-256 conferido no carregamento':'SHA-256 disponível no manifesto')+' · <a href="data/manifest.json" target="_blank" rel="noopener">manifesto e checksums ↗</a>';
 }
 function showBootError(err){
+  document.body.classList.add('app-ready');
   const s=$('#sobre');s.classList.add('active');s.setAttribute('aria-busy','false');
   s.innerHTML=statePanel('error','Não foi possível carregar o painel.',friendlyLoadError(err),'<button type="button" class="state-btn primary" id="retryBoot">Tentar novamente</button>');
   const b=$('#retryBoot');if(b)b.onclick=()=>location.reload();
@@ -2376,7 +2435,7 @@ async function switchTab(tab,rec){
   if(!already){
     sec.setAttribute('aria-busy','true');
     sec.innerHTML=statePanel('loading','Carregando '+(TAB_LABEL[tab]||tab)+'…','Buscando somente as camadas de dados necessárias para esta seção.');
-    window.scrollTo({top:0,behavior:'smooth'});
+    window.scrollTo({top:0,left:0,behavior:'instant'});
     try{
       await window.ECData.ensureTab(tab);
     }catch(err){
@@ -2388,10 +2447,11 @@ async function switchTab(tab,rec){
   sec.setAttribute('aria-busy','false');
   renderTab(tab);
   updateDatasetMeta();
-  window.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({top:0,left:0,behavior:'instant'});
 }
 async function init(){
   bindGlossary();
+  bindStatus();
   document.addEventListener('change',ev=>{
     const sel=ev.target&&ev.target.closest?ev.target.closest('select[data-map-select]'):null;if(!sel)return;
     const name=sel.value;
@@ -2419,6 +2479,7 @@ async function init(){
     await switchTab(st.tab,st.rec==='pronamp'?'pronamp':(st.rec==='af'?'af':undefined));
   }else await switchTab('sobre');
   bindEsc();
+  document.body.classList.add('app-ready');
 }
 /* Esc: fecha menus e dicas; desfaz a seleção ativa (município, depois seleções internas da aba) */
 function bindEsc(){

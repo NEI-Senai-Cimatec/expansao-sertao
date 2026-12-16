@@ -1,0 +1,65 @@
+# Status dos dados e do painel
+
+**Última revisão desta página:** 16/12/2026 · **Painel:** v22 · **Dataset:** `2026.12.15-v1`
+
+Esta é a fonte pública de status do painel. O mesmo resumo, com os dados lidos do manifesto em tempo de execução, está disponível no próprio painel pelo botão **Status dos dados** no menu lateral.
+
+## Snapshot atual
+
+| Item | Valor |
+| --- | --- |
+| Versão do dataset | `2026.12.15-v1` |
+| Data de geração do dataset | 15/12/2026 |
+| Snapshot bruto imutável | `data/raw/snapshot-2026-12-15.json` — 4.195.903 bytes (≈ 4,00 MB) |
+| SHA-256 do snapshot bruto | `2f7a95ba99d7e4ff80d57ca00c0f1c7952791f4049cfffad3313f187db07762c` |
+| Camadas de runtime | 10 camadas JSON versionadas em `data/curated/v1/` — ≈ 3,69 MB no total (≈ 690 KB gzip somados), carregadas sob demanda |
+| Manifesto | `data/manifest.json` (versão, SHA-256, bytes, gzip, dependências por aba e decisões de curadoria) |
+| Correções e decisões de dados | `data/CHANGELOG.md` e `docs/DADOS_E_ORIGENS.md` |
+| Última alteração de dados | 15/12/2026 (`2026.12.15-v1`); a v20, v21 e v22 alteraram apenas o painel, testes e documentação |
+
+## Integridade e verificações automáticas
+
+- O **ETL determinístico** (`scripts/build_data.mjs --check`) reproduz 14 arquivos (10 camadas, 3 referências e o manifesto) a partir do snapshot bruto.
+- A **auditoria de domínio** (`scripts/audit_data.mjs --strict`) executa 32/32 verificações, incluindo reconciliação SIPAF (209 empreendimentos / 2.550 produtos), IOI/IDA nos 27 territórios, APLs 52 consolidadas / 38 históricas / 1 proposta, 246 municípios oficiais abrangidos, PAM, Censo e CNPJ.
+- O **verificador de integridade** (`scripts/verify_data.mjs`) confere bytes, gzip, SHA-256 de 10/10 camadas, snapshot bruto, dependências de runtime e orçamento de peso inicial (≤ 400 KB sem compressão / ≤ 160 KB gzip).
+- No navegador, cada camada é verificada por **SHA-256 com Web Crypto** antes de renderizar a aba; uma divergência bloqueia a seção com mensagem e botão “Tentar novamente”.
+- O **CI no GitHub Actions** executa auditoria de dados, smoke Playwright, axe-core (WCAG A/AA), verificações assistidas de teclado/reflow/toque, links internos e orçamento de performance em laboratório. Consulte [.github/workflows/ci.yml](../.github/workflows/ci.yml) e os resultados na aba Actions do repositório.
+
+## Bases, período e ressalvas conhecidas
+
+| Base | Período / cobertura | Ressalva visível no painel |
+| --- | --- | --- |
+| PAM — Produção Agrícola Municipal (IBGE) | 2025 · municípios baianos com produção | Resultados **preliminares**, sujeitos a revisão do IBGE |
+| Censo Agropecuário (IBGE) | 2017 · 416 de 417 municípios baianos | Sem registro para Madre de Deus (BA) |
+| SIPAF (MAPA) | 2026 · empreendimentos certificados | Classificação “processado / in natura / não alimentício” é regra do painel, não campo oficial; aliases territoriais corrigidos em `2026.12.15-v1` |
+| APLs (MDS/Referências) | cadastro 2022 + registros históricos + 1 proposta | 52 consolidados, 38 históricos e 1 proposta; “Vale do Rio Gavião” não é município oficial e fica fora do mapa; composição do IOI/IDA usa os dados reconciliados |
+| CNPJ (Receita Federal) | outubro/2026 | Estabelecimentos ativos por atividade principal; limpeza de serviços de alimentação e MEIs conforme nota metodológica |
+| CNPO — Produtores Orgânicos (MAPA) | base usada para o componente de Diferenciação do IOI | 7 organizações; não é um censo de toda a produção orgânica |
+
+**Decisões e validações ainda pendentes com os responsáveis técnicos** (registradas em `docs/ROADMAP_UI_UX.md`):
+
+- **D-004:** confirmar externamente se a PAM 2025 permanece preliminar e qual é o prazo de revisão do IBGE;
+- **D-006:** definir se uma futura versão dos índices usará apenas APLs consolidados;
+- **D-008:** confirmar proveniência, licença e versionamento das malhas geográficas usadas nos mapas.
+
+## Acessibilidade e desempenho
+
+- **Acessibilidade:** auditoria axe-core 4.10.2 em 20 estados (desktop/mobile, alternativa dos mapas aberta, glossário e status dos dados), zero violações WCAG 2.0/2.1/2.2 A/AA testadas; verificações assistidas de teclado, reflow e alvos de toque em `tests/a11y_manual.py`. Limitações e protocolo de testes com pessoas em [ACESSIBILIDADE.md](ACESSIBILIDADE.md). **A auditoria manual com leitor de tela real e as sessões com participantes ainda não foram realizadas.**
+- **Desempenho:** orçamento de peso inicial e medições de laboratório (LCP, CLS, long tasks, transferência gzip) em [PERFORMANCE.md](PERFORMANCE.md). INP e Core Web Vitals de campo dependem de instrumentação RUM com usuários reais e ainda não estão disponíveis.
+
+## Como reportar um erro ou dúvida
+
+1. Anote a **versão dos dados** exibida no rodapé ou no painel **Status dos dados**, a **aba** e o **recorte** (território, município, cultura ou filtros ativos).
+2. Se possível, anexe o arquivo `.zip` baixado pelo botão **Baixar dados** do próprio recorte — ele contém o CSV e `METADADOS.json` com filtros, fontes, versão e hash do CSV.
+3. Envie para **[cimatec-ecoindustrial@fieb.org.br](mailto:cimatec-ecoindustrial@fieb.org.br?subject=Paineis%20Expansao%20Sertao%20-%20retorno%20sobre%20dados)** com o assunto indicando “Retorno sobre dados — Painel Expansão Sertão”.
+
+Correções de dados são registradas em `data/CHANGELOG.md` e geram nova versão no manifesto. Correções de interface, acessibilidade ou documentação são registradas no histórico do repositório.
+
+## Histórico resumido
+
+| Data / versão | Mudança | Dados (`datasetVersion`) |
+| --- | --- | --- |
+| 15/12/2026 · v19 | Dados versionados, carregamento sob demanda, correções SIPAF/APLs/rótulos PAM | `2026.12.15-v1` |
+| 16/12/2026 · v20 | Fase 2: leitura executiva, ZIP + metadados, abas AF, glossário, CI inicial | inalterado |
+| 16/12/2026 · v21 | Fase 3: mapas acessíveis, teclado, alvos de toque, axe-core versionado | inalterado |
+| 16/12/2026 · v22 | Fase 4: status dos dados, orçamento de performance, verificações de links, limpeza de CSS legado e design system documentado | inalterado |

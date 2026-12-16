@@ -35,6 +35,8 @@ jobs:
           python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements-dev.txt
+      - name: Verificar links internos e documentação
+        run: python tests/links.py
       - name: Instalar Playwright e Chromium
         run: |
           python -m pip install -r requirements-dev.txt
@@ -45,3 +47,5 @@ jobs:
         run: python tests/a11y.py
       - name: Verificações assistidas de teclado, reflow e alvos de toque
         run: python tests/a11y_manual.py
+      - name: Orçamento de performance em laboratório (LCP/CLS/transferência)
+        run: python tests/perf.py

@@ -95,6 +95,8 @@ def main():
                 # A tabela alternativa do mapa é um dos entregáveis da Fase 3:
                 # abri-la garante que cabeçalhos, escopos e foco também são auditados.
                 page.evaluate("document.querySelectorAll('details.map-a11y-table').forEach(d => d.open = true)")
+                # O conteúdo das linhas é montado sob demanda no evento toggle.
+                page.wait_for_timeout(120)
                 page.add_script_tag(path=str(AXE))
                 failures += audit(page, f"{device} {state} (alternativa do mapa aberta)")
                 states += 1
@@ -110,6 +112,19 @@ def main():
             page.locator("#glossaryBtn").click()
             page.wait_for_timeout(200)
             failures += audit(page, f"{device} glossário aberto")
+            states += 1
+            ctx.close()
+
+            # Status dos dados aberto (Fase 4 / ENG-406) em contexto independente.
+            ctx = browser.new_context(viewport=viewport, locale="pt-BR")
+            page = ctx.new_page()
+            page.goto(base + "#pam", wait_until="load")
+            page.wait_for_selector("#pam h2", timeout=30000)
+            page.wait_for_timeout(350)
+            page.add_script_tag(path=str(AXE))
+            page.locator("#statusBtn").click()
+            page.wait_for_timeout(220)
+            failures += audit(page, f"{device} status dos dados aberto")
             states += 1
             ctx.close()
         browser.close()
