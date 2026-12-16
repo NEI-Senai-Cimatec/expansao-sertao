@@ -12,9 +12,11 @@
 | Verificações assistidas (`tests/a11y_manual.py`) | **38/38** aprovadas: reflow em 320 e 720 px, skip link, teclado em mapa/tabelas/abas/glossário, movimento reduzido e alvos de toque |
 | Alvos de toque no mobile (390 px) | **971 controles** mensurados em 8 estados; **60 ocorrências** abaixo de 44 px, todas em exceções documentadas: botões `.info` (32×32 px) e links inline (exceção da própria WCAG 2.5.8). Nenhum controle primário abaixo de 44 px |
 | Dados/ETL | `build_data.mjs --check` e `verify_data.mjs` aprovados; 32/32 verificações de domínio; dataset e valores inalterados |
-| Peso inicial | 353,3 KB sem compressão / 130,8 KB gzip (orçamento ≤ 400 KB / ≤ 160 KB) |
+| Peso inicial | 353,5 KB sem compressão / 131,0 KB gzip (orçamento ≤ 400 KB / ≤ 160 KB) |
 
 O bundle do axe-core usado no CI está versionado em `tests/vendor/axe.min.js` (axe-core 4.10.2, MPL-2.0; licença em `tests/vendor/axe-core.LICENSE.txt`). A auditoria completa é repetível com `python tests/a11y.py`.
+
+O CI em Linux confirmou os três passos Playwright (smoke, axe-core e verificações assistidas) no commit `4488acf` ([execução](https://github.com/NEI-Senai-Cimatec/expansao-sertao/actions/runs/49809737932)). Durante a validação no runner, a tipografia mais larga do Linux revelou um transbordamento de 2 px no gráfico de barras da PAM em 320 px; as trilhas do gráfico foram tornadas flexíveis (`minmax(0, …)` em `.bar-row` e `.bar-val` sem largura mínima rígida) e o reflow voltou a passar em todos os estados também com fontes largas.
 
 ## 2. O que a v21 mudou
 
@@ -97,4 +99,4 @@ python tests/a11y_manual.py
 # $env:CHROME_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"
 ```
 
-**Resultado desta entrega:** smoke 33/33; axe-core 18 estados, 0 violações; verificações assistidas 38/38; integridade de dados 32/32; orçamento inicial 353,3 KB / 130,8 KB gzip. O CI do GitHub Actions executa essas etapas automaticamente.
+**Resultado desta entrega:** smoke 33/33; axe-core 18 estados, 0 violações; verificações assistidas 38/38; integridade de dados 32/32; orçamento inicial 353,5 KB / 131,0 KB gzip. O CI do GitHub Actions executa essas etapas automaticamente.

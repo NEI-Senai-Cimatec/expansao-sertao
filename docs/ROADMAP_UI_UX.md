@@ -86,7 +86,7 @@ Princípios de decisão:
 | **A11Y-306 (checklist)** | Checklist de linguagem simples aplicado (22 termos no glossário, textos de erro/vazio com próximo passo, unidades e ressalvas) | Checklist em `docs/ACESSIBILIDADE.md`; aprovação formal e teste de compreensão pendentes |
 | **A11Y-305 / auditoria manual** | Protocolo de teste com 3–5 participantes (leitor de tela, baixa visão, mobilidade) documentado | **Não executado** nesta entrega; permanece pendente |
 
-**Evidência da v21:** `tests/a11y.py` 18 estados / 0 violações; `tests/a11y_manual.py` 38/38; smoke 33/33; 32/32 de domínio; peso inicial **353,3 KB (130,8 KB gzip)**, ainda dentro do orçamento; reflow sem overflow em 320, 720 e 390 px.
+**Evidência da v21:** `tests/a11y.py` 18 estados / 0 violações; `tests/a11y_manual.py` 38/38; smoke 33/33; 32/32 de domínio; peso inicial **353,5 KB (131,0 KB gzip)**, ainda dentro do orçamento; reflow sem overflow em 320, 720 e 390 px.
 
 ## 3. Roadmap por fases
 
@@ -164,7 +164,7 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 | ENG-405 | P2 | **Remover código e CSS legados** de carrossel/abas antigas; padronizar escape, acessibilidade e nomes; quebrar o JS em módulos | Sem estilos mortos evidentes; bundle analisado; documentação de arquitetura para manutenção |
 | ENG-406 | P2 | **Observabilidade ética**: página de status do snapshot, changelog de dados, contato de correção | Usuário sabe a data da última atualização e como reportar erro |
 
-**Status v21:** ENG-401 entregue; ENG-402 parcial (orçamento inicial medido e aprovado: 353,3 KB / 130,8 KB gzip; falta medir LCP/INP/CLS em 4G e otimizações finas); ENG-404 ampliado (CI com dados + smoke + axe-core + verificações assistidas; falta deploy automático de Pages e navegador em produção); ENG-406 parcial (changelog, manifesto, selo de versão, metadados e relatório de acessibilidade; falta página de status/contato de correção); ENG-405 parcial (assets separados e CSS v21 adicionado; CSS legado permanece). ENG-403 (design system formal) segue pendente.
+**Status v21:** ENG-401 entregue; ENG-402 parcial (orçamento inicial medido e aprovado: 353,5 KB / 131,0 KB gzip; falta medir LCP/INP/CLS em 4G e otimizações finas); ENG-404 ampliado (CI com dados + smoke + axe-core + verificações assistidas; falta deploy automático de Pages e navegador em produção); ENG-406 parcial (changelog, manifesto, selo de versão, metadados e relatório de acessibilidade; falta página de status/contato de correção); ENG-405 parcial (assets separados e CSS v21 adicionado; CSS legado permanece). ENG-403 (design system formal) segue pendente.
 
 **Métrica de saída:** orçamento de performance atendido em celular intermediário/4G; pipeline de PR com smoke + auditoria de dados; redução do tempo de manutenção de uma alteração simples de texto/filtro.
 
@@ -202,7 +202,7 @@ Itens de “alto esforço” de UI agora podem avançar sobre dados versionados;
 | Camadas com hash conferido no cliente | não havia | não havia | 10/10 quando Web Crypto disponível | 10/10 quando Web Crypto disponível |
 | Cobertura axe-core (A/AA) | não medida | 14 estados, 0 violações | 14 estados, 0 violações | **16 estados + glossário, 0 violações** |
 
-**Atualização v21 (16/12/2026):** peso inicial **353,3 KB (130,8 KB gzip)**; `tests/smoke.py` **33/33**; `tests/a11y.py` **18 estados, 0 violações** (alternativa do mapa aberta + glossário em desktop/mobile); `tests/a11y_manual.py` **38/38** (reflow 320/720 px em 8 estados, teclado, foco, movimento reduzido); **971 controles** de toque medidos no mobile, 60 ocorrências restritas às exceções documentadas (`.info` 32×32 e links inline); 32/32 de domínio; dataset e valores inalterados.
+**Atualização v21 (16/12/2026):** peso inicial **353,5 KB (131,0 KB gzip)**; `tests/smoke.py` **33/33**; `tests/a11y.py` **18 estados, 0 violações** (alternativa do mapa aberta + glossário em desktop/mobile); `tests/a11y_manual.py` **38/38** (reflow 320/720 px em 8 estados, teclado, foco, movimento reduzido); **971 controles** de toque medidos no mobile, 60 ocorrências restritas às exceções documentadas (`.info` 32×32 e links inline); 32/32 de domínio; dataset e valores inalterados.
 
 **Metas propostas para as próximas fases** (serão medidas após instrumentação):
 
@@ -210,7 +210,7 @@ Itens de “alto esforço” de UI agora podem avançar sobre dados versionados;
 - **Sucesso de tarefas-chave:** ≥ 85% para “identificar território prioritário”, “comparar uma cultura”, “baixar dados de um recorte”.
 - **Erros de interpretação:** reduzir confusão entre valor temporário e total, e entre APL consolidado e histórico.
 - **Acessibilidade:** zero violações críticas/sérias em axe; todos os fluxos por teclado; contraste ≥ 4,5:1 para texto e ≥ 3:1 para componentes/gráficos essenciais.
-- **Performance:** orçamento inicial atendido (353,3 KB sem compressão / 130,8 KB gzip; limite do verificador: 400/160 KB). Próxima meta: medir e manter LCP ≤ 2,5 s em 4G mobile, CLS < 0,1 e INP ≤ 200 ms com dados reais de campo.
+- **Performance:** orçamento inicial atendido (353,5 KB sem compressão / 131,0 KB gzip; limite do verificador: 400/160 KB). Próxima meta: medir e manter LCP ≤ 2,5 s em 4G mobile, CLS < 0,1 e INP ≤ 200 ms com dados reais de campo.
 - **Downloads:** taxa de conclusão ≥ 90% dos cliques em “Baixar dados”; arquivos abrem corretamente no Excel/LibreOffice em pt-BR.
 - **Qualidade percebida:** CSAT pós-tarefa ≥ 4/5; pelo menos 70% dos participantes recomendariam a um colega.
 

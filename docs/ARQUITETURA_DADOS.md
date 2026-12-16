@@ -208,12 +208,12 @@ O snapshot bruto (4,2 MB) permanece no repositório para auditoria, mas **nunca 
 
 | Recurso inicial (Visão geral) | Bytes | Gzip |
 | --- | ---: | ---: |
-| `index.html` + CSS + `data-loader.js` + `app.js` | 280,5 KB | 84,4 KB |
+| `index.html` + CSS + `data-loader.js` + `app.js` | 280,7 KB | 84,5 KB |
 | Logotipos (WebP + PNG pequeno) | 35,3 KB | 35,3 KB |
 | `data/manifest.json` + `data/curated/v1/core.json` | 37,5 KB | 11,1 KB |
-| **Total inicial** | **353,3 KB** | **130,8 KB** |
+| **Total inicial** | **353,5 KB** | **131,0 KB** |
 
-**Antes (v18):** um único `index.html` de 4,73 MB (≈1,05 MB em gzip) precisava ser baixado/parseado antes da primeira tela. **Depois:** 353,3 KB sem compressão e 130,8 KB em gzip; o peso inicial caiu ~92,5% em bruto e ~88% em gzip. O orçamento verificado por `verify_data.mjs` é ≤ 400 KB sem compressão e ≤ 160 KB em gzip. Os valores acima são os medidos na v21; a v19 fechou em 318,1 KB / 121,3 KB e a v20 em 343,6 KB / 128,5 KB.
+**Antes (v18):** um único `index.html` de 4,73 MB (≈1,05 MB em gzip) precisava ser baixado/parseado antes da primeira tela. **Depois:** 353,5 KB sem compressão e 131,0 KB em gzip; o peso inicial caiu ~92,5% em bruto e ~88% em gzip. O orçamento verificado por `verify_data.mjs` é ≤ 400 KB sem compressão e ≤ 160 KB em gzip. Os valores acima são os medidos na v21; a v19 fechou em 318,1 KB / 121,3 KB e a v20 em 343,6 KB / 128,5 KB.
 
 ### 9.3 Carregamento por aba (gzip, incluindo `geo`)
 
@@ -262,4 +262,4 @@ Novamente **sem alterar o dataset** `2026.12.15-v1` nem os valores calculados. A
 - **Tabelas e gráficos:** cabeçalhos ordenáveis viram botões `.th-sort` com `aria-sort`; linhas clicáveis recebem `tabindex="0"` e Enter/Espaço; barras acionáveis de `barChartLong` viram `<button type="button">` com `aria-pressed`; as regiões roláveis recebem nomes específicos (`ariaLabel`).
 - **Alvos de toque móveis (≤ 700 px):** controles primários ganham altura mínima de 44 px; botões `.info` ficam com 32×32 px (exceção documentada acima do mínimo AA de 24 px) e links inline seguem a exceção da WCAG 2.5.8.
 - **Auditoria e CI:** `tests/vendor/axe.min.js` (axe-core 4.10.2, MPL-2.0) versionado; `tests/a11y.py` cobre 18 estados (desktop/mobile, tabela alternativa aberta e glossário) com zero violações; `tests/a11y_manual.py` cobre 38 verificações assistidas; o workflow de CI roda os três scripts Playwright. Relatório completo em [ACESSIBILIDADE.md](ACESSIBILIDADE.md).
-- **Orçamento:** o peso inicial passou de 343,6 KB/128,5 KB gzip (v20) para **353,3 KB/130,8 KB gzip (v21)**, ainda dentro de 400 KB/160 KB.
+- **Orçamento:** o peso inicial passou de 343,6 KB/128,5 KB gzip (v20) para **353,5 KB/131,0 KB gzip (v21)**, ainda dentro de 400 KB/160 KB.
