@@ -163,3 +163,10 @@ A auditoria automatizada axe-core 4.10.2 não encontrou violações de contraste
 - **Download no topo e pacote ZIP:** mesmo botão branco/borda `--blue` já existente, sem nova cor; o menu mantém `--navy` em títulos e `--muted` nos estados.
 - **Glossário:** cabeçalho com o mesmo gradiente suave da leitura executiva; “Consulta rápida” em `--gold-ink`; título e termos em `--navy`; definições em `#3F566D`; fundo do diálogo `rgba(1,42,94,.56)` (derivado do `--navy`); botão fechar com contorno `--blue`.
 - **Nenhum token de marca novo foi criado.** A auditoria axe-core 4.10.2 foi repetida em 16 estados principais (incluindo o tema Certificação e o estado vazio de Agroindústrias) e com o glossário aberto em desktop e mobile: 0 violações nas regras WCAG 2.0/2.1/2.2 A/AA testadas.
+
+## 10. Atualização v21 — acessibilidade sem novas cores
+
+- **Mapas acessíveis:** o bloco de alternativa (resumo, combobox e tabela) usa `--line`, `--blue` no kicker e no resumo expansível, `--navy` nos títulos e `#2F4862` nas linhas de cabeçalho das tabelas alternativas — todos já presentes na paleta.
+- **Foco visível:** botões de ordenação sobre o cabeçalho azul-marinho usam contorno `--gold` (contraste sobre `--navy2`); linhas, barras, selects e controles de mapa usam contorno `--blue` ou `--navy` conforme o fundo, com 3 px de espessura e deslocamento explícito.
+- **Alvos de toque:** o aumento para 44 px no mobile é de dimensão, não de cor; botões `.info` permanecem com o contorno azul existente e 32×32 px no mobile (exceção documentada).
+- **Auditoria:** axe-core 4.10.2 em 18 estados + 38 verificações assistidas, 0 violações A/AA; nenhum token de cor novo foi introduzido na v21. Detalhes em [ACESSIBILIDADE.md](ACESSIBILIDADE.md).

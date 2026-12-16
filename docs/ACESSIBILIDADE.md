@@ -1,0 +1,100 @@
+# Acessibilidade — auditoria e decisões da v21
+
+**Data da auditoria:** 16/12/2026 · **Versão do painel:** v21 (Fase 3 em andamento) · **Dataset:** `2026.12.15-v1`
+
+**Escopo:** painel estático servido por HTTP local, em Chromium (Playwright). A automação cobre o DOM, teclado, foco, reflow e contraste calculado pelo axe-core. **Não substitui** auditoria manual com leitor de tela (NVDA, VoiceOver, TalkBack) nem os testes com pessoas usuárias da A11Y-305; essas duas etapas permanecem pendentes e estão descritas abaixo.
+
+## 1. Resumo executivo
+
+| Evidência | Resultado |
+| --- | --- |
+| axe-core 4.10.2 — regras WCAG 2.0/2.1/2.2 A/AA | **0 violações** em **18 estados** auditados (8 recortes × desktop 1440×1000 e mobile 390×844 + glossário aberto nos dois tamanhos), com a tabela alternativa do mapa aberta |
+| Verificações assistidas (`tests/a11y_manual.py`) | **38/38** aprovadas: reflow em 320 e 720 px, skip link, teclado em mapa/tabelas/abas/glossário, movimento reduzido e alvos de toque |
+| Alvos de toque no mobile (390 px) | **971 controles** mensurados em 8 estados; **60 ocorrências** abaixo de 44 px, todas em exceções documentadas: botões `.info` (32×32 px) e links inline (exceção da própria WCAG 2.5.8). Nenhum controle primário abaixo de 44 px |
+| Dados/ETL | `build_data.mjs --check` e `verify_data.mjs` aprovados; 32/32 verificações de domínio; dataset e valores inalterados |
+| Peso inicial | 353,3 KB sem compressão / 130,8 KB gzip (orçamento ≤ 400 KB / ≤ 160 KB) |
+
+O bundle do axe-core usado no CI está versionado em `tests/vendor/axe.min.js` (axe-core 4.10.2, MPL-2.0; licença em `tests/vendor/axe-core.LICENSE.txt`). A auditoria completa é repetível com `python tests/a11y.py`.
+
+## 2. O que a v21 mudou
+
+### A11Y-302 — mapas acessíveis
+
+Todos os mapas gerados por `choropleth()` agora entregam, além do SVG visual:
+
+1. **nome e papel acessíveis no SVG** (`role="img"` + `aria-label` com o título do mapa) e `aria-label` em cada caminho de município (município + valor);
+2. **resumo textual dinâmico** logo abaixo do mapa, recalculado conforme território/município selecionado: quantos municípios têm valor positivo no recorte e qual é o maior valor, com nome do município;
+3. **combobox de seleção de município** (`<label for>` + `<select data-map-select>`) com todos os municípios do mapa e seus valores; a opção vazia permite limpar a seleção. Selecionar pelo combobox usa a mesma ação do clique no mapa (`selectMun`), preservando o recorte no hash e os demais filtros;
+4. **tabela alternativa** dentro de `<details>` (aberta por teclado com Enter/Espaço), com todos os municípios, cabeçalhos `scope="col"`, município como `scope="row"`, valores legíveis e região rolável focável (`tabindex="0"`, `role="region"`).
+
+A tabela e o combobox ficam imediatamente após o mapa, na mesma ordem de leitura. O mapa visual não cria 417 paradas de tabulação por caminho: ele é anunciado como **uma imagem nomeada** e o detalhe por município é oferecido nos controles equivalentes. Essa decisão evita sobrecarga de teclado sem perder informação.
+
+Cobertura: Panorama (IOI por território), Produção Agrícola (PAM), APLs, Agroindústrias (CNPJ), Agricultura Familiar/PRONAMP (Censo), Certificação SIPAF e mapas de temas AF.
+
+### A11Y-304 — tabelas, gráficos e seleção
+
+- Cabeçalhos de tabela ordenáveis viraram **botões nativos** (`.th-sort`) alcançáveis por Tab e acionáveis por Enter/Espaço, com `aria-sort="ascending|descending|none"` no `<th>` e `scope="col"`.
+- Linhas clicáveis de tabela (`onRow`) agora têm `tabindex="0"` e respondem a Enter/Espaço, com foco visível; o clique por ponteiro continua funcionando.
+- Barras horizontais clicáveis de gráficos viraram **`<button type="button">`** com `aria-pressed`, valores e rótulos sempre escritos (cor não é o único código); a seleção funciona por Espaço/Enter.
+- As regiões roláveis das tabelas recebem rótulo específico (`ariaLabel`) em vez de um nome genérico repetido; as tabelas alternativas dos mapas têm escopos em todas as células de cabeçalho.
+- O documento mantém hierarquia de títulos, landmarks e skip link existentes; foco e ordem foram verificados com Tab, setas, Enter, Espaço e Escape.
+
+### A11Y-303 — alvos de toque e controles no mobile
+
+Em viewport ≤ 700 px, os controles primários passam a ter altura mínima de **44 px**: navegação principal e grupos, botão de glossário, limpar filtros, selects e buscas, chips de filtros ativos, download, abas AF, botões de ordenação, linhas clicáveis, botões de barras, controles de zoom, legenda acionável e controles do glossário.
+
+Exceções documentadas:
+
+- **Botões `.info`** (ícone “Como interpretar”): 32×32 px no mobile, acima do mínimo de 24 px da WCAG 2.5.8 (AA) e maiores que os 24 px anteriores. Não sobem para 44 px porque ficam sobre cartões densos e invadiriam o texto; a medição automatizada no axe-core não aponta falha de `target-size`.
+- **Links inline** em parágrafos e rodapé: exceção prevista no critério 2.5.8 da WCAG (alvo inline dentro de frase).
+
+### A11Y-301 — auditoria automatizada versionada
+
+- `tests/a11y.py`: carrega o painel em contexto isolado, testa os estados principais em desktop e mobile, força o estado vazio de Agroindústrias, o filtro de status Propostas dos APLs, uma busca sem resultado em Certificação SIPAF, abre as tabelas alternativas dos mapas e o glossário, e falha o CI para qualquer violação nas tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22a`, `wcag22aa`.
+- O workflow `.github/workflows/ci.yml` agora executa, depois de instalar o Chromium do Playwright: `tests/smoke.py`, `tests/a11y.py` e `tests/a11y_manual.py`.
+- `tests/a11y_manual.py`: verificações assistidas por script para reflow (320×700 e 720×560), skip link, mapa por combobox e tabela alternativa, ordenação por teclado, linha por Enter, barra por Espaço, abas AF por setas, foco e fechamento do glossário, `prefers-reduced-motion` e metas de 44 px.
+
+### A11Y-306 — conteúdo e linguagem simples (checklist)
+
+Checklist aplicado nesta revisão:
+
+- [x] Siglas e jargões explicados na primeira dobra ou no glossário de 22 termos (APL, QL, IOI, IDA, PRONAMP, CNPJ, MEI, SIPAF, PAM, CNPO, territórios, status de APL etc.);
+- [x] Textos de ajuda, estados vazios, erros e metadados de exportação com motivo + próximo passo;
+- [x] Fontes, período e ressalvas visíveis nos cartões e no selo de versão; PAM marcada como resultados preliminares;
+- [x] Unidades e casas decimais consistentes nos textos de leitura executiva, tooltips e tabelas;
+- [x] Glossário com termos em linguagem direta e links para `DADOS_E_ORIGENS.md`/`ARQUITETURA_DADOS.md`;
+- [ ] Aprovação formal do checklist por responsáveis de conteúdo e teste de compreensão com 3–5 pessoas (pendente; UI-206/A11Y-306).
+
+### A11Y-305 — testes com pessoas (planejado, não executado)
+
+Não houve sessões com participantes nesta entrega. O protocolo mínimo proposto para a próxima rodada:
+
+1. **3 a 5 participantes**, incluindo pelo menos uma pessoa usuária de leitor de tela (NVDA no Windows), uma pessoa com baixa visão (zoom ≥ 200%) e uma pessoa com mobilidade reduzida ou uso de toque/teclado adaptado;
+2. tarefas: encontrar o território com maior oportunidade no Panorama; filtrar Soja temporária na PAM e baixar o recorte; localizar um APL histórico/proposta e um item certificado SIPAF; alternar o tema de Agricultura Familiar; selecionar um município pelo mapa/combobox; abrir o glossário;
+3. registrar barreiras, severidade, tempo e conclusão sem ajuda (meta: ≥ 80% de conclusão nas tarefas críticas; primeiro insight ≤ 2 min);
+4. corrigir barreiras críticas e publicar relatório de sessões (sem dados pessoais identificáveis) junto de nova execução de `tests/a11y.py` e `tests/a11y_manual.py`.
+
+## 3. Escopo automatizado e limitações
+
+- **Navegador:** somente Chromium/Playwright no CI local. Firefox, Safari/WebKit e leitores de tela reais ainda precisam de verificação manual.
+- **Contraste:** axe-core verifica contraste calculado; cores de mapas e estados de foco devem ser conferidos em monitor com alto contraste/grayscale durante a auditoria manual.
+- **Movimento:** `prefers-reduced-motion` zera transições/rolagem suave; mapas têm controles explícitos e não dependem de animação.
+- **Mapas:** a informação detalhada está na tabela alternativa e no combobox; a camada visual SVG usa cor como reforço, mas todos os valores estão também em texto.
+- **Testes com usuárias/os:** A11Y-305 continua pendente e deve ser conduzida por equipe com acesso ao público-alvo. A automação não substitui essa etapa.
+
+## 4. Como reproduzir
+
+```powershell
+node scripts/build_data.mjs --check
+node scripts/audit_data.mjs --strict
+node scripts/verify_data.mjs
+python -m pip install -r requirements-dev.txt
+python -m playwright install chromium
+python tests/smoke.py
+python tests/a11y.py
+python tests/a11y_manual.py
+# No Windows, com Chrome local:
+# $env:CHROME_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"
+```
+
+**Resultado desta entrega:** smoke 33/33; axe-core 18 estados, 0 violações; verificações assistidas 38/38; integridade de dados 32/32; orçamento inicial 353,3 KB / 130,8 KB gzip. O CI do GitHub Actions executa essas etapas automaticamente.

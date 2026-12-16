@@ -4,7 +4,7 @@
 
 **Escopo:** experiência do painel web estático e da camada de dados que o alimenta.
 
-**Estado atual:** v17 preservada no histórico; v18 (quick wins de UI), v19 (dados versionados, performance e base da Fase 2) e v20 (Fase 2 — clareza, fluxo guiado e CI) entregues na branch `main`.
+**Estado atual:** v17 preservada no histórico; v18 (quick wins de UI), v19 (dados versionados, performance e base da Fase 2), v20 (Fase 2 — clareza, fluxo guiado e CI) e v21 (Fase 3 — acessibilidade verificável: mapas alternativos, teclado, alvos e auditoria axe-core versionada) entregues na branch `main`.
 
 ## 1. Norte e princípios
 
@@ -75,6 +75,19 @@ Princípios de decisão:
 
 **Evidência da v20:** smoke portátil 33/33; regressão estendida 66/66; 32/32 de domínio; axe-core 0 violações nos 16 estados principais + glossário aberto; peso inicial 343,6 KB (128,5 KB gzip), dentro do orçamento.
 
+### 2.5 O que a v21 entregou (Fase 3 em andamento)
+
+| ID | Entrega | Evidência |
+| --- | --- | --- |
+| **A11Y-301** | Auditoria axe-core 4.10.2 versionada com bundle local e licença em `tests/vendor/`; relatório datado e com escopo em `docs/ACESSIBILIDADE.md`; CI ampliado com `tests/a11y.py` e `tests/a11y_manual.py` | **18 estados** (8 recortes × desktop/mobile + glossário aberto nos dois tamanhos), zero violações WCAG 2.0/2.1/2.2 A/AA; regressão estendida 66/66; smoke 33/33 |
+| **A11Y-302** | Mapas acessíveis em todas as chamadas de `choropleth()`: SVG com papel/nome, `aria-label` por caminho, resumo textual dinâmico, combobox de município com todos os valores e tabela alternativa com `scope` em `<details>` | `tests/a11y_manual.py`: combobox seleciona município com seta, tabela abre com Enter, cabeçalhos com escopo, nomes presentes; axe zero com a alternativa aberta |
+| **A11Y-303** | Alvos móveis de 44 px para navegação, filtros, chips, downloads, abas, ordenação, linhas, barras, zoom e glossário; exceções documentadas: `.info` 32×32 e links inline | **971 controles** mensurados em 8 estados a 390 px; 60 ocorrências nas exceções; axe `target-size` zero |
+| **A11Y-304** | Cabeçalhos ordenáveis viram botões nativos com `aria-sort`; linhas clicáveis recebem `tabindex="0"` + Enter/Espaço; barras acionáveis viram `<button>` com `aria-pressed`; rótulos de região e escopos em tabelas | Teclado/Espaço/Enter testados em `tests/a11y_manual.py`; axe zero |
+| **A11Y-306 (checklist)** | Checklist de linguagem simples aplicado (22 termos no glossário, textos de erro/vazio com próximo passo, unidades e ressalvas) | Checklist em `docs/ACESSIBILIDADE.md`; aprovação formal e teste de compreensão pendentes |
+| **A11Y-305 / auditoria manual** | Protocolo de teste com 3–5 participantes (leitor de tela, baixa visão, mobilidade) documentado | **Não executado** nesta entrega; permanece pendente |
+
+**Evidência da v21:** `tests/a11y.py` 18 estados / 0 violações; `tests/a11y_manual.py` 38/38; smoke 33/33; 32/32 de domínio; peso inicial **353,3 KB (130,8 KB gzip)**, ainda dentro do orçamento; reflow sem overflow em 320, 720 e 390 px.
+
 ## 3. Roadmap por fases
 
 As durações são **estimativas relativas** para uma pessoa desenvolvedora com apoio de design/conteúdo; devem ser replanejadas após a Fase 0.
@@ -121,7 +134,7 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 
 **Métrica de saída da fase:** em teste moderado com 5 pessoas, ≥ 80% concluem “encontrar o território com maior oportunidade” e “baixar os dados de um município” sem ajuda; tempo mediano para o primeiro insight ≤ 2 min.
 
-### Fase 3 — Acessibilidade e inclusão (próxima · ~2 sprints)
+### Fase 3 — Acessibilidade e inclusão (em andamento · v21)
 
 **Objetivo:** passar de “há recursos de acessibilidade” para **conformidade verificável** com WCAG 2.2 AA e uso real por teclado/leitor de tela.
 
@@ -134,7 +147,7 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 | A11Y-305 | P2 | **Testes com pessoas**: pelo menos 3 participantes com necessidades de acessibilidade (leitor de tela, baixa visão, mobilidade) | Relatório de barreiras priorizado e correções críticas concluídas |
 | A11Y-306 | P2 | **Conteúdo e linguagem simples**: revisão de textos para leitura Clara; evitar siglas sem expansão; consistência de unidades e valores | Checklist de conteúdo aprovado; revisão de pelo menos todos os textos de ajuda e erros |
 
-**Status v20:** A11Y-303 e A11Y-304 avançam com abas ARIA navegáveis por teclado, glossário em diálogo nativo, listas roláveis focáveis e alvos de 24 px; axe-core 4.10.2 sem violações em 16 estados + glossário aberto. Permanecem auditoria manual com leitor de tela, zoom/reflow completo, mapas com alternativa em tabela, teste com pessoas e revisão ampliada de linguagem.
+**Status v21:** A11Y-301 (parte automatizada e relatório), A11Y-302, A11Y-303 e A11Y-304 entregues; A11Y-306 com checklist aplicado, aguardando aprovação formal e teste de compreensão. A auditoria manual com leitor de tela/zoom real e os testes com pessoas (A11Y-305) continuam pendentes e são pré-requisito para declarar conformidade plena. Detalhes e limitações em [ACESSIBILIDADE.md](ACESSIBILIDADE.md).
 
 **Métrica de saída:** zero violações críticas ou sérias em axe; todos os fluxos principais concluídos apenas com teclado; relatório de teste com usuários sem barreira bloqueante.
 
@@ -151,7 +164,7 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 | ENG-405 | P2 | **Remover código e CSS legados** de carrossel/abas antigas; padronizar escape, acessibilidade e nomes; quebrar o JS em módulos | Sem estilos mortos evidentes; bundle analisado; documentação de arquitetura para manutenção |
 | ENG-406 | P2 | **Observabilidade ética**: página de status do snapshot, changelog de dados, contato de correção | Usuário sabe a data da última atualização e como reportar erro |
 
-**Status v20:** ENG-401 entregue; ENG-402 parcial (orçamento inicial medido e aprovado: 343,6 KB / 128,5 KB gzip; falta medir LCP/INP/CLS em 4G e otimizações finas); ENG-404 base entregue (workflow de CI com dados + smoke; falta deploy automático de Pages e navegador em produção); ENG-406 parcial (changelog, manifesto, selo de versão e metadados; falta página de status/contato de correção); ENG-405 parcial (assets separados e CSS v20 adicionado; CSS legado permanece). ENG-403 (design system formal) segue pendente.
+**Status v21:** ENG-401 entregue; ENG-402 parcial (orçamento inicial medido e aprovado: 353,3 KB / 130,8 KB gzip; falta medir LCP/INP/CLS em 4G e otimizações finas); ENG-404 ampliado (CI com dados + smoke + axe-core + verificações assistidas; falta deploy automático de Pages e navegador em produção); ENG-406 parcial (changelog, manifesto, selo de versão, metadados e relatório de acessibilidade; falta página de status/contato de correção); ENG-405 parcial (assets separados e CSS v21 adicionado; CSS legado permanece). ENG-403 (design system formal) segue pendente.
 
 **Métrica de saída:** orçamento de performance atendido em celular intermediário/4G; pipeline de PR com smoke + auditoria de dados; redução do tempo de manutenção de uma alteração simples de texto/filtro.
 
@@ -167,7 +180,7 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 
 | | **Baixo esforço** | **Alto esforço** |
 | --- | --- | --- |
-| **Alto impacto** | Feito: v18 (quick wins), D-001/D-003/D-009, UI-201/UI-202/UI-203/UI-204/UI-205, glossário (UI-206), ENG-401, base de ENG-402 e ENG-404 | Próximo: A11Y-302 mapas acessíveis, ENG-403 design system, ENG-405 limpeza do CSS legado, testes com usuárias/os e medição de LCP/INP/CLS |
+| **Alto impacto** | Feito: v18 (quick wins), D-001/D-003/D-009, UI-201/UI-202/UI-203/UI-204/UI-205, glossário (UI-206), ENG-401, base de ENG-402/ENG-404 e A11Y-301/302/303/304 na v21 | Próximo: auditoria manual com leitor de tela, A11Y-305 testes com pessoas, ENG-403 design system, ENG-405 limpeza do CSS legado e medição de LCP/INP/CLS |
 | **Médio/baixo impacto** | Feito: UI-207 (versão, status/vintage APL, PAM preliminar, metadados de exportação); ajustes de textos e ícones | Analytics avançado; relatórios PDF; novos indicadores sem validação; D-008 (proveniência geo); UI-208 (teste de árvore) |
 
 Itens de “alto esforço” de UI agora podem avançar sobre dados versionados; decisões que alterem o significado dos índices continuam condicionadas a D-006.
@@ -189,13 +202,15 @@ Itens de “alto esforço” de UI agora podem avançar sobre dados versionados;
 | Camadas com hash conferido no cliente | não havia | não havia | 10/10 quando Web Crypto disponível | 10/10 quando Web Crypto disponível |
 | Cobertura axe-core (A/AA) | não medida | 14 estados, 0 violações | 14 estados, 0 violações | **16 estados + glossário, 0 violações** |
 
+**Atualização v21 (16/12/2026):** peso inicial **353,3 KB (130,8 KB gzip)**; `tests/smoke.py` **33/33**; `tests/a11y.py` **18 estados, 0 violações** (alternativa do mapa aberta + glossário em desktop/mobile); `tests/a11y_manual.py` **38/38** (reflow 320/720 px em 8 estados, teclado, foco, movimento reduzido); **971 controles** de toque medidos no mobile, 60 ocorrências restritas às exceções documentadas (`.info` 32×32 e links inline); 32/32 de domínio; dataset e valores inalterados.
+
 **Metas propostas para as próximas fases** (serão medidas após instrumentação):
 
 - **Tempo até o primeiro insight:** ≤ 2 min (teste moderado) e ≤ 20 s para reconhecer “para que serve” na primeira tela.
 - **Sucesso de tarefas-chave:** ≥ 85% para “identificar território prioritário”, “comparar uma cultura”, “baixar dados de um recorte”.
 - **Erros de interpretação:** reduzir confusão entre valor temporário e total, e entre APL consolidado e histórico.
 - **Acessibilidade:** zero violações críticas/sérias em axe; todos os fluxos por teclado; contraste ≥ 4,5:1 para texto e ≥ 3:1 para componentes/gráficos essenciais.
-- **Performance:** orçamento inicial atendido (343,6 KB sem compressão / 128,5 KB gzip; limite do verificador: 400/160 KB). Próxima meta: medir e manter LCP ≤ 2,5 s em 4G mobile, CLS < 0,1 e INP ≤ 200 ms com dados reais de campo.
+- **Performance:** orçamento inicial atendido (353,3 KB sem compressão / 130,8 KB gzip; limite do verificador: 400/160 KB). Próxima meta: medir e manter LCP ≤ 2,5 s em 4G mobile, CLS < 0,1 e INP ≤ 200 ms com dados reais de campo.
 - **Downloads:** taxa de conclusão ≥ 90% dos cliques em “Baixar dados”; arquivos abrem corretamente no Excel/LibreOffice em pt-BR.
 - **Qualidade percebida:** CSAT pós-tarefa ≥ 4/5; pelo menos 70% dos participantes recomendariam a um colega.
 
@@ -221,5 +236,5 @@ Itens de “alto esforço” de UI agora podem avançar sobre dados versionados;
 
 1. Validar D-004/D-006 com os responsáveis técnicos e registrar a comunicação da mudança SIPAF; fechar D-008 (proveniência e licença das malhas).
 2. Rodar teste rápido de árvore/primeira impressão e de compreensão do glossário com 3–5 pessoas (UI-206/UI-208).
-3. Iniciar a Fase 3: auditoria manual com leitor de tela, mapas com tabela alternativa e teste com participantes com necessidades de acessibilidade.
+3. Concluir a Fase 3: auditoria manual com NVDA/VoiceOver e zoom real em Chromium/Firefox/Safari, aprovação formal do checklist de conteúdo (A11Y-306) e testes com 3–5 participantes com necessidades de acessibilidade (A11Y-305).
 4. Medir LCP/INP/CLS em 4G, ativar deploy automático do GitHub Pages via CI e planejar o design system/limpeza do CSS legado (ENG-403/405).

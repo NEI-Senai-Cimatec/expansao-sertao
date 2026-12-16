@@ -41,3 +41,7 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Executar smoke portátil
         run: python tests/smoke.py
+      - name: Auditoria automatizada axe-core (WCAG 2.0/2.1/2.2 A/AA)
+        run: python tests/a11y.py
+      - name: Verificações assistidas de teclado, reflow e alvos de toque
+        run: python tests/a11y_manual.py

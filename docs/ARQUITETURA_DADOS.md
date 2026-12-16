@@ -1,6 +1,6 @@
 # Plano e arquitetura de dados, rastreabilidade e performance
 
-**Status:** executado na v19 (dados e performance) e ampliado na v20 (Fase 2 e CI) — plano escrito antes da implementação; resultados medidos nas seções 9 e 10
+**Status:** executado na v19 (dados e performance) e ampliado na v20 (Fase 2 e CI) e v21 (Fase 3 — acessibilidade) — plano escrito antes da implementação; resultados medidos nas seções 9 a 11
 **Data:** 15/12/2026
 **Referências:** [ROADMAP_UI_UX.md](ROADMAP_UI_UX.md) (Fases 0, 2 e 4), [DADOS_E_ORIGENS.md](DADOS_E_ORIGENS.md), [PALETA.md](PALETA.md)
 
@@ -208,12 +208,12 @@ O snapshot bruto (4,2 MB) permanece no repositório para auditoria, mas **nunca 
 
 | Recurso inicial (Visão geral) | Bytes | Gzip |
 | --- | ---: | ---: |
-| `index.html` + CSS + `data-loader.js` + `app.js` | 270,8 KB | 82,2 KB |
+| `index.html` + CSS + `data-loader.js` + `app.js` | 280,5 KB | 84,4 KB |
 | Logotipos (WebP + PNG pequeno) | 35,3 KB | 35,3 KB |
 | `data/manifest.json` + `data/curated/v1/core.json` | 37,5 KB | 11,1 KB |
-| **Total inicial** | **343,6 KB** | **128,5 KB** |
+| **Total inicial** | **353,3 KB** | **130,8 KB** |
 
-**Antes (v18):** um único `index.html` de 4,73 MB (≈1,05 MB em gzip) precisava ser baixado/parseado antes da primeira tela. **Depois:** 343,6 KB sem compressão e 128,5 KB em gzip; o peso inicial caiu ~93% em bruto e ~88% em gzip. O orçamento verificado por `verify_data.mjs` é ≤ 400 KB sem compressão e ≤ 160 KB em gzip. Os valores acima são os medidos na v20; a v19 fechou em 318,1 KB / 121,3 KB antes dos recursos da Fase 2.
+**Antes (v18):** um único `index.html` de 4,73 MB (≈1,05 MB em gzip) precisava ser baixado/parseado antes da primeira tela. **Depois:** 353,3 KB sem compressão e 130,8 KB em gzip; o peso inicial caiu ~92,5% em bruto e ~88% em gzip. O orçamento verificado por `verify_data.mjs` é ≤ 400 KB sem compressão e ≤ 160 KB em gzip. Os valores acima são os medidos na v21; a v19 fechou em 318,1 KB / 121,3 KB e a v20 em 343,6 KB / 128,5 KB.
 
 ### 9.3 Carregamento por aba (gzip, incluindo `geo`)
 
@@ -232,13 +232,14 @@ O snapshot bruto (4,2 MB) permanece no repositório para auditoria, mas **nunca 
 - **Domínio:** 32/32 verificações — SIPAF 209/209 e 2.550/2.550; IOI reproduzido nos 27 territórios; APLs 52/38/1; 246 municípios oficiais; PAM R$ 56.234.222 mil; Censo fecha em 762.848; CNPJ 11.913.
 - **Playwright — smoke portátil (`tests/smoke.py`):** **33/33** verificações, usado no workflow de CI; inclui leituras executivas, ZIP + metadados, abas AF persistentes, glossário e mobile 390.
 - **Playwright — regressão estendida:** **66/66** verificações (carregamento sob demanda, deep links, filtros ativos e remoção individual, status/vintagem de APLs, download completo, carregamento, erro HTTP + retry, hash divergente + retry, mobile 360–390 px, viewports 768/1024/1920, sem erros de console).
-- **axe-core 4.10.2:** 16 estados (8 recortes de aba × desktop/mobile), incluindo tema de certificação, filtros e estado vazio, mais o glossário aberto em desktop e mobile, com **0 violações** nas regras WCAG 2.0/2.1/2.2 A/AA. Isso não substitui a auditoria manual com leitor de tela da Fase 3.
+- **axe-core 4.10.2 (`tests/a11y.py`, v21):** **18 estados** (8 recortes × desktop/mobile + glossário aberto), com tabela alternativa do mapa aberta, **0 violações** nas regras WCAG 2.0/2.1/2.2 A/AA.
+- **Verificações assistidas (`tests/a11y_manual.py`, v21):** **38/38** (reflow 320/720 px em 8 estados, skip link, teclado em mapa/tabelas/gráficos/abas/glossário, movimento reduzido, alvos de toque). Não substitui a auditoria manual com leitor de tela nem os testes com pessoas da Fase 3.
 
 ### 9.5 O que ficou deliberadamente para depois
 
 - Validação externa das bases (D-006) e decisão metodológica sobre usar apenas APLs consolidados em futuros índices.
 - Testes de árvore/compreensão com pessoas usuárias (UI-206/UI-208) e revisão ampliada de linguagem.
-- Auditoria manual com leitor de tela, mapas com tabela alternativa e testes com pessoas com necessidades de acessibilidade; design system extraído do CSS legado (ENG-403/405); deploy automático do Pages e medição de LCP/INP/CLS em campo.
+- Auditoria manual com leitor de tela/zoom real e testes com pessoas com necessidades de acessibilidade (A11Y-305); design system extraído do CSS legado (ENG-403/405); deploy automático do Pages e medição de LCP/INP/CLS em campo.
 - O app agora exige servir por HTTP(S) (README e estado de erro orientam). Abrir `index.html` direto por `file://` exibe um painel de erro explicando como subir o servidor local.
 
 ## 10. Evolução v20 — Fase 2 e base de CI
@@ -252,3 +253,13 @@ O dataset `2026.12.15-v1` **não mudou** nesta etapa: o ETL, o manifesto, os has
 - **CI:** `.github/workflows/ci.yml` define os jobs `dados` e `smoke`; `requirements-dev.txt` fixa Playwright 1.62.0; `tests/smoke.py` é portátil (Chromium do Playwright ou `CHROME_PATH`) e executa 33 verificações.
 - **Acessibilidade:** a lista do glossário e as regiões roláveis são focáveis; abas AF suportam teclado; axe-core cobre 16 estados + glossário aberto sem violações A/AA testadas.
 - **Orçamento:** o crescimento de CSS/JS da Fase 2 elevou o peso inicial de 318,1 KB/121,3 KB gzip (v19) para **343,6 KB/128,5 KB gzip (v20)**, ainda dentro do limite de 400 KB/160 KB verificado por `verify_data.mjs`.
+
+## 11. Evolução v21 — Fase 3 (acessibilidade verificável)
+
+Novamente **sem alterar o dataset** `2026.12.15-v1` nem os valores calculados. A mudança está na apresentação e na camada de interação:
+
+- **Mapas acessíveis (`mapA11yBlock` em `choropleth`):** além do SVG, cada mapa gera resumo textual do recorte, combobox de município (com valor e seleção vazia para limpar) e tabela alternativa dentro de `<details>` com todos os municípios e valores. O SVG recebe `role="img"` e nome; os caminhos recebem `aria-label` com município e valor. Selecionar pelo combobox usa `selectMun`, preservando o hash e os demais filtros.
+- **Tabelas e gráficos:** cabeçalhos ordenáveis viram botões `.th-sort` com `aria-sort`; linhas clicáveis recebem `tabindex="0"` e Enter/Espaço; barras acionáveis de `barChartLong` viram `<button type="button">` com `aria-pressed`; as regiões roláveis recebem nomes específicos (`ariaLabel`).
+- **Alvos de toque móveis (≤ 700 px):** controles primários ganham altura mínima de 44 px; botões `.info` ficam com 32×32 px (exceção documentada acima do mínimo AA de 24 px) e links inline seguem a exceção da WCAG 2.5.8.
+- **Auditoria e CI:** `tests/vendor/axe.min.js` (axe-core 4.10.2, MPL-2.0) versionado; `tests/a11y.py` cobre 18 estados (desktop/mobile, tabela alternativa aberta e glossário) com zero violações; `tests/a11y_manual.py` cobre 38 verificações assistidas; o workflow de CI roda os três scripts Playwright. Relatório completo em [ACESSIBILIDADE.md](ACESSIBILIDADE.md).
+- **Orçamento:** o peso inicial passou de 343,6 KB/128,5 KB gzip (v20) para **353,3 KB/130,8 KB gzip (v21)**, ainda dentro de 400 KB/160 KB.

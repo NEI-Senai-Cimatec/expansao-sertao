@@ -980,3 +980,74 @@ details.blk>.info{top:12px;right:12px}
   .glossary-foot{padding:9px 15px;font-size:11px}
   .glossary-close{flex-basis:30px;width:30px;height:30px}
 }
+
+/* ============================================================
+   v21 · Fase 3: alternativa acessível dos mapas
+   ============================================================ */
+.map-a11y{margin-top:12px;padding:12px 13px 11px;border:1px solid var(--line);border-radius:11px;background:#F7FAFD}
+.map-a11y-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:4px}
+.map-a11y-kicker{font-size:9.6px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);line-height:1.35}
+.map-a11y-title{font-size:12.8px;color:var(--navy);font-weight:800;line-height:1.4}
+.map-a11y-summary{margin:0 0 9px;color:#3F566D;font-size:12.2px;line-height:1.55}
+.map-a11y-control{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;margin-bottom:8px}
+.map-a11y-control label{font-size:11.4px;font-weight:700;color:#334F6B}
+.map-a11y-control select{min-height:36px;max-width:100%;min-width:200px;flex:1 1 200px;padding:7px 30px 7px 10px;border:1px solid #B9CFE2;border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:12.6px}
+.map-a11y-control select:hover{border-color:#98B6D2}
+.map-a11y-control select:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.map-a11y-table>summary{cursor:pointer;color:var(--blue);font-size:11.8px;font-weight:700;padding:4px 0;list-style-position:inside}
+.map-a11y-table>summary:hover{color:var(--navy)}
+.map-a11y-table .tscroll{margin-top:6px;max-height:260px;background:#fff}
+.map-a11y-table table.dt{font-size:11.8px}
+.map-a11y-table table.dt thead th{font-size:10.6px}
+.map-a11y-table table.dt th[scope="row"]{text-align:left;font-weight:600;color:#2F4862;background:transparent;padding:7px 8px;font-size:11.8px}
+.map-a11y-table table.dt td{padding:7px 8px;font-size:11.8px}
+@media(max-width:700px){
+  .map-a11y{padding:11px 10px 10px}
+  .map-a11y-title{font-size:12.4px}
+  .map-a11y-control select{min-height:44px;font-size:16px;flex-basis:100%;width:100%}
+  .map-a11y-table>summary{font-size:12px;padding:7px 0}
+}
+
+/* A11Y-304 · ordenação de tabela por botão, foco em linhas clicáveis e barras acionáveis */
+table.dt thead th{padding:0!important;cursor:default}
+table.dt thead th .th-sort{display:flex;align-items:center;justify-content:space-between;gap:4px;width:100%;min-height:36px;margin:0;padding:9px 8px;border:0;background:transparent;color:inherit;font:inherit;font-size:inherit;font-weight:700;line-height:1.3;letter-spacing:inherit;text-align:left;cursor:pointer}
+table.dt thead th.num .th-sort{justify-content:flex-end;text-align:right}
+table.dt thead th .th-sort:hover{background:rgba(255,255,255,.07)}
+table.dt thead th .th-sort:focus-visible{outline:3px solid var(--gold);outline-offset:-3px;border-radius:5px}
+table.dt tbody tr.clk:focus-visible{outline:3px solid var(--blue);outline-offset:-3px;background:#EAF4FC;position:relative;z-index:1}
+button.lbar{appearance:none;width:100%;margin:0;border:0;border-radius:7px;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+button.lbar:hover{background:#F1F7FD}
+button.lbar.on{background:#FFF7DF}
+button.lbar:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* A11Y-303 · alvos de toque no mobile: controles primários com 44 px de altura.
+   Botões de informação ficam com 32 px (mínimo WCAG 2.5.8 = 24 px) por densidade dos cartões. */
+@media(max-width:700px){
+  .ov-btn,.nav-util,#nav button[data-tab],#nav .navgrp,#nav .navsub button.subnav,
+  .clearf,.dlbtn,.state-btn,.map-back,.glossary-close,.glossary-dialog .glossary-close{min-height:44px}
+  .ov-btn{padding-top:12px;padding-bottom:12px}
+  .nav-util{padding-top:10px;padding-bottom:10px}
+  #nav button[data-tab],#nav .navgrp{padding-top:10px;padding-bottom:10px}
+  .filterbar select,.filterbar input[type=search],.inlsel select,.certsearch input,.inlsrch input,.map-a11y-control select{min-height:44px}
+  .filterbar input[type=search]{font-size:16px}
+  .filterbar .wrap{padding-top:10px;padding-bottom:10px}
+  .filter-chip{min-height:44px;padding-top:7px;padding-bottom:7px}
+  .status-seg button{min-height:44px;padding-top:8px;padding-bottom:8px}
+  .af-tabs [role="tab"]{min-height:44px;padding-top:10px;padding-bottom:10px}
+  .zoomctl{gap:6px}
+  .zoomctl button{width:44px;height:44px;font-size:18px}
+  .glossary-close,.glossary-dialog .glossary-close{width:44px;height:44px;flex-basis:44px}
+  .info,.kpi .info,.card .info,.tabdesc .info,details.blk>.info{width:32px;height:32px;font-size:14px;top:9px;right:9px}
+  .kpi .info{top:8px;right:8px}
+  .kpi .val{padding-right:28px}
+  .card h3{padding-right:44px}
+  table.dt thead th .th-sort{min-height:44px;min-width:44px;padding:10px 8px}
+  table.dt tbody td{padding:10px 7px!important}
+  table.dt tbody tr.clk td{padding-top:13px!important;padding-bottom:13px!important}
+  .map-a11y-table table.dt th[scope="row"],.map-a11y-table table.dt td{padding:9px 8px!important}
+  .map-a11y-table>summary{display:flex;align-items:center;min-height:44px}
+  .pamctl select{min-height:44px;font-size:14px}
+  .dlmenu button,.tag.munchip,.estsort,.lg-btn{min-height:44px}
+  .subd>summary{display:flex;align-items:center;min-height:44px}
+  button.lbar.clk{padding-top:8px;padding-bottom:8px}
+}
