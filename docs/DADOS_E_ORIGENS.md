@@ -2,7 +2,7 @@
 
 **Dataset de runtime:** `2026.12.15-v1`
 **Snapshot bruto:** `data/raw/snapshot-2026-12-15.json` (SHA-256 `2f7a95ba99d7e4ff80d57ca00c0f1c7952791f4049cfffad3313f187db07762c`)
-**Manifesto:** `data/manifest.json` · **Changelog:** `data/CHANGELOG.md` · **Arquitetura:** `docs/ARQUITETURA_DADOS.md`
+**Manifesto:** `data/manifest.json` · **Changelog:** `data/CHANGELOG.md` · **Arquitetura:** `docs/ARQUITETURA_DADOS.md` · **Aprovações e decisões:** `docs/DECISOES.md`
 
 Este documento descreve **quais dados formam o painel, de onde vêm, como foram transformados e quais limites permanecem**. A auditoria original foi feita em 15/12/2026 sobre o objeto `DATA` embutido na v18; a v19 passou a ter o snapshot bruto em `data/raw/` e camadas curadas versionadas em `data/curated/v1/`.
 
@@ -125,7 +125,7 @@ Valores em milhares de reais correntes; o painel os exibe em reais (`money()` mu
 
 - **Fonte declarada:** SEI e SDR-BA; Lei estadual nº 13.214/2014; 27 Territórios de Identidade; 417 municípios oficiais.
 - `municipioCodigo` contém o código IBGE; `municipiosGeo` e `terrGeo` têm os polígonos dos mapas SVG; `municipioTerritorio` faz o de-para município → território.
-- **Limitação:** o HTML não registra URL, data de download nem versão das malhas geográficas. A proveniência e a licença das geometrias continuam pendentes (D-08).
+- **Limitação:** o HTML não registra URL, data de download nem versão das malhas geográficas. A proveniência e a licença das geometrias não foram validadas independentemente; em 16/12/2026 isso foi aceito formalmente como limitação conhecida na decisão D-008 ([DECISOES.md](DECISOES.md)), sem nova licença ou checksum de origem.
 
 ## 3. Indicadores e agregações
 
@@ -156,13 +156,13 @@ Os demais 24 territórios mantiveram valores. O top 9 do IOI permaneceu igual. O
 | ID | Situação | Evidência / tratamento | O que permanece |
 | --- | --- | --- | --- |
 | **D-01** | **Resolvido na curadoria** | Três aliases SIPAF normalizados; `nSipafEmp` 190 → 209 e `nSipafProd` 2.344 → 2.550; IDA/Densidade/IOI recalculados e auditados. | Comunicar a mudança de ranking e registrar a versão; nenhum valor foi alterado no bruto. |
-| **D-02** | **Mitigado e explícito** | `status`, `anoReferencia`/`vintageLabel`, `fontePrimaria`, `municipiosNaoOficiais` e filtro por status na aba APLs. O catálogo mantém 91 registros. | Decisão técnica D-006: futuros índices devem usar apenas consolidados? A proposta deve continuar no total principal? |
+| **D-02** | **Mitigado e explícito** | `status`, `anoReferencia`/`vintageLabel`, `fontePrimaria`, `municipiosNaoOficiais` e filtro por status na aba APLs. O catálogo mantém 91 registros (52 consolidados, 38 históricos, 1 proposta). | **Decisão D-006 aprovada em 16/12/2026:** manter a regra vigente para `2026.12.15-v1`; índices usam APLs com polo conforme reconciliados e não são restritos aos 52 consolidados nesta versão. Nova revisão metodológica exigirá novo registro de decisão ([DECISOES.md](DECISOES.md)). |
 | **D-03** | **Resolvido na curadoria** | “Vale do Rio Gavião” separado em `municipiosNaoOficiais`; contagem oficial 247 → 246. | Confirmar com a fonte se a localidade tem outro enquadramento geográfico. |
 | **D-04** | **Documentado** | Censo com 416 municípios; Madre de Deus sem registro e sem imputação. `summary.censo.municipalities = 416`. | Explicitar cobertura em publicações; verificar se a ausência é da fonte ou perda de ETL. |
-| **D-05** | **Mitigado na interface** | PAM marcada como preliminar na Visão geral, aba, fontes e rótulos; KPI explicita o tipo de lavoura. Total R$ 56,2 bi efetivamente soma temporárias e permanentes. | Confirmar externamente vigência e decidir se “Total” deve ser o recorte inicial. |
+| **D-05** | **Mitigado na interface** | PAM marcada como preliminar na Visão geral, aba, fontes e rótulos; KPI explicita o tipo de lavoura. Total R$ 56,2 bi efetivamente soma temporárias e permanentes. | **Decisão D-004 aprovada em 16/12/2026:** manter a PAM 2025 como preliminar, “Temporária” como recorte padrão e “Total” explícito, sem confirmação externa do IBGE nem alteração do snapshot ([DECISOES.md](DECISOES.md)). |
 | **D-06** | **Parcialmente visível** | Campos ausentes permanecem nos dados; KPIs e títulos falam em “plano declarado”. | Padronizar preenchimento na origem; distinguir “não informado” de “não possui”. |
 | **D-07** | **Resolvido** | Snapshot bruto + dez camadas + ETL determinístico + manifesto com hashes/gzip + changelog + verificador de performance. `DATA` não está mais no HTML. | Manter o pipeline em futuras atualizações; CI ainda é backlog (ENG-404). |
-| **D-08** | **Aberto** | Geo e `censo.mun` seguem sem proveniência/versão completa no HTML. | Registrar URL, data, versão e licença das malhas; documentar `censo.mun`. |
+| **D-08** | **Aceito como limitação conhecida (16/12/2026)** | Geo e `censo.mun` seguem sem proveniência/versão completa no HTML. Não houve validação independente, licença nova ou checksum de origem. | **Decisão D-008 aprovada em 16/12/2026:** manter as notas de origem declaradas e registrar URL, data, versão e licença caso as malhas sejam atualizadas em versão futura; não afirmar validação independente ([DECISOES.md](DECISOES.md)). |
 | **D-09** | **Resolvido na curadoria** | Quatro rótulos PAM canônicos nas camadas; o bruto preserva os originais; mapa em `data/reference/crop-labels.json`. | Corrigir também na origem do ETL upstream. |
 | **D-10** | **Esclarecido** | O IOI original é reproduzido pela fórmula contínua (0 divergências nos 27); os componentes exibidos são arredondados, então recompor a partir deles pode diferir até ~0,35 ponto. | Documentação metodológica explica o arredondamento; não é erro de dado. |
 
@@ -175,12 +175,16 @@ Os demais 24 territórios mantiveram valores. O top 9 do IOI permaneceu igual. O
 - **Contagem de APLs e municípios:** a aba APLs conta APLs que incluem o polo **ou** algum município da lista; `territorioAgg.nApls` usa apenas o polo.
 - **Acesso aos dados:** o carregamento de runtime exige HTTP(S). O snapshot bruto e as camadas podem ser lidos diretamente no repositório ou via `node scripts/audit_data.mjs`.
 
-## 5. Próximos passos de dados (Fase 0 residual)
+## 5. Decisões encerradas e próximos passos de dados
 
-1. **Validar D-004/D-006 com os responsáveis técnicos:** vigência da PAM 2025 preliminar, uso de APLs consolidados em futuros índices e validação das regras de Oportunidades/Desafios e da classificação de cadeias SIPAF.
-2. **Fechar D-08:** documentar origem, versão e licença das malhas geográficas e de `censo.mun`.
-3. **Validar as fontes externas:** conferir URLs, datas e eventuais atualizações das bases; não houve rebaixamento independente nesta entrega.
-4. **Levar o pipeline para CI:** executar `build_data.mjs --check`, `audit_data.mjs --strict` e `verify_data.mjs` em pull requests, com atualização versionada das camadas.
+Em **16/12/2026**, o responsável do projeto confirmou as decisões técnicas pré-aprovadas, registradas em [DECISOES.md](DECISOES.md): **D-004** (PAM 2025 preliminar, recorte padrão “Temporária”, sem validação externa do IBGE), **D-006** (metodologia vigente de `2026.12.15-v1`, incluindo pesos/fórmula do IOI, thresholds, classificação SIPAF e uso de APLs com polo, sem restringir aos consolidados nesta versão) e **D-008** (proveniência/licenciamento das malhas aceitos como limitação conhecida). A Fase 0 fica **encerrada para este dataset**, sem alteração de valores, e estes itens deixam de ser pendências decisórias. O aceite é do tratamento no painel, não validação externa independente das fontes.
+
+Para futuras atualizações de dados (não bloqueiam `2026.12.15-v1`):
+
+1. Se houver nova publicação do IBGE ou decisão de revisar pesos/thresholds/classificações, registrar nova decisão e gerar nova versão versionada com changelog;
+2. Se houver atualização das malhas geográficas, registrar URL, data, versão e licença das geometrias e de `censo.mun`;
+3. Conferir URLs, datas e eventuais atualizações das bases externas; não houve validação independente nesta entrega;
+4. Manter o pipeline no CI (`build_data.mjs --check`, `audit_data.mjs --strict`, `verify_data.mjs`), já executado em pull requests, com atualização versionada das camadas.
 
 ## 6. Fontes declaradas no HTML (checklist)
 

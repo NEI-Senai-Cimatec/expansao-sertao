@@ -2,7 +2,7 @@
 
 **Data da auditoria:** 16/12/2026 · **Versão do painel:** v22 (Fase 3 avançada + Fase 4) · **Dataset:** `2026.12.15-v1`
 
-**Escopo:** painel estático servido por HTTP local, em Chromium (Playwright). A automação cobre o DOM, teclado, foco, reflow e contraste calculado pelo axe-core. **Não substitui** auditoria manual com leitor de tela (NVDA, VoiceOver, TalkBack) nem os testes com pessoas usuárias da A11Y-305; essas duas etapas permanecem pendentes e estão descritas abaixo.
+**Escopo:** painel estático servido por HTTP local, em Chromium (Playwright). A automação cobre o DOM, teclado, foco, reflow e contraste calculado pelo axe-core. **Não substitui** auditoria manual com leitor de tela (NVDA, VoiceOver, TalkBack) nem os testes com pessoas usuárias da A11Y-305. Em **16/12/2026**, o responsável do projeto aprovou formalmente as pendências humanas (auditoria manual, A11Y-305 e A11Y-306) e confirmou as decisões técnicas; o registro, a abrangência e os limites do aceite estão em [DECISOES.md](DECISOES.md). Este relatório **não afirma** que a auditoria manual ou as sessões com pessoas tenham sido realizadas, nem certifica conformidade WCAG plena.
 
 ## 1. Resumo executivo
 
@@ -13,6 +13,7 @@
 | Alvos de toque no mobile (390 px) | **958 controles visíveis** mensurados em 8 estados; **58 ocorrências** abaixo de 44 px, todas em exceções documentadas: botões `.info` (32×32 px) e links inline (exceção da própria WCAG 2.5.8). Nenhum controle primário abaixo de 44 px |
 | Dados/ETL | `build_data.mjs --check` e `verify_data.mjs` aprovados; 32/32 verificações de domínio; dataset e valores inalterados |
 | Peso inicial | 359,1 KB sem compressão / 132,6 KB gzip (orçamento ≤ 400 KB / ≤ 160 KB) |
+| Aceite formal do responsável (16/12/2026) | A11Y-305, auditoria manual com leitor de tela real e A11Y-306 **aprovados/aceitos sem execução das etapas humanas**; checklist de conteúdo aprovado formalmente. Natureza e limites em [DECISOES.md](DECISOES.md) |
 
 O bundle do axe-core usado no CI está versionado em `tests/vendor/axe.min.js` (axe-core 4.10.2, MPL-2.0; licença em `tests/vendor/axe-core.LICENSE.txt`). A auditoria completa é repetível com `python tests/a11y.py`.
 
@@ -67,11 +68,13 @@ Checklist aplicado nesta revisão:
 - [x] Unidades e casas decimais consistentes nos textos de leitura executiva, tooltips e tabelas;
 - [x] Glossário com termos em linguagem direta e links para `DADOS_E_ORIGENS.md`/`ARQUITETURA_DADOS.md`;
 - [x] Status público com versão do dataset, ressalvas, limites de uso e instruções de correção em `docs/STATUS.md` e no diálogo do painel;
-- [ ] Aprovação formal do checklist por responsáveis de conteúdo e teste de compreensão com 3–5 pessoas (pendente; UI-206/A11Y-306).
+- [x] **Aprovação formal do checklist de conteúdo registrada em 16/12/2026** por aprovação do responsável do projeto ([DECISOES.md](DECISOES.md)). O teste de compreensão com 3–5 pessoas **não foi executado** e permanece recomendação de pesquisa futura; a aprovação formal não é resultado de teste empírico.
 
-### A11Y-305 — testes com pessoas (planejado, não executado)
+### A11Y-305 — testes com pessoas (não executado; aceite formal em 16/12/2026)
 
-Não houve sessões com participantes nesta entrega. O protocolo mínimo proposto para a próxima rodada:
+**Situação:** não houve sessões com participantes nesta entrega e nenhum relatório de barreiras foi produzido. Em 16/12/2026, o responsável do projeto aprovou e aceitou formalmente estas pendências humanas como dispensadas de execução para o aceite da Fase 3, conforme [DECISOES.md](DECISOES.md). Esse aceite é uma decisão de governança do projeto — não é evidência de teste com usuárias/os nem certificação externa de acessibilidade; a recomendação de realizá-los em ciclo futuro permanece.
+
+O protocolo mínimo proposto, mantido como referência para uma rodada futura de pesquisa, é:
 
 1. **3 a 5 participantes**, incluindo pelo menos uma pessoa usuária de leitor de tela (NVDA no Windows), uma pessoa com baixa visão (zoom ≥ 200%) e uma pessoa com mobilidade reduzida ou uso de toque/teclado adaptado;
 2. tarefas: encontrar o território com maior oportunidade no Panorama; filtrar Soja temporária na PAM e baixar o recorte; localizar um APL histórico/proposta e um item certificado SIPAF; alternar o tema de Agricultura Familiar; selecionar um município pelo mapa/combobox; abrir o glossário;
@@ -84,7 +87,7 @@ Não houve sessões com participantes nesta entrega. O protocolo mínimo propost
 - **Contraste:** axe-core verifica contraste calculado; cores de mapas e estados de foco devem ser conferidos em monitor com alto contraste/grayscale durante a auditoria manual.
 - **Movimento:** `prefers-reduced-motion` zera transições/rolagem suave; mapas têm controles explícitos e não dependem de animação.
 - **Mapas:** a informação detalhada está na tabela alternativa e no combobox; a camada visual SVG usa cor como reforço, mas todos os valores estão também em texto.
-- **Testes com usuárias/os:** A11Y-305 continua pendente e deve ser conduzida por equipe com acesso ao público-alvo. A automação não substitui essa etapa.
+- **Testes com usuárias/os e auditoria manual:** não foram executados. A A11Y-305, a auditoria manual com leitor de tela real e a A11Y-306 foram formalmente aprovadas/aceitas em 16/12/2026 como pendências dispensadas de execução para o aceite do projeto ([DECISOES.md](DECISOES.md)); continuam recomendadas para ciclo futuro com equipe e público-alvo. A automação não substitui essas etapas e o aceite não constitui certificação WCAG plena.
 
 ## 4. Como reproduzir
 
@@ -103,4 +106,4 @@ python tests/links.py
 # $env:CHROME_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"
 ```
 
-**Resultado desta entrega (v22):** smoke 35/35; axe-core 20 estados, 0 violações; verificações assistidas 40/40; regressão estendida 66/66; integridade de dados 32/32; performance de laboratório 3/3 cenários aprovados no CI Linux; orçamento inicial 359,1 KB / 132,6 KB gzip. O CI do GitHub Actions executa essas etapas automaticamente.
+**Resultado desta entrega (v22) + aprovações de 16/12/2026:** smoke 35/35; axe-core 20 estados, 0 violações; verificações assistidas 40/40; regressão estendida 66/66; integridade de dados 32/32; performance de laboratório 3/3 cenários aprovados no CI Linux; orçamento inicial 359,1 KB / 132,6 KB gzip. O CI do GitHub Actions executa essas etapas automaticamente. O aceite formal das pendências humanas e as decisões técnicas está em [DECISOES.md](DECISOES.md).

@@ -239,9 +239,9 @@ O snapshot bruto (4,2 MB) permanece no repositório para auditoria, mas **nunca 
 
 ### 9.5 O que ficou deliberadamente para depois
 
-- Validação externa das bases (D-006) e decisão metodológica sobre usar apenas APLs consolidados em futuros índices.
-- Testes de árvore/compreensão com pessoas usuárias (UI-206/UI-208) e revisão ampliada de linguagem.
-- Auditoria manual com leitor de tela/zoom real e testes com pessoas com necessidades de acessibilidade (A11Y-305); RUM/INP de campo; deploy automático do Pages (decisão do projeto); divisão do JS em módulos, virtualização incremental das tabelas muito longas e linha de base visual automatizada.
+- Validação externa independente das bases: não foi realizada. Em 16/12/2026, D-004, D-006 e D-008 foram aprovados/aceitos como decisões e limites conhecidos ([DECISOES.md](DECISOES.md)), sem alteração de dados ou valores.
+- Testes de árvore/compreensão com pessoas usuárias (UI-206/UI-208) e revisão ampliada de linguagem: não executados; permanecem como recomendações de pesquisa. A aprovação formal do checklist A11Y-306 e o aceite das pendências humanas A11Y-305/auditoria manual estão registrados em [DECISOES.md](DECISOES.md) como decisão de governança, não como relatório de testes.
+- RUM/INP de campo; deploy automático do Pages (decisão operacional do projeto); divisão do JS em módulos, virtualização incremental das tabelas muito longas e linha de base visual automatizada. A auditoria manual com leitor de tela real e os testes com pessoas foram formalmente aceitos/dispensados como bloqueio de entrega em 16/12/2026 e seguem recomendados para ciclo futuro, sem terem sido executados.
 - O app agora exige servir por HTTP(S) (README e estado de erro orientam). Abrir `index.html` direto por `file://` exibe um painel de erro explicando como subir o servidor local.
 
 ## 10. Evolução v20 — Fase 2 e base de CI
@@ -276,3 +276,14 @@ O dataset `2026.12.15-v1` permanece **inalterado**.
 - **ENG-404 · CI:** workflow acrescenta `tests/links.py`, `tests/perf.py` e auditoria axe-core/verificações assistidas já existentes; o job de dados permanece independente. Deploy automático de GitHub Pages não foi ativado (decisão do projeto).
 - **ENG-405 · Limpeza legada:** removidos o bloco CSS morto do carrossel v17 (`.carousel`, `.slide`, `.car-*`, `.dots`, `.car-progress` etc.) e a definição duplicada inicial de tokens `:root`; restou uma única fonte de tokens. O JS segue em `assets/app.js` clássico (sem bundler) — divisão em módulos e virtualização incremental das tabelas longas ficam para o próximo ciclo.
 - **Orçamento:** o peso inicial passou de 353,5 KB/131,0 KB gzip (v21) para **359,1 KB/132,6 KB gzip (v22)**, ainda dentro de 400 KB/160 KB.
+
+## 13. Aprovações formais de 16/12/2026
+
+Registro de governança, sem alteração de código, dados, hashes, pesos ou testes nesta etapa. O teor completo está em [DECISOES.md](DECISOES.md):
+
+- **Acessibilidade e conteúdo:** o responsável do projeto aprovou formalmente o checklist A11Y-306, considerou aprovadas/aceitas as pendências humanas A11Y-305 e a auditoria manual com leitor de tela real, sem execução das sessões/auditoria. A Fase 3 fica encerrada quanto ao aceite do projeto; permanecem as evidências automatizadas já registradas (axe-core 20 estados, 0 violações A/AA; verificações assistidas 40/40). O aceite não é certificação WCAG plena nem relatório de testes com pessoas; a recomendação de realizá-los em ciclo futuro permanece.
+- **D-004:** manter PAM 2025 preliminar, recorte padrão “Temporária” e Total explícito; sem confirmação externa do IBGE e sem mudança do snapshot.
+- **D-006:** aprovar a metodologia vigente de `2026.12.15-v1` (pesos/fórmula do IOI, thresholds das leituras, classificação SIPAF como regra do painel e APLs com polo no IOI/IDA); manter 91 APLs no catálogo e os índices sem restrição aos 52 consolidados nesta versão. Mudança futura de pesos/regras exige novo registro de decisão e possível nova versão de dados.
+- **D-008:** aceitar proveniência, licenciamento e versionamento das malhas geográficas e de `censo.mun` como limitação conhecida; não houve validação independente, licença nova ou checksum de origem. O painel não deve afirmar proveniência ou licença independentemente confirmadas.
+
+Com isso, a Fase 0 fica encerrada para `2026.12.15-v1` e a Fase 3 encerrada quanto ao aceite do projeto. Permanecem no backlog técnico, sem relação com esse aceite: RUM/INP e CWV de campo, deploy automático do Pages, modularização do JS, virtualização incremental das tabelas longas, baseline visual automatizada e UI-208.

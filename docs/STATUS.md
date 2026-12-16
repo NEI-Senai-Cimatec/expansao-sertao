@@ -36,15 +36,17 @@ Esta é a fonte pública de status do painel. O mesmo resumo, com os dados lidos
 | CNPJ (Receita Federal) | outubro/2026 | Estabelecimentos ativos por atividade principal; limpeza de serviços de alimentação e MEIs conforme nota metodológica |
 | CNPO — Produtores Orgânicos (MAPA) | base usada para o componente de Diferenciação do IOI | 7 organizações; não é um censo de toda a produção orgânica |
 
-**Decisões e validações ainda pendentes com os responsáveis técnicos** (registradas em `docs/ROADMAP_UI_UX.md`):
+## Decisões aprovadas e limites conhecidos (16/12/2026)
 
-- **D-004:** confirmar externamente se a PAM 2025 permanece preliminar e qual é o prazo de revisão do IBGE;
-- **D-006:** definir se uma futura versão dos índices usará apenas APLs consolidados;
-- **D-008:** confirmar proveniência, licença e versionamento das malhas geográficas usadas nos mapas.
+O responsável do projeto confirmou as decisões técnicas pré-aprovadas; o registro integral está em [DECISOES.md](DECISOES.md). Essas decisões **não** equivalem a validação externa independente nem a licença nova:
+
+- **D-004 / PAM:** manter a PAM 2025 como **preliminar**, com recorte padrão “Temporária” e opção “Total” explícita; o snapshot não foi atualizado e não houve consulta externa ao IBGE.
+- **D-006 / metodologia e APLs:** aprovar a metodologia vigente de `2026.12.15-v1` — pesos/fórmula do IOI, thresholds das leituras, classificação SIPAF como regra do painel e uso dos APLs com polo no IOI/IDA. O catálogo mantém os **91 APLs** (52 consolidados, 38 históricos, 1 proposta) e os índices **não** são restringidos aos consolidados nesta versão.
+- **D-008 / malhas geográficas:** aceitar proveniência, licença e versionamento das malhas e de `censo.mun` como **limitação conhecida**; não houve validação independente, checksum de origem ou licença nova.
 
 ## Acessibilidade e desempenho
 
-- **Acessibilidade:** auditoria axe-core 4.10.2 em 20 estados (desktop/mobile, alternativa dos mapas aberta, glossário e status dos dados), zero violações WCAG 2.0/2.1/2.2 A/AA testadas; verificações assistidas de teclado, reflow e alvos de toque em `tests/a11y_manual.py`. Limitações e protocolo de testes com pessoas em [ACESSIBILIDADE.md](ACESSIBILIDADE.md). **A auditoria manual com leitor de tela real e as sessões com participantes ainda não foram realizadas.**
+- **Acessibilidade:** auditoria axe-core 4.10.2 em 20 estados (desktop/mobile, alternativa dos mapas aberta, glossário e status dos dados), zero violações WCAG 2.0/2.1/2.2 A/AA testadas; verificações assistidas de teclado, reflow e alvos de toque em `tests/a11y_manual.py`. Em **16/12/2026**, o responsável do projeto **aprovou formalmente** A11Y-306 e considerou **aprovadas/aceitas** as pendências humanas — auditoria manual com leitor de tela real e sessões com 3–5 participantes (A11Y-305) — **sem que essas etapas tenham sido executadas**. O aceite é registro de governança em [DECISOES.md](DECISOES.md) e [ACESSIBILIDADE.md](ACESSIBILIDADE.md), não certificação WCAG plena; a recomendação de realizá-las em ciclo futuro permanece.
 - **Desempenho:** orçamento de peso inicial e medições de laboratório (LCP, CLS, long tasks, transferência gzip) em [PERFORMANCE.md](PERFORMANCE.md); os 3 cenários de laboratório passaram no CI Linux. INP e Core Web Vitals de campo dependem de instrumentação RUM com usuários reais e ainda não estão disponíveis.
 
 ## Como reportar um erro ou dúvida

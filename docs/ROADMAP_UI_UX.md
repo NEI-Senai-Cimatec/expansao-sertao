@@ -6,6 +6,8 @@
 
 **Estado atual:** v17 preservada no histórico; v18 (quick wins de UI), v19 (dados versionados, performance e base da Fase 2), v20 (Fase 2 — clareza, fluxo guiado e CI), v21 (Fase 3 — acessibilidade verificável) e v22 (Fase 4 — status dos dados, performance de laboratório, design system mínimo, link checker e limpeza de CSS legado) entregues na branch `main`.
 
+**Aprovações de 16/12/2026:** o responsável do projeto aprovou formalmente as pendências humanas da Fase 3 (auditoria manual com leitor de tela real, A11Y-306 e sessões A11Y-305) e confirmou as decisões técnicas D-004/D-006/D-008. Registro completo, abrangência e limites do aceite em [DECISOES.md](DECISOES.md).
+
 ## 1. Norte e princípios
 
 **Missão de UX:** permitir que uma pessoa responda, em poucos minutos, *“onde está a oportunidade, qual é a evidência e qual é o limite dessa leitura?”* — no desktop e no celular.
@@ -101,6 +103,18 @@ Princípios de decisão:
 
 **Evidência da v22:** smoke 35/35; regressão estendida 66/66; axe-core 20 estados / 0 violações; verificações assistidas 40/40; performance 3/3 aprovada no CI Linux; links internos OK; 32/32 de domínio; peso inicial **359,1 KB / 132,6 KB gzip**, dentro do orçamento de 400/160 KB; dataset e valores inalterados.
 
+### 2.7 Aprovações formais e encerramento de pendências (16/12/2026)
+
+| Pendência / decisão | O que foi aprovado | Situação das evidências | Efeito no roadmap |
+| --- | --- | --- | --- |
+| **A11Y-305 + auditoria manual com leitor de tela real** | Aceite formal de dispensa de execução como bloqueio de entrega pelo responsável do projeto | **Não executado:** nenhuma sessão com 3–5 participantes, nenhuma revisão com NVDA/VoiceOver/TalkBack/zoom real; nenhum relatório de barreiras. Evidências continuam sendo as automatizadas (axe-core 20 estados, 0 violações A/AA; verificações assistidas 40/40) | Fase 3 encerrada quanto ao aceite em 16/12/2026; não declarar testes com pessoas realizados nem certificação WCAG plena; auditoria/testes humanos seguem recomendados para ciclo futuro |
+| **A11Y-306** | Aprovação formal do checklist de conteúdo pelo responsável do projeto | Checklist aplicado em `docs/ACESSIBILIDADE.md`; teste de compreensão com pessoas **não executado** | Checklist aprovado; teste empírico de compreensão permanece recomendação |
+| **D-004 · PAM** | Manter PAM 2025 como preliminar, recorte padrão “Temporária” e “Total” explícito; sem alteração do snapshot | Sem consulta/confirmação externa do IBGE; rótulos preliminares continuam visíveis | Decisão encerrada para `2026.12.15-v1`; atualização futura exige nova base/versão |
+| **D-006 · metodologia** | Aprovar pesos/fórmula do IOI, thresholds das leituras, classificação SIPAF como regra do painel e uso de APLs com polo; manter o catálogo de 91 APLs e os valores/ranking publicados; não restringir aos 52 consolidados nesta versão | Sem nova revisão metodológica externa ou validação qualitativa de campo; dados inalterados | Decisão encerrada para esta versão; qualquer mudança futura de pesos/regras exigirá novo registro de decisão e possível nova versão de dados |
+| **D-008 · malhas geográficas** | Aceitar como limitação conhecida a proveniência/licença/versionamento das malhas e de `censo.mun` declarados; manter as notas de origem | Sem validação independente, nova licença ou checksum de origem das geometrias | Decisão encerrada por aceite para esta versão; o painel não afirma licenciamento ou proveniência independentemente confirmados |
+
+**Limites do aceite:** INP/CWV de campo via RUM, deploy automático para GitHub Pages, divisão do JS em módulos, virtualização incremental de tabelas longas, baseline visual automatizada, UI-208 e demais iniciativas das Fases 4/5 não fazem parte deste aceite. O registro integral e a natureza de cada aprovação estão em [DECISOES.md](DECISOES.md).
+
 ## 3. Roadmap por fases
 
 As durações são **estimativas relativas** para uma pessoa desenvolvedora com apoio de design/conteúdo; devem ser replanejadas após a Fase 0.
@@ -118,7 +132,9 @@ Sem isso, o restante do roadmap só embeleza uma base com perguntas abertas. Os 
 | D-005 | P1 | Publicar pacote de dados (Parquet/CSV/JSON), ETL, dicionário, checksums e changelog | Pipeline reproduzível a partir dos arquivos; app consome dados versionados, não um blob no HTML |
 | D-006 | P1 | Validar com responsáveis técnicos pesos do IOI, thresholds de Oportunidades/Desafios, classificação de cadeias SIPAF e proveniência das malhas | Ata/registro de validação e notas metodológicas atualizadas |
 
-**Status em 15/12/2026:** D-001, D-003, D-005 e D-009 entregues na v19; D-002 mitigado por status/vintage e filtro, com a decisão de futuro metodológico em D-006; D-004 parcialmente mitigado por rótulos explícitos (vigência externa ainda a confirmar); D-006 pendente de validação com os responsáveis técnicos.
+**Status em 15/12/2026:** D-001, D-003, D-005 e D-009 entregues na v19; D-002 mitigado por status/vintage e filtro, com a decisão de futuro metodológico em D-006; D-004 parcialmente mitigado por rótulos explícitos; D-006 aguardando validação com os responsáveis técnicos.
+
+**Atualização de 16/12/2026:** D-004, D-006 e D-008 foram confirmados/aprovados e registrados em [DECISOES.md](DECISOES.md). A Fase 0 fica **encerrada para o dataset `2026.12.15-v1`** sem validação externa independente e sem alteração de valores; futuras atualizações de bases, pesos ou licenças exigem novo registro de decisão e versionamento.
 
 ### Fase 1 — Quick wins de UI/UX (v18 — **entregue**)
 
@@ -160,7 +176,7 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 | A11Y-305 | P2 | **Testes com pessoas**: pelo menos 3 participantes com necessidades de acessibilidade (leitor de tela, baixa visão, mobilidade) | Relatório de barreiras priorizado e correções críticas concluídas |
 | A11Y-306 | P2 | **Conteúdo e linguagem simples**: revisão de textos para leitura Clara; evitar siglas sem expansão; consistência de unidades e valores | Checklist de conteúdo aprovado; revisão de pelo menos todos os textos de ajuda e erros |
 
-**Status v22:** A11Y-301 (parte automatizada e relatório), A11Y-302, A11Y-303 e A11Y-304 entregues e reauditados com o status dos dados; A11Y-306 com checklist aplicado, aguardando aprovação formal e teste de compreensão. A auditoria manual com leitor de tela/zoom real e os testes com pessoas (A11Y-305) continuam pendentes e são pré-requisito para declarar conformidade plena. Detalhes e limitações em [ACESSIBILIDADE.md](ACESSIBILIDADE.md).
+**Status v22 (atualizado em 16/12/2026):** A11Y-301 a A11Y-304 entregues e reauditados (axe-core 20 estados, 0 violações A/AA; verificações assistidas 40/40). Por aprovação formal do responsável do projeto registrada em [DECISOES.md](DECISOES.md), A11Y-305, a auditoria manual com leitor de tela real e A11Y-306 foram **aprovados/aceitos sem execução das etapas humanas**; o checklist de conteúdo está formalmente aprovado. A Fase 3 está **encerrada quanto ao aceite do projeto** em 16/12/2026. O aceite não constitui certificação externa de conformidade WCAG plena nem relatório de testes com pessoas; a recomendação de realizá-los em ciclo futuro permanece registrada.
 
 **Métrica de saída:** zero violações críticas ou sérias em axe; todos os fluxos principais concluídos apenas com teclado; relatório de teste com usuários sem barreira bloqueante.
 
@@ -193,10 +209,10 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 
 | | **Baixo esforço** | **Alto esforço** |
 | --- | --- | --- |
-| **Alto impacto** | Feito: v18 (quick wins), D-001/D-003/D-009, UI-201–UI-207, ENG-401, ENG-402 (laboratório + otimizações), ENG-403 (design system mínimo), ENG-404 (CI completo) e ENG-406 na v22, além das A11Y-301/302/303/304 | Próximo: auditoria manual com leitor de tela, A11Y-305 testes com pessoas, RUM/INP de campo, divisão do JS em módulos, virtualização incremental e deploy automático (decisão do projeto) |
-| **Médio/baixo impacto** | Feito: UI-207 (versão, status/vintage APL, PAM preliminar, metadados de exportação); ajustes de textos e ícones | Analytics avançado; relatórios PDF; novos indicadores sem validação; D-008 (proveniência geo); UI-208 (teste de árvore) |
+| **Alto impacto** | Feito: v18 (quick wins), D-001/D-003/D-009, UI-201–UI-207, ENG-401, ENG-402 (laboratório + otimizações), ENG-403 (design system mínimo), ENG-404 (CI completo) e ENG-406 na v22; A11Y-301/302/303/304 entregues e A11Y-305/306 aprovados/aceitos formalmente em 16/12/2026 | Próximo (backlog técnico, fora do aceite de 16/12): RUM/INP de campo, divisão do JS em módulos, virtualização incremental, baseline visual automatizada e deploy automático (decisão operacional do projeto) |
+| **Médio/baixo impacto** | Feito: UI-207 (versão, status/vintage APL, PAM preliminar, metadados de exportação); ajustes de textos e ícones; decisões D-004/D-006/D-008 registradas | Analytics avançado; relatórios PDF; novos indicadores sem validação; UI-208 (teste de árvore); recomendações de auditoria manual acessível e testes com pessoas em ciclo futuro |
 
-Itens de “alto esforço” de UI agora podem avançar sobre dados versionados; decisões que alterem o significado dos índices continuam condicionadas a D-006.
+Itens de “alto esforço” de UI agora podem avançar sobre dados versionados. A metodologia vigente foi aprovada para `2026.12.15-v1`; decisões futuras que alterem o significado dos índices, os pesos ou as regras devem ser objeto de novo registro em [DECISOES.md](DECISOES.md) e, se mudarem números, de nova versão do dataset.
 
 ## 5. Métricas de produto e UX
 
@@ -237,19 +253,24 @@ Itens de “alto esforço” de UI agora podem avançar sobre dados versionados;
 - Definir identidade visual oficial, logotipo, tipografia licenciada (Gotham/Univers) ou licença do projeto.
 - Publicar o painel em um domínio ou ativar GitHub Pages sem decisão do projeto.
 
-## 7. Decisões necessárias
+## 7. Decisões registradas e encaminhamentos
 
-1. Quem valida e comunica a mudança de IOI/IDA já registrada em `2026.12.15-v1`, e qual é o canal de comunicação aos usuários do painel?
-2. APLs históricos e propostas devem continuar no total principal ou, em uma futura versão dos índices, restringir o cálculo aos consolidados?
-3. A PAM 2025 ainda é preliminar? O padrão da aba deve ser “Total” ou permanecer “Temporária” com comparação explícita?
-4. Qual é o manual de marca oficial e a licença de uso das fontes/malhas geográficas?
-5. Quem são os usuários prioritários e quais tarefas serão medidas no primeiro teste moderado?
+**Técnicas (aprovadas em 16/12/2026 — [DECISOES.md](DECISOES.md)):**
+
+1. **D-004 / PAM:** manter a PAM 2025 como preliminar, com “Temporária” como recorte padrão e “Total” explícito; sem validação externa nesta versão.
+2. **D-006 / metodologia e APLs:** aprovar a regra vigente para `2026.12.15-v1`: pesos/fórmula do IOI, thresholds das leituras, classificação SIPAF como regra do painel e APLs com polo no IOI/IDA; os 91 registros permanecem no catálogo, sem restringir os índices aos 52 consolidados. Nova alteração metodológica exigirá novo registro de decisão.
+3. **D-008 / malhas geográficas:** aceitar proveniência, licença e versionamento como limitação conhecida; não há validação independente nem licença nova. O manual de marca oficial e o licenciamento das fontes/malhas continuam sem documento externo — o aceite é de tratamento no painel, não de propriedade intelectual.
+
+**Encaminhamentos operacionais e de pesquisa (não bloqueiam o aceite):**
+
+4. Definir quem comunica a mudança de IOI/IDA já registrada em `2026.12.15-v1` e quais são os usuários prioritários das próximas rodadas de pesquisa (UI-208, testes de compreensão e auditoria manual recomendada).
+5. Manter a recomendação de auditoria manual com leitor de tela real, zoom e navegadores adicionais e de testes com pessoas, agora como pesquisa futura e não como condição de entrega da Fase 3.
 
 ---
 
 ### Próximo ciclo sugerido (2 semanas)
 
-1. Validar D-004/D-006 com os responsáveis técnicos e registrar a comunicação da mudança SIPAF; fechar D-008 (proveniência e licença das malhas).
-2. Rodar teste rápido de árvore/primeira impressão e de compreensão do glossário com 3–5 pessoas (UI-206/UI-208).
-3. Concluir a Fase 3: auditoria manual com NVDA/VoiceOver e zoom real em Chromium/Firefox/Safari, aprovação formal do checklist de conteúdo (A11Y-306) e testes com 3–5 participantes com necessidades de acessibilidade (A11Y-305).
-4. Instrumentar RUM para INP/CWV de campo, decidir sobre deploy automático no GitHub Pages, iniciar divisão do JS em módulos e virtualização incremental das tabelas longas; agendar auditoria manual com leitor de tela e sessões A11Y-305.
+1. Registrar a comunicação da mudança de IOI/IDA/SIPAF aos usuários do painel e planejar uma rodada de pesquisa com usuárias/os prioritárias/os.
+2. Instrumentar RUM para INP/Core Web Vitals de campo e decidir sobre deploy automático no GitHub Pages (decisão operacional do projeto).
+3. Avançar na dívida técnica da Fase 4: dividir o JS em módulos, virtualizar/incrementar as tabelas mais longas e construir baseline visual pixel-a-pixel no runner Linux.
+4. Manter como pesquisa recomendada — sem bloquear a entrega — a auditoria manual com NVDA/VoiceOver/zoom em Chromium/Firefox/Safari, os testes com 3–5 participantes com necessidades de acessibilidade (A11Y-305) e o teste de compreensão do glossário/mensagens (UI-206/UI-208).
