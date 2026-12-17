@@ -23,7 +23,7 @@ Esta é a fonte pública de status do painel. O mesmo resumo, com os dados lidos
 - A **auditoria de domínio** (`scripts/audit_data.mjs --strict`) executa 32/32 verificações, incluindo reconciliação SIPAF (209 empreendimentos / 2.550 produtos), IOI/IDA nos 27 territórios, APLs 52 consolidadas / 38 históricas / 1 proposta, 246 municípios oficiais abrangidos, PAM, Censo e CNPJ.
 - O **verificador de integridade** (`scripts/verify_data.mjs`) confere bytes, gzip, SHA-256 de 10/10 camadas, snapshot bruto, dependências de runtime e orçamento de peso inicial (≤ 400 KB sem compressão / ≤ 160 KB gzip).
 - No navegador, cada camada é verificada por **SHA-256 com Web Crypto** antes de renderizar a aba; uma divergência bloqueia a seção com mensagem e botão “Tentar novamente”.
-- O **CI no GitHub Actions** executa auditoria de dados, links internos, smoke Playwright, axe-core (WCAG A/AA), verificações assistidas de teclado/reflow/toque e orçamento de performance em laboratório. A execução do commit `92b50d7` passou em todos os jobs e passos ([ver execução](https://github.com/NEI-Senai-Cimatec/expansao-sertao/actions/runs/49825824310)); consulte [.github/workflows/ci.yml](../.github/workflows/ci.yml) e a aba Actions do repositório.
+- O **CI no GitHub Actions** executa auditoria de dados, links internos, smoke Playwright, axe-core (WCAG A/AA), verificações assistidas de teclado/reflow/toque e orçamento de performance em laboratório. A execução do commit `3becfc8` passou em todos os jobs e passos ([ver execução](https://github.com/NEI-Senai-Cimatec/expansao-sertao/actions/runs/50092159832)); consulte [.github/workflows/ci.yml](../.github/workflows/ci.yml) e a aba Actions do repositório.
 
 ## Bases, período e ressalvas conhecidas
 

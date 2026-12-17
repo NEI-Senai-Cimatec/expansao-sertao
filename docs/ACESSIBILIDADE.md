@@ -17,7 +17,7 @@
 
 O bundle do axe-core usado no CI está versionado em `tests/vendor/axe.min.js` (axe-core 4.10.2, MPL-2.0; licença em `tests/vendor/axe-core.LICENSE.txt`). A auditoria completa é repetível com `python tests/a11y.py`.
 
-O CI em Linux confirmou os passos Playwright (smoke, axe-core, verificações assistidas e performance) no commit `92b50d7` ([execução](https://github.com/NEI-Senai-Cimatec/expansao-sertao/actions/runs/49825824310)). Durante a validação no runner, a tipografia mais larga do Linux revelou um transbordamento de 2 px no gráfico de barras da PAM em 320 px; as trilhas do gráfico foram tornadas flexíveis (`minmax(0, …)` em `.bar-row` e `.bar-val` sem largura mínima rígida) e o reflow passou em todos os estados também com fontes largas.
+O CI em Linux confirmou os passos Playwright (smoke, axe-core, verificações assistidas e performance) no commit `3becfc8` da v23 ([execução](https://github.com/NEI-Senai-Cimatec/expansao-sertao/actions/runs/50092159832)); a mesma suíte já havia sido validada na v22 em `92b50d7`. Durante a validação no runner, a tipografia mais larga do Linux revelou um transbordamento de 2 px no gráfico de barras da PAM em 320 px; as trilhas do gráfico foram tornadas flexíveis (`minmax(0, …)` em `.bar-row` e `.bar-val` sem largura mínima rígida) e o reflow passou em todos os estados também com fontes largas.
 
 ## 2. O que a v21 mudou
 

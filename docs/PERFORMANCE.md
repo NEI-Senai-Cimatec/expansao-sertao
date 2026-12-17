@@ -35,7 +35,7 @@ O cenário mobile usa 390×844 com **4G lento** (150 ms de latência, 1,6 Mbps d
 
 ## Resultados de laboratório
 
-**Execução de referência — CI Linux (GitHub Actions), commit `92b50d7` ([execução](https://github.com/NEI-Senai-Cimatec/expansao-sertao/actions/runs/49825824310)):** os **3 cenários passaram** dentro dos limites de `tests/perf.py`:
+**Execução de referência — CI Linux (GitHub Actions):** revalidada na v23 no commit `3becfc8` ([execução](https://github.com/NEI-Senai-Cimatec/expansao-sertao/actions/runs/50092159832)) e anteriormente na v22 em `92b50d7`. Os **3 cenários passaram** dentro dos limites de `tests/perf.py`:
 
 | Cenário | Limites aprovados no CI | Camadas carregadas |
 | --- | --- | --- |
