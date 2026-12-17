@@ -70,4 +70,4 @@ Correções de dados são registradas em `data/CHANGELOG.md` e geram nova versã
 | 16/12/2026 · v20 | Fase 2: leitura executiva, ZIP + metadados, abas AF, glossário, CI inicial | inalterado |
 | 16/12/2026 · v21 | Fase 3: mapas acessíveis, teclado, alvos de toque, axe-core versionado | inalterado |
 | 16/12/2026 · v22 | Fase 4: status dos dados, orçamento de performance, verificações de links, limpeza de CSS legado e design system documentado | inalterado |
-| 17/12/2026 · v23 | Fase 5 (primeira entrega): relatório executivo/PDF, link reproduzível, feedback contextual e política de privacidade | inalterado |
+| 17/12/2026 · v23 | Fase 5 (primeira entrega): relatório executivo/PDF, link reproduzível, feedback contextual, política de privacidade e filtragem de conteúdo renderizado (AI Slop) | inalterado |

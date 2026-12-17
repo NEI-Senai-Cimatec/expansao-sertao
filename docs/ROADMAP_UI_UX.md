@@ -125,7 +125,7 @@ Princípios de decisão:
 | **Privacidade by design (parcial — sem analytics remoto)** | Documento [PRIVACIDADE.md](PRIVACIDADE.md): minimização, nenhum cookie/beacon/fingerprint, conteúdo controlado pela pessoa, orientação de triagem/retenção e limite do que não foi implementado | Testes confirmam que preparar retorno não navega nem envia rede; nenhuma dependência externa adicionada |
 | **Acessibilidade e desempenho** | Novos controles com alvos ≥ 44 px no mobile e foco visível; diálogos nativos com retorno de foco; impressão com contraste preto/branco e sem controles interativos | axe-core 26 estados / 0 violações; verificações assistidas 44/44; 974 controles móveis, 58 exceções documentadas; laboratório revalidado no CI Linux no commit `3becfc8` |
 
-**Evidência da v23:** smoke 40/40; regressão estendida 66/66; axe-core 26 estados / 0 violações; verificações assistidas 44/44; links internos OK; 32/32 de domínio; peso inicial **377,4 KB / 137,1 KB gzip**, dentro do orçamento de 400/160 KB; dataset e valores inalterados em relação a `2026.12.15-v1`.
+**Evidência da v23:** smoke 41/41; regressão estendida 66/66; axe-core 26 estados / 0 violações; verificações assistidas 44/44; links internos OK; 32/32 de domínio; peso inicial **377,1 KB / 137,1 KB gzip**, dentro do orçamento de 400/160 KB; dataset e valores inalterados em relação a `2026.12.15-v1`.
 
 ## 3. Roadmap por fases
 
@@ -249,7 +249,7 @@ Itens de “alto esforço” de UI agora podem avançar sobre dados versionados.
 
 **Atualização v22 (16/12/2026):** peso inicial **359,1 KB (132,6 KB gzip)**; smoke **35/35**; axe-core **20 estados / 0 violações** (inclui status dos dados); verificações assistidas **40/40**; alvos de toque em 958 controles visíveis no mobile, 58 ocorrências restritas às mesmas exceções documentadas; regressão estendida 66/66; performance de laboratório 3/3 cenários no CI Linux; links internos OK; 32/32 de domínio; CLS mobile da Visão geral 0,2358 → 0,0000.
 
-**Atualização v23 (17/12/2026):** peso inicial **377,4 KB (137,1 KB gzip)**; smoke **40/40**; axe-core **26 estados / 0 violações** (inclui relatório, feedback aberto e feedback preparado em desktop/mobile); verificações assistidas **44/44**; 974 controles visíveis no mobile, 58 exceções documentadas; links internos OK; 32/32 de domínio; performance de laboratório 3/3 cenários no CI; dataset inalterado.
+**Atualização v23 (17/12/2026):** peso inicial **377,1 KB (137,1 KB gzip)**; smoke **41/41**; axe-core **26 estados / 0 violações** (inclui relatório, feedback aberto e feedback preparado em desktop/mobile); verificações assistidas **44/44**; 974 controles visíveis no mobile, 58 exceções documentadas; links internos OK; 32/32 de domínio; performance de laboratório 3/3 cenários no CI; dataset inalterado.
 
 **Metas propostas para as próximas fases** (serão medidas após instrumentação):
 

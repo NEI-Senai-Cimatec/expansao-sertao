@@ -93,6 +93,8 @@ def run():
         page.locator('[data-goto-tab="panorama"]').first.click()
         page.wait_for_selector("#panorama h2", timeout=30000)
         check("Panorama tem leitura executiva", page.locator("#panorama .exec-summary h3").count() == 1)
+        pan_text = page.locator("#panorama").inner_text()
+        check("Desafios corrigem a participação da Bacia do Rio Grande", "Bacia do Rio Grande tem 40% do valor agrícola do estado" in pan_text and "tem 0% do valor agrícola" not in pan_text)
         page.locator("#fTerr").select_option(label="Semiárido Nordeste II")
         page.wait_for_timeout(250)
         check("Resumo muda com o território", "Semiárido Nordeste II" in page.locator("#panorama .exec-summary").inner_text())

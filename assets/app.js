@@ -825,16 +825,16 @@ function renderSobre(){
   const M=window.ECData.manifest||{};
   if(!S){s.innerHTML=statePanel('error','Não foi possível carregar o resumo dos dados.','Tente recarregar a página.');return;}
   const cards=[
-    {tab:'pam',tag:'PAM 2025 · preliminar',title:'Produção Agrícola',desc:'Valor, área e especialização por cultivo e município, com mapas de calor, ranking de culturas e Quociente Locacional.',foot:money(S.pam.valueTotalMil)+' em lavouras temporárias e permanentes'},
+    {tab:'pam',tag:'PAM 2025 · preliminar',title:'Produção Agrícola',desc:'Valor, área e especialização (QL) por cultivo e município, com mapa, ranking e tabela.',foot:money(S.pam.valueTotalMil)+' em lavouras temporárias e permanentes'},
     {tab:'sipaf',tag:'Censo 2017 + SIPAF 2026',title:'Agricultura familiar e médio produtor',desc:'Estabelecimentos rurais, produção, certificação, mecanização, energia elétrica e irrigação por município.',foot:fmt(S.sipaf.enterprises)+' empreendimentos com selo SIPAF'},
-    {tab:'apls',tag:'Arranjos Produtivos Locais',title:'APLs agroindustriais',desc:'Onde as cadeias já estão organizadas, quais produtos e atividades ofertam e quem são os interlocutores de cada arranjo.',foot:fmt(S.apls.total)+' APLs · '+fmt(S.apls.consolidated)+' consolidados no cadastro 2022'},
-    {tab:'emp',tag:'CNPJ · outubro/2026',title:'Agroindústrias',desc:'Estabelecimentos ativos por município, atividade econômica, porte e natureza jurídica, pelo conceito restrito de agroindústria.',foot:fmt(S.emp.establishments)+' estabelecimentos em '+fmt(S.emp.municipalities)+' municípios'}
+    {tab:'apls',tag:'Arranjos Produtivos Locais',title:'APLs agroindustriais',desc:'Cadeias agroindustriais organizadas: polo, municípios integrantes, atividades e produtos de cada APL.',foot:fmt(S.apls.total)+' APLs · '+fmt(S.apls.consolidated)+' consolidados no cadastro 2022'},
+    {tab:'emp',tag:'CNPJ · outubro/2026',title:'Agroindústrias',desc:'Estabelecimentos ativos por município, CNAE, porte e natureza jurídica, no conceito restrito de agroindústria.',foot:fmt(S.emp.establishments)+' estabelecimentos em '+fmt(S.emp.municipalities)+' municípios'}
   ];
   s.innerHTML=
     '<div class="ov-hero" role="group" aria-labelledby="ovHeroTitle">'+
       '<span class="ov-eyebrow">Projeto Expansão SENAI CIMATEC Sertão</span>'+
       '<h2 id="ovHeroTitle">Inteligência territorial para a agroindústria baiana</h2>'+
-      '<p>Um só painel para entender onde a produção agrícola tem escala, como a agricultura familiar se organiza e quais cadeias já contam com arranjos produtivos e agroindústrias na Bahia.</p>'+
+      '<p>Compare territórios, culturas e cadeias com dados públicos de produção agrícola, agricultura familiar, APLs, orgânicos e agroindústrias na Bahia.</p>'+
       '<div class="ov-actions">'+
         '<button type="button" class="ov-btn primary" data-goto-tab="panorama">Explorar o panorama <span aria-hidden="true">→</span></button>'+
         '<button type="button" class="ov-btn" data-goto-tab="pam">Ver produção agrícola</button>'+
@@ -848,7 +848,7 @@ function renderSobre(){
       kpi({val:fmt(S.emp.establishments),lab:'estabelecimentos agroindustriais ativos · CNPJ out/2026',how:'Estabelecimentos ativos na Bahia cuja atividade principal está na delimitação restrita de agroindústria (Favro e Alves, 2020) e nas divisões 01 a 03 da CNAE.',ex:'Inclui microempreendedores individuais, empresários individuais e filiais.'})+
     '</div>'+
     '<div class="ov-section" aria-labelledby="ovExploreTitle">'+
-      '<div class="ov-head"><div><h3 id="ovExploreTitle">Explore o painel</h3><p>Cinco caminhos para ir do diagnóstico à ação.</p></div></div>'+
+      '<div class="ov-head"><div><h3 id="ovExploreTitle">Explore o painel</h3><p>Cinco caminhos para começar pelos dados.</p></div></div>'+
       '<div class="ov-grid">'+
         '<button type="button" class="ov-card featured" data-goto-tab="panorama">'+
           '<span class="ov-tag">Diagnóstico integrado</span>'+
@@ -870,11 +870,11 @@ function renderSobre(){
       '<div class="ov-guide">'+
         '<div class="ov-step"><span class="ov-num" aria-hidden="true">1</span><div><b>Escolha o recorte</b><span>No topo de cada aba, selecione território, município, cultura ou item/produto. O filtro vale para mapas, gráficos e tabelas daquela aba.</span></div></div>'+
         '<div class="ov-step"><span class="ov-num" aria-hidden="true">2</span><div><b>Leia e compare</b><span>Clique em mapas, barras ou linhas para selecionar um município. Use o ícone <b>i</b> de cada indicador para ver como interpretar e um exemplo de leitura.</span></div></div>'+
-        '<div class="ov-step"><span class="ov-num" aria-hidden="true">3</span><div><b>Exporte o recorte</b><span>No fim de cada aba, <b>Baixar dados</b> gera arquivos CSV com os registros filtrados. Nesta página, baixe as bases completas do painel.</span></div></div>'+
+        '<div class="ov-step"><span class="ov-num" aria-hidden="true">3</span><div><b>Exporte o recorte</b><span>Use <b>Baixar dados</b> no topo ou no rodapé: o pacote ZIP traz o CSV e <b>METADADOS.json</b> do recorte. Nesta página, baixe as bases completas do painel.</span></div></div>'+
       '</div>'+
       '<div class="ov-sources">'+
         '<h4>De onde vêm os dados</h4>'+
-        '<p>O painel combina bases públicas de diferentes períodos. Cada gráfico, mapa e tabela informa a fonte e o período no rodapé; as fórmulas dos indicadores estão nas notas metodológicas do Panorama.</p>'+
+        '<p>Bases públicas de períodos diferentes. Cada gráfico, mapa e tabela traz a fonte e o período; as fórmulas dos indicadores estão nas notas metodológicas do Panorama.</p>'+
         '<div class="ov-chips">'+
           '<span class="ov-chip"><i></i>IBGE · PAM 2025</span>'+
           '<span class="ov-chip"><i></i>IBGE · Censo Agropecuário 2017</span>'+
@@ -884,7 +884,7 @@ function renderSobre(){
           '<span class="ov-chip"><i></i>Observatório APL 2022 · RedeSist/BNDES</span>'+
           '<span class="ov-chip"><i></i>SEI / SDR-BA · Territórios de Identidade</span>'+
         '</div>'+
-        '<p class="ov-note"><b>Leia com atenção:</b> os períodos variam por base — o Censo Agropecuário é de 2017 e o CNPJ é de outubro de 2026. Os índices de oportunidade (IOI, IDA) são ferramentas de priorização relativa, não previsões de investimento.</p>'+
+        '<p class="ov-note"><b>Períodos distintos:</b> Censo Agropecuário 2017, PAM 2025 (preliminar) e CNPJ outubro/2026. IOI e IDA orientam priorização relativa; não são previsões de investimento.</p>'+
         '<div class="dataset-badge"><b>Dados '+esc(M.datasetVersion||'versionados')+'</b><span>Snapshot '+esc(M.generatedAt||'—')+'</span><span>'+(window.ECData.integrityAvailable()?'SHA-256 conferido no carregamento':'SHA-256 disponível no manifesto')+'</span><a href="data/manifest.json" target="_blank" rel="noopener">Abrir manifesto e checksums ↗</a></div>'+
       '</div>'+
     '</div>';
@@ -1156,7 +1156,7 @@ function renderApls(){
 
   s.innerHTML='<div class="kicker">Distribuição espacial</div>'+
   '<h2 class="title">Arranjos Produtivos Locais</h2>'+
-  tabDesc('Um <b>Arranjo Produtivo Local (APL)</b> reúne produtores e instituições de um mesmo território em torno de uma especialização, com vínculos de cooperação. Para a expansão do CIMATEC Sertão, os APLs mostram onde as cadeias agroindustriais já estão organizadas e quem são os interlocutores para articular projetos de inovação, capacitação e serviços tecnológicos.',
+  tabDesc('Um <b>Arranjo Produtivo Local (APL)</b> reúne produtores e instituições de um território em torno de uma especialização, com vínculos de cooperação. O painel lista os APLs agroindustriais e detalha polo, municípios integrantes, atividades, produtos e status de vintagem.',
     APL_EXCL_TXT,'Exemplo: um município que integra vários APLs de leite tem base organizada para receber um projeto de beneficiamento de laticínios.','Sobre esta aba')+
   aplSummary+
   statusSeg+
@@ -1472,7 +1472,7 @@ function renderPam(){
 
   s.innerHTML='<div class="kicker">Escala e vocação produtiva</div>'+
   '<h2 class="title">Produção Agrícola Municipal (PAM)</h2>'+
-  tabDesc('Mostra o valor, a área e a especialização da produção agrícola de cada município em <b>2025</b> (resultados preliminares), separando lavouras temporárias e permanentes. Para o projeto, revela as cadeias com escala e vocação para receber beneficiamento e agregação de valor, que é onde a atuação do CIMATEC Sertão tende a gerar mais resultado.')+
+  tabDesc('Valor, área e especialização (QL) da produção agrícola municipal em <b>2025</b> (resultados preliminares), por lavoura temporária e permanente. O recorte padrão é <b>Temporária</b>; use o filtro de tipo de lavoura para ver Permanente ou Total.')+
   pamSummary+
   '<div class="kpis">'+
     kpi({val:money(totVal),lab:(pamCult?'valor da produção de '+cultLabel(C):'valor da produção')+' · '+(pamTipo==='temp'?'lavouras temporárias':(pamTipo==='perm'?'lavouras permanentes':'temporárias + permanentes'))+' (2025)',how:'Valor total da produção agrícola no recorte em 2025 ('+PAM_TIPO_LABEL[pamTipo].toLowerCase()+')'+(pamCult?', apenas da cultura selecionada.':'.'),ex:'Na Bahia, '+PAM_TIPO_LABEL[pamTipo].toLowerCase()+' somou '+money(pamBaTotal())+' em 2025: compare o recorte com esse total para medir seu peso.'})+
@@ -1751,7 +1751,8 @@ function gargalosHtml(muns,terrObj){
     out.push(li('Produção atomizada',lowIda+' territórios com menos de uma organização para cada dois municípios'));
     out.push(li('Governança frágil dos arranjos',semPlano+' de '+DATA.apls.length+' APLs sem plano de desenvolvimento declarado'));
     out.push(li('Diferenciação incipiente','Só '+DATA.organicos.length+' associações e cooperativas de orgânicos, em '+tOrg+' territórios'));
-    out.push(li('Escala concentrada no Oeste',esc(topT.territorio)+' tem '+pc(topT.pamValor,DATA.stateValorTotal)+'% do valor agrícola do estado'));
+    const totalPam=DATA.territorioAgg.reduce((s,t)=>s+(+t.pamValor||0),0);
+    out.push(li('Escala concentrada no Oeste',esc(topT.territorio)+' tem '+pc(topT.pamValor,totalPam)+'% do valor agrícola do estado'));
     return '<ul class="nlist">'+out.join('')+'</ul>';
   }
   const mset=new Set(muns.map(norm));
@@ -1840,7 +1841,7 @@ function empHoverHtml(munName,nk){
 function empTableMount(){
   const rows=empListFiltered();
   const LIM=1500;
-  $('#empCount').textContent=fmt(rows.length)+' estabelecimento(s) no recorte'+(rows.length>LIM?' · exibindo os '+fmt(LIM)+' primeiros pela ordenação; refine a busca ou baixe o CSV':'');
+  $('#empCount').textContent=fmt(rows.length)+' estabelecimento(s) no recorte'+(rows.length>LIM?' · exibindo os '+fmt(LIM)+' primeiros pela ordenação; refine a busca ou baixe os dados no ZIP':'');
   mountTable($('#empTableBox'),{id:'emp',rows,limit:LIM,defSort:{k:'razao',dir:'asc'},maxH:560,ariaLabel:'Tabela de estabelecimentos agroindustriais ativos',
     empty:'Nenhum estabelecimento encontrado para os critérios selecionados.',
     cols:[
@@ -2256,7 +2257,7 @@ function renderEmp(){
   }
   s.innerHTML='<div class="kicker">Estabelecimentos agroindustriais</div>'+
   '<h2 class="title">Agroindústrias</h2>'+
-  tabDesc('Estabelecimentos <b>ativos</b> no Cadastro Nacional da Pessoa Jurídica (CNPJ), em <b>outubro de 2026</b>, da Receita Federal cuja atividade está na delimitação de agroindústria.',
+  tabDesc('Estabelecimentos <b>ativos</b> no Cadastro Nacional da Pessoa Jurídica (CNPJ) da Receita Federal, em <b>outubro de 2026</b>, com atividade principal na delimitação de agroindústria.',
     'Entram os estabelecimentos cuja atividade econômica principal está no conceito restrito de agroindústria de Favro e Alves (2020) ou nas divisões 01 a 03 da CNAE (agropecuária, produção florestal e pesca), já sem os serviços de alimentação registrados como fábrica. MEIs e pequenos produtores estão incluídos. Os critérios estão na nota metodológica ao final da aba.',
     'Em Feira de Santana, filtrar "Fabricação de laticínios" mostra quantas indústrias de laticínios estão instaladas no município e quais são.','Sobre esta aba')+
   empSummary+

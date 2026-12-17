@@ -31,7 +31,7 @@ O cenário mobile usa 390×844 com **4G lento** (150 ms de latência, 1,6 Mbps d
 4. **Rodapé sem deslocamento:** `body:not(.app-ready) footer.site{display:none}` evita que o rodapé apareça no carregamento e salte para baixo quando o conteúdo é renderizado; o CLS da Visão geral mobile caiu de **0,2358** para **0,0000**, e o da PAM mobile ficou em **≈0,03**.
 5. **Fontes largas em 320 px:** trilhas flexíveis em `.bar-row` evitam transbordamento de 2 px no gráfico de barras da PAM observado no runner Linux.
 6. **Diálogos fora do carregamento crítico:** o relatório executivo, o feedback e os botões de ação são `<dialog>`/markup leve que não adicionam dados nem bibliotecas externas; o CSS de impressão só é aplicado em `@media print`. A primeira tela continua carregando apenas `core` e o orçamento permanece dentro do limite.
-7. **Peso inicial:** o orçamento verificado por `scripts/verify_data.mjs` permanece dentro do limite: **377,4 KB sem compressão / 137,1 KB em gzip** (≤ 400 KB / ≤ 160 KB). O valor detalhado está no [README](../README.md) e em [ARQUITETURA_DADOS.md](ARQUITETURA_DADOS.md).
+7. **Peso inicial:** o orçamento verificado por `scripts/verify_data.mjs` permanece dentro do limite: **377,1 KB sem compressão / 137,1 KB em gzip** (≤ 400 KB / ≤ 160 KB). O valor detalhado está no [README](../README.md) e em [ARQUITETURA_DADOS.md](ARQUITETURA_DADOS.md).
 
 ## Resultados de laboratório
 

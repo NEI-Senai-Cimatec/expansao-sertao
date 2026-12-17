@@ -12,7 +12,7 @@
 | Verificações assistidas (`tests/a11y_manual.py`) | **44/44** aprovadas: reflow em 320 e 720 px, skip link, teclado em mapa/tabelas/abas/glossário/status/relatório/feedback, movimento reduzido e alvos de toque |
 | Alvos de toque no mobile (390 px) | **974 controles visíveis** mensurados em 8 estados; **58 ocorrências** abaixo de 44 px, todas em exceções documentadas: botões `.info` (32×32 px) e links inline (exceção da própria WCAG 2.5.8). Nenhum controle primário abaixo de 44 px |
 | Dados/ETL | `build_data.mjs --check` e `verify_data.mjs` aprovados; 32/32 verificações de domínio; dataset e valores inalterados |
-| Peso inicial | 377,4 KB sem compressão / 137,1 KB gzip (orçamento ≤ 400 KB / ≤ 160 KB) |
+| Peso inicial | 377,1 KB sem compressão / 137,1 KB gzip (orçamento ≤ 400 KB / ≤ 160 KB) |
 | Aceite formal do responsável (16/12/2026) | A11Y-305, auditoria manual com leitor de tela real e A11Y-306 **aprovados/aceitos sem execução das etapas humanas**; checklist de conteúdo aprovado formalmente. Natureza e limites em [DECISOES.md](DECISOES.md) |
 
 O bundle do axe-core usado no CI está versionado em `tests/vendor/axe.min.js` (axe-core 4.10.2, MPL-2.0; licença em `tests/vendor/axe-core.LICENSE.txt`). A auditoria completa é repetível com `python tests/a11y.py`.
@@ -107,4 +107,4 @@ python tests/links.py
 # $env:CHROME_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"
 ```
 
-**Resultado desta entrega (v23):** smoke 40/40; axe-core 26 estados, 0 violações; verificações assistidas 44/44; regressão estendida 66/66; integridade de dados 32/32; performance de laboratório 3/3 cenários aprovados no CI Linux; orçamento inicial 377,4 KB / 137,1 KB gzip. O CI do GitHub Actions executa essas etapas automaticamente. O aceite formal das pendências humanas e as decisões técnicas está em [DECISOES.md](DECISOES.md).
+**Resultado desta entrega (v23):** smoke 41/41; axe-core 26 estados, 0 violações; verificações assistidas 44/44; regressão estendida 66/66; integridade de dados 32/32; performance de laboratório 3/3 cenários aprovados no CI Linux; orçamento inicial 377,1 KB / 137,1 KB gzip. O CI do GitHub Actions executa essas etapas automaticamente. O aceite formal das pendências humanas e as decisões técnicas está em [DECISOES.md](DECISOES.md).
