@@ -658,10 +658,104 @@ function createDownloadBox(tab,extraClass){
   };
   return box;
 }
+const FEEDBACK_EMAIL='cimatec-ecoindustrial@fieb.org.br';
+function currentTabTitle(){
+  const s=$('#'+current),h=s&&$('h2.title, .ov-hero h2',s);
+  return h?h.textContent.trim():(TAB_LABEL[current]||current);
+}
+function currentFiltersText(){const items=activeFilterItems();return items.length?items.map(i=>i.label+': '+i.value).join(' · '):'Nenhum filtro ativo';}
+function reportContextEntries(includeWhen=true){
+  const m=window.ECData&&window.ECData.manifest;
+  const out=[['Aba',currentTabTitle()],['Recorte',recorteNome()],['Filtros ativos',currentFiltersText()],['Versão dos dados',(m&&m.datasetVersion)||'—']];
+  if(includeWhen)out.push(['Gerado em',new Date().toLocaleString('pt-BR')]);
+  return out;
+}
+function fillPrintHeader(){
+  const h=$('#printHeader');if(!h)return;
+  h.innerHTML='<div class="ph-brand"><img src="assets/img/logo-expansao.webp" alt="Projeto Expansão CIMATEC Sertão"><div><span>Projeto Expansão SENAI CIMATEC Sertão</span><h1>Relatório executivo do recorte</h1></div></div>'+
+    '<dl class="ph-meta">'+reportContextEntries(true).map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>'+
+    '<p class="ph-note">Documento gerado a partir do painel. Tabelas extensas e controles interativos não fazem parte do PDF executivo; use “Baixar dados” na aba para o CSV completo com metadados. Respeite as notas de origem, as ressalvas de cada base e os limites de uso do painel.</p>';
+}
+function fallbackCopyText(text){
+  const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.left='-9999px';document.body.appendChild(ta);ta.select();
+  let ok=false;try{ok=document.execCommand('copy');}catch(e){ok=false;}ta.remove();return ok;
+}
+function openReport(){
+  const dialog=$('#reportDialog'),body=$('#reportBody');if(!dialog||!body)return;
+  const summary=$('#'+current+' .exec-summary');
+  const preview=summary?summary.innerHTML:'<div class="exec-copy"><span class="exec-kicker">Aba ativa</span><h3>'+esc(currentTabTitle())+'</h3><p>O relatório usa o conteúdo desta aba no recorte atual. Ajuste filtros e controles na própria aba antes de imprimir.</p></div>';
+  body.innerHTML='<p class="report-lead">Prévia do <b>PDF executivo</b> da aba ativa e do recorte atual. A impressão usa os estilos do painel e exclui menus, filtros, botões, tabelas extensas e formulários.</p>'+
+    '<dl class="report-meta">'+reportContextEntries(true).map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('')+'</dl>'+
+    '<div class="report-actions"><button type="button" class="state-btn primary" id="reportPrint">Imprimir / Salvar em PDF</button><button type="button" class="state-btn" id="reportCopyLink">Copiar link do recorte</button></div>'+
+    '<p id="reportStatus" class="fb-status" role="status" aria-live="polite"></p>'+
+    '<div class="report-preview" aria-label="Prévia da leitura executiva">'+preview+'</div>'+
+    '<p class="report-note">Na janela de impressão, escolha <b>Salvar como PDF</b>. O documento inclui o cabeçalho com a versão dos dados, a aba, o recorte, os filtros ativos e a leitura executiva. Para os dados detalhados, baixe o CSV/ZIP do recorte.</p>';
+  const p=$('#reportPrint',body);if(p)p.onclick=()=>{fillPrintHeader();window.print();};
+  const c=$('#reportCopyLink',body);if(c)c.onclick=async()=>{
+    const st=$('#reportStatus',body),url=location.href;
+    try{await navigator.clipboard.writeText(url);if(st)st.textContent='Link do recorte copiado. Ele reproduz aba, filtros e tema.';}
+    catch(e){const ok=fallbackCopyText(url);if(st)st.textContent=ok?'Link do recorte copiado. Ele reproduz aba, filtros e tema.':'Não foi possível copiar automaticamente. Copie o endereço da barra do navegador.';}
+  };
+  fillPrintHeader();
+  dialog.showModal();
+}
+function feedbackContextEntries(){return reportContextEntries(false);}
+function feedbackBody(useful,msg){
+  const lines=['Retorno sobre o painel Expansão Sertão',''];
+  feedbackContextEntries().forEach(([k,v])=>lines.push(k+': '+v));
+  lines.push('', 'Esta aba foi útil para você? '+useful);
+  if(msg)lines.push('', 'Comentário ou sugestão:', msg);
+  lines.push('', '—', 'Mensagem preparada no painel; o envio só acontece pelo meu programa de e-mail ou quando eu colar o texto no canal escolhido.');
+  return lines.join('\r\n');
+}
+function openFeedback(){
+  const dialog=$('#feedbackDialog'),ctx=$('#feedbackContext');if(!dialog)return;
+  if(ctx)ctx.innerHTML=feedbackContextEntries().map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd></div>').join('');
+  const email=$('#feedbackEmail'),st=$('#feedbackStatus');
+  if(email){email.hidden=true;email.href='#';}
+  if(st)st.textContent='';
+  dialog.showModal();
+}
+function prepareFeedback(){
+  const form=$('#feedbackForm'),status=$('#feedbackStatus'),email=$('#feedbackEmail');if(!form)return false;
+  const fd=new FormData(form),useful=String(fd.get('fbUseful')||''),msg=String(fd.get('msg')||'').trim().slice(0,800);
+  if(!useful){
+    if(status)status.textContent='Escolha Sim, Em parte ou Não antes de preparar o retorno.';
+    const r=$('input[name="fbUseful"]',form);if(r)r.focus();
+    return false;
+  }
+  const body=feedbackBody(useful,msg),subject='Retorno sobre o painel Expansão Sertão — '+(TAB_LABEL[current]||current)+' — '+recorteNome();
+  const href='mailto:'+FEEDBACK_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+  if(email){email.href=href;email.hidden=false;email.setAttribute('aria-label','Abrir no meu e-mail a mensagem de retorno preparada');}
+  if(status)status.textContent='Retorno preparado. Abra no seu programa de e-mail ou copie o texto — nada foi enviado automaticamente.';
+  return {body,subject};
+}
+function bindReportDialogs(){
+  const rd=$('#reportDialog'),rc=$('#reportClose');
+  if(rd){if(rc)rc.onclick=()=>rd.close();rd.addEventListener('click',ev=>{if(ev.target===rd)rd.close();});}
+  const fd=$('#feedbackDialog'),fc=$('#feedbackClose'),cancel=$('#feedbackCancel'),form=$('#feedbackForm');
+  if(fd){if(fc)fc.onclick=()=>fd.close();if(cancel)cancel.onclick=()=>fd.close();fd.addEventListener('click',ev=>{if(ev.target===fd)fd.close();});}
+  if(form)form.addEventListener('submit',ev=>{ev.preventDefault();prepareFeedback();});
+  const copy=$('#feedbackCopy');
+  if(copy)copy.onclick=async()=>{
+    const prepared=prepareFeedback();if(!prepared)return;
+    const st=$('#feedbackStatus');
+    try{await navigator.clipboard.writeText(prepared.body);if(st)st.textContent='Texto do retorno copiado. Abra seu e-mail e cole a mensagem.';}
+    catch(e){const ok=fallbackCopyText(prepared.body);if(st)st.textContent=ok?'Texto do retorno copiado. Abra seu e-mail e cole a mensagem.':'Não foi possível copiar automaticamente. Selecione e copie o texto manualmente.';}
+  };
+  window.addEventListener('beforeprint',fillPrintHeader);
+}
 function mountDownload(tab){
   const s=$('#'+tab);if(!s||!DOWNLOADS[tab])return;
-  s.insertBefore(createDownloadBox(tab,'dltop'),s.firstChild);
+  const actions=document.createElement('div');actions.className='tabactions';
+  const report=document.createElement('button');report.type='button';report.className='reportbtn';report.textContent='Relatório do recorte';report.onclick=openReport;
+  actions.appendChild(report);actions.appendChild(createDownloadBox(tab,'dltop'));
+  s.insertBefore(actions,s.firstChild);
   const foot=document.createElement('div');foot.className='dlwrap';foot.appendChild(createDownloadBox(tab,'dlfoot'));s.appendChild(foot);
+  const fb=document.createElement('div');fb.className='feedback-bar';
+  fb.innerHTML='<div><b>Esta aba ajudou no seu trabalho?</b><span>Encontrou um erro ou tem uma sugestão? O retorno é preparado por você — nada é enviado automaticamente.</span></div><button type="button" class="feedback-btn">Enviar retorno desta aba</button>';
+  const fbBtn=$('.feedback-btn',fb);if(fbBtn)fbBtn.onclick=openFeedback;
+  s.appendChild(fb);
 }
 document.addEventListener('click',ev=>{if(!ev.target.closest('.dlbox'))$$('.dlbox.open').forEach(x=>{x.classList.remove('open');const b=$('.dlbtn',x);if(b)b.setAttribute('aria-expanded','false');});});
 
@@ -943,7 +1037,7 @@ function openStatus(){
         '<div><dt>Limites de uso</dt><dd>IOI, IDA e QL são medidas relativas ao recorte e não são previsões de retorno financeiro. Resultados preliminares e bases externas podem ser revisados nas fontes originais.</dd></div>'+
         '<div><dt>Reportar erro ou dúvida</dt><dd>Envie a versão dos dados, a aba e o recorte — ou o arquivo ZIP baixado — para <a href="mailto:cimatec-ecoindustrial@fieb.org.br?subject=Paineis%20Expansao%20Sertao%20-%20retorno%20sobre%20dados">cimatec-ecoindustrial@fieb.org.br</a>.</dd></div>'+
       '</dl>'+
-      '<p class="status-footnote">Painel v22 · atualizado em 16/12/2026. Consulte também <a href="docs/STATUS.md" target="_blank" rel="noopener">a página de status</a>, o <a href="data/CHANGELOG.md" target="_blank" rel="noopener">changelog dos dados</a> e <a href="docs/ACESSIBILIDADE.md" target="_blank" rel="noopener">a auditoria de acessibilidade</a>.</p>';
+      '<p class="status-footnote">Painel v23 · atualizado em 17/12/2026. Consulte também <a href="docs/STATUS.md" target="_blank" rel="noopener">a página de status</a>, o <a href="data/CHANGELOG.md" target="_blank" rel="noopener">changelog dos dados</a>, <a href="docs/ACESSIBILIDADE.md" target="_blank" rel="noopener">a auditoria de acessibilidade</a> e <a href="docs/DECISOES.md" target="_blank" rel="noopener">as aprovações e decisões</a>.</p>';
     }
   }
   dialog.showModal();
@@ -2452,6 +2546,7 @@ async function switchTab(tab,rec){
 async function init(){
   bindGlossary();
   bindStatus();
+  bindReportDialogs();
   document.addEventListener('change',ev=>{
     const sel=ev.target&&ev.target.closest?ev.target.closest('select[data-map-select]'):null;if(!sel)return;
     const name=sel.value;

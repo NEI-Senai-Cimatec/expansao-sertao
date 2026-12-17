@@ -1,6 +1,6 @@
 # Status dos dados e do painel
 
-**Última revisão desta página:** 16/12/2026 · **Painel:** v22 · **Dataset:** `2026.12.15-v1`
+**Última revisão desta página:** 17/12/2026 · **Painel:** v23 · **Dataset:** `2026.12.15-v1`
 
 Esta é a fonte pública de status do painel. O mesmo resumo, com os dados lidos do manifesto em tempo de execução, está disponível no próprio painel pelo botão **Status dos dados** no menu lateral.
 
@@ -46,14 +46,19 @@ O responsável do projeto confirmou as decisões técnicas pré-aprovadas; o reg
 
 ## Acessibilidade e desempenho
 
-- **Acessibilidade:** auditoria axe-core 4.10.2 em 20 estados (desktop/mobile, alternativa dos mapas aberta, glossário e status dos dados), zero violações WCAG 2.0/2.1/2.2 A/AA testadas; verificações assistidas de teclado, reflow e alvos de toque em `tests/a11y_manual.py`. Em **16/12/2026**, o responsável do projeto **aprovou formalmente** A11Y-306 e considerou **aprovadas/aceitas** as pendências humanas — auditoria manual com leitor de tela real e sessões com 3–5 participantes (A11Y-305) — **sem que essas etapas tenham sido executadas**. O aceite é registro de governança em [DECISOES.md](DECISOES.md) e [ACESSIBILIDADE.md](ACESSIBILIDADE.md), não certificação WCAG plena; a recomendação de realizá-las em ciclo futuro permanece.
+- **Acessibilidade:** auditoria axe-core 4.10.2 em 26 estados (desktop/mobile, alternativa dos mapas aberta, glossário, status, relatório e feedback aberto/preparado), zero violações WCAG 2.0/2.1/2.2 A/AA testadas; verificações assistidas de teclado, reflow e alvos de toque em `tests/a11y_manual.py` (44/44). Em **16/12/2026**, o responsável do projeto **aprovou formalmente** A11Y-306 e considerou **aprovadas/aceitas** as pendências humanas — auditoria manual com leitor de tela real e sessões com 3–5 participantes (A11Y-305) — **sem que essas etapas tenham sido executadas**. O aceite é registro de governança em [DECISOES.md](DECISOES.md) e [ACESSIBILIDADE.md](ACESSIBILIDADE.md), não certificação WCAG plena; a recomendação de realizá-las em ciclo futuro permanece.
 - **Desempenho:** orçamento de peso inicial e medições de laboratório (LCP, CLS, long tasks, transferência gzip) em [PERFORMANCE.md](PERFORMANCE.md); os 3 cenários de laboratório passaram no CI Linux. INP e Core Web Vitals de campo dependem de instrumentação RUM com usuários reais e ainda não estão disponíveis.
+
+## Relatório, retorno e privacidade (v23)
+
+- Cada aba oferece **Relatório do recorte** (prévia executiva; “Imprimir / Salvar em PDF” do navegador; “Copiar link do recorte”) e **Enviar retorno desta aba** (Sim / Em parte / Não + comentário opcional). O relatório/PDF inclui o recorte, filtros, versão dos dados e leitura executiva; tabelas extensas ficam no ZIP/CSV.
+- O retorno **não é enviado automaticamente** e o painel não usa cookies, beacon, analytics remoto ou fingerprint: o formulário apenas prepara um texto e um link `mailto:` institucional para você abrir no seu e-mail ou copiar. Detalhes de minimização, retenção e limites em [PRIVACIDADE.md](PRIVACIDADE.md).
 
 ## Como reportar um erro ou dúvida
 
 1. Anote a **versão dos dados** exibida no rodapé ou no painel **Status dos dados**, a **aba** e o **recorte** (território, município, cultura ou filtros ativos).
 2. Se possível, anexe o arquivo `.zip` baixado pelo botão **Baixar dados** do próprio recorte — ele contém o CSV e `METADADOS.json` com filtros, fontes, versão e hash do CSV.
-3. Envie para **[cimatec-ecoindustrial@fieb.org.br](mailto:cimatec-ecoindustrial@fieb.org.br?subject=Paineis%20Expansao%20Sertao%20-%20retorno%20sobre%20dados)** com o assunto indicando “Retorno sobre dados — Painel Expansão Sertão”.
+3. Use **Enviar retorno desta aba** ao fim da seção para preparar a mensagem com o contexto, ou envie diretamente para **[cimatec-ecoindustrial@fieb.org.br](mailto:cimatec-ecoindustrial@fieb.org.br?subject=Paineis%20Expansao%20Sertao%20-%20retorno%20sobre%20dados)** com o assunto “Retorno sobre dados — Painel Expansão Sertão”.
 
 Correções de dados são registradas em `data/CHANGELOG.md` e geram nova versão no manifesto. Correções de interface, acessibilidade ou documentação são registradas no histórico do repositório.
 
@@ -65,3 +70,4 @@ Correções de dados são registradas em `data/CHANGELOG.md` e geram nova versã
 | 16/12/2026 · v20 | Fase 2: leitura executiva, ZIP + metadados, abas AF, glossário, CI inicial | inalterado |
 | 16/12/2026 · v21 | Fase 3: mapas acessíveis, teclado, alvos de toque, axe-core versionado | inalterado |
 | 16/12/2026 · v22 | Fase 4: status dos dados, orçamento de performance, verificações de links, limpeza de CSS legado e design system documentado | inalterado |
+| 17/12/2026 · v23 | Fase 5 (primeira entrega): relatório executivo/PDF, link reproduzível, feedback contextual e política de privacidade | inalterado |

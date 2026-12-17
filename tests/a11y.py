@@ -102,7 +102,7 @@ def main():
                 states += 1
                 ctx.close()
 
-            # Glossário aberto (diálogo modal) em um contexto independente.
+            # Diálogos e formulários abertos em um contexto próprio por dispositivo.
             ctx = browser.new_context(viewport=viewport, locale="pt-BR")
             page = ctx.new_page()
             page.goto(base + "#pam", wait_until="load")
@@ -113,18 +113,29 @@ def main():
             page.wait_for_timeout(200)
             failures += audit(page, f"{device} glossário aberto")
             states += 1
-            ctx.close()
-
-            # Status dos dados aberto (Fase 4 / ENG-406) em contexto independente.
-            ctx = browser.new_context(viewport=viewport, locale="pt-BR")
-            page = ctx.new_page()
-            page.goto(base + "#pam", wait_until="load")
-            page.wait_for_selector("#pam h2", timeout=30000)
-            page.wait_for_timeout(350)
-            page.add_script_tag(path=str(AXE))
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(160)
             page.locator("#statusBtn").click()
             page.wait_for_timeout(220)
             failures += audit(page, f"{device} status dos dados aberto")
+            states += 1
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(160)
+            page.locator("#pam .reportbtn").click()
+            page.wait_for_timeout(220)
+            failures += audit(page, f"{device} relatório do recorte aberto")
+            states += 1
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(160)
+            page.locator("#pam .feedback-btn").click()
+            page.wait_for_timeout(220)
+            failures += audit(page, f"{device} feedback aberto")
+            states += 1
+            page.locator('#feedbackForm input[name="fbUseful"][value="Sim"]').check()
+            page.locator("#feedbackMsg").fill("Comentário de auditoria")
+            page.locator("#feedbackSubmit").click()
+            page.wait_for_timeout(200)
+            failures += audit(page, f"{device} feedback preparado")
             states += 1
             ctx.close()
         browser.close()

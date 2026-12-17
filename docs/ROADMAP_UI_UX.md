@@ -1,10 +1,10 @@
 # Roadmap inicial de UI/UX — Painel Expansão CIMATEC Sertão
 
-**Versão:** 1.3 · 16/12/2026
+**Versão:** 1.4 · 17/12/2026
 
 **Escopo:** experiência do painel web estático e da camada de dados que o alimenta.
 
-**Estado atual:** v17 preservada no histórico; v18 (quick wins de UI), v19 (dados versionados, performance e base da Fase 2), v20 (Fase 2 — clareza, fluxo guiado e CI), v21 (Fase 3 — acessibilidade verificável) e v22 (Fase 4 — status dos dados, performance de laboratório, design system mínimo, link checker e limpeza de CSS legado) entregues na branch `main`.
+**Estado atual:** v17 preservada no histórico; v18 (quick wins de UI), v19 (dados versionados, performance e base da Fase 2), v20 (Fase 2 — clareza, fluxo guiado e CI), v21 (Fase 3 — acessibilidade verificável), v22 (Fase 4 — status dos dados, performance de laboratório, design system mínimo, link checker e limpeza de CSS legado) e v23 (primeira entrega da Fase 5 — relatório executivo do recorte, link reproduzível e feedback contextual com privacidade) entregues na branch `main`.
 
 **Aprovações de 16/12/2026:** o responsável do projeto aprovou formalmente as pendências humanas da Fase 3 (auditoria manual com leitor de tela real, A11Y-306 e sessões A11Y-305) e confirmou as decisões técnicas D-004/D-006/D-008. Registro completo, abrangência e limites do aceite em [DECISOES.md](DECISOES.md).
 
@@ -115,6 +115,18 @@ Princípios de decisão:
 
 **Limites do aceite:** INP/CWV de campo via RUM, deploy automático para GitHub Pages, divisão do JS em módulos, virtualização incremental de tabelas longas, baseline visual automatizada, UI-208 e demais iniciativas das Fases 4/5 não fazem parte deste aceite. O registro integral e a natureza de cada aprovação estão em [DECISOES.md](DECISOES.md).
 
+### 2.8 O que a v23 entregou (Fase 5 — primeira entrega)
+
+| Iniciativa | Entrega | Evidência |
+| --- | --- | --- |
+| **Relatório executivo do recorte / PDF** | Botão “Relatório do recorte” em cada aba, diálogo nativo com aba, recorte, filtros ativos, versão dos dados, data/hora e prévia da leitura executiva; botão **Imprimir / Salvar em PDF** usa `window.print()` e CSS `@media print`; cabeçalho de impressão próprio, somente aba ativa, sem menus/filtros/tabelas extensas/formulários/rodapé | Smoke verifica abertura e modo de impressão; axe-core inclui relatório aberto em desktop/mobile; `tests/a11y_manual.py` testa teclado, foco e Esc |
+| **Link reproduzível** | Botão **Copiar link do recorte** dentro do relatório copia a URL atual (hash já codifica território, município, tipo/cultura PAM, tema AF, status APL e filtros); fallback com seleção/cópia manual | Smoke e verificações de teclado; sem coleta de dados pessoais |
+| **Feedback no contexto** | Bloco “Esta aba ajudou no seu trabalho?” ao fim de cada aba; diálogo/formulário acessível pergunta `Sim / Em parte / Não`, comentário opcional (≤ 800 caracteres), mostra o contexto que será incluído e prepara um `mailto:` ou texto para copiar — **nenhum envio automático** | Smoke verifica contexto, validação, `mailto:` e ausência de envio; axe-core em `feedback aberto` e `feedback preparado` (desktop/mobile); foco/teclado/Esc em verificações assistidas |
+| **Privacidade by design (parcial — sem analytics remoto)** | Documento [PRIVACIDADE.md](PRIVACIDADE.md): minimização, nenhum cookie/beacon/fingerprint, conteúdo controlado pela pessoa, orientação de triagem/retenção e limite do que não foi implementado | Testes confirmam que preparar retorno não navega nem envia rede; nenhuma dependência externa adicionada |
+| **Acessibilidade e desempenho** | Novos controles com alvos ≥ 44 px no mobile e foco visível; diálogos nativos com retorno de foco; impressão com contraste preto/branco e sem controles interativos | axe-core 26 estados / 0 violações; verificações assistidas 44/44; 974 controles móveis, 58 exceções documentadas; laboratório revalidado no CI |
+
+**Evidência da v23:** smoke 40/40; regressão estendida 66/66; axe-core 26 estados / 0 violações; verificações assistidas 44/44; links internos OK; 32/32 de domínio; peso inicial **377,4 KB / 137,1 KB gzip**, dentro do orçamento de 400/160 KB; dataset e valores inalterados em relação a `2026.12.15-v1`.
+
 ## 3. Roadmap por fases
 
 As durações são **estimativas relativas** para uma pessoa desenvolvedora com apoio de design/conteúdo; devem ser replanejadas após a Fase 0.
@@ -197,7 +209,7 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 
 **Métrica de saída:** orçamento de performance atendido em celular intermediário/4G; pipeline de PR com smoke + auditoria de dados; redução do tempo de manutenção de uma alteração simples de texto/filtro.
 
-### Fase 5 — Evolução de produto (contínua)
+### Fase 5 — Evolução de produto (contínua · primeira entrega v23)
 
 - **Analytics de uso com privacidade:** eventos agregados e sem dados pessoais (abas visitadas, downloads por tipo, erros de console), com aviso e opção de não rastrear quando aplicável.
 - **Feedback no contexto:** botão “Este número ajudou?” ou formulário curto ao fim de cada seção, com triagem e SLA.
@@ -205,12 +217,14 @@ Escopo e critérios na seção 2.2. Próximos ajustes de acabamento dentro da me
 - **Expansão de escopo somente após validação:** pecuária nos índices, novos recortes, atualização automática de PAM/CNPJ e séries históricas — cada uma exige decisão metodológica e documentação próprias.
 - **Revisão trimestral do roadmap** com base em dados de uso, feedback e dívida técnica.
 
+**Status v23:** entregues o relatório executivo do recorte com impressão/PDF nativo e link reproduzível, o feedback contextual com preparação local de e-mail/cópia e a política de privacidade correspondente. **Não implementados nesta entrega:** analytics remoto (exige aviso, base legal, retenção e opção de não rastrear), comparação entre anos (requer séries históricas versionadas), geração de PDF sem o diálogo do navegador, acompanhamento automatizado de SLA, expansão de indicadores/pecuária e revisão trimestral com dados de uso. O feedback manual permite iniciar a triagem sem criar rastreamento.
+
 ## 4. Matriz de priorização
 
 | | **Baixo esforço** | **Alto esforço** |
 | --- | --- | --- |
 | **Alto impacto** | Feito: v18 (quick wins), D-001/D-003/D-009, UI-201–UI-207, ENG-401, ENG-402 (laboratório + otimizações), ENG-403 (design system mínimo), ENG-404 (CI completo) e ENG-406 na v22; A11Y-301/302/303/304 entregues e A11Y-305/306 aprovados/aceitos formalmente em 16/12/2026 | Próximo (backlog técnico, fora do aceite de 16/12): RUM/INP de campo, divisão do JS em módulos, virtualização incremental, baseline visual automatizada e deploy automático (decisão operacional do projeto) |
-| **Médio/baixo impacto** | Feito: UI-207 (versão, status/vintage APL, PAM preliminar, metadados de exportação); ajustes de textos e ícones; decisões D-004/D-006/D-008 registradas | Analytics avançado; relatórios PDF; novos indicadores sem validação; UI-208 (teste de árvore); recomendações de auditoria manual acessível e testes com pessoas em ciclo futuro |
+| **Médio/baixo impacto** | Feito: UI-207, ajustes de textos/ícones, decisões D-004/D-006/D-008 e, na **v23**, relatório executivo/PDF, link reproduzível e feedback contextual | Analytics remoto/consentimento; comparação anual; PDF direto sem diálogo; SLA automatizado; novos indicadores sem validação; UI-208; recomendações de auditoria manual acessível e testes com pessoas em ciclo futuro |
 
 Itens de “alto esforço” de UI agora podem avançar sobre dados versionados. A metodologia vigente foi aprovada para `2026.12.15-v1`; decisões futuras que alterem o significado dos índices, os pesos ou as regras devem ser objeto de novo registro em [DECISOES.md](DECISOES.md) e, se mudarem números, de nova versão do dataset.
 
@@ -234,6 +248,8 @@ Itens de “alto esforço” de UI agora podem avançar sobre dados versionados.
 **Atualização v21 (16/12/2026):** peso inicial **353,5 KB (131,0 KB gzip)**; `tests/smoke.py` **33/33**; `tests/a11y.py` **18 estados, 0 violações** (alternativa do mapa aberta + glossário em desktop/mobile); `tests/a11y_manual.py` **38/38** (reflow 320/720 px em 8 estados, teclado, foco, movimento reduzido); **971 controles** de toque medidos no mobile, 60 ocorrências restritas às exceções documentadas (`.info` 32×32 e links inline); 32/32 de domínio; dataset e valores inalterados.
 
 **Atualização v22 (16/12/2026):** peso inicial **359,1 KB (132,6 KB gzip)**; smoke **35/35**; axe-core **20 estados / 0 violações** (inclui status dos dados); verificações assistidas **40/40**; alvos de toque em 958 controles visíveis no mobile, 58 ocorrências restritas às mesmas exceções documentadas; regressão estendida 66/66; performance de laboratório 3/3 cenários no CI Linux; links internos OK; 32/32 de domínio; CLS mobile da Visão geral 0,2358 → 0,0000.
+
+**Atualização v23 (17/12/2026):** peso inicial **377,4 KB (137,1 KB gzip)**; smoke **40/40**; axe-core **26 estados / 0 violações** (inclui relatório, feedback aberto e feedback preparado em desktop/mobile); verificações assistidas **44/44**; 974 controles visíveis no mobile, 58 exceções documentadas; links internos OK; 32/32 de domínio; performance de laboratório 3/3 cenários no CI; dataset inalterado.
 
 **Metas propostas para as próximas fases** (serão medidas após instrumentação):
 
@@ -274,3 +290,4 @@ Itens de “alto esforço” de UI agora podem avançar sobre dados versionados.
 2. Instrumentar RUM para INP/Core Web Vitals de campo e decidir sobre deploy automático no GitHub Pages (decisão operacional do projeto).
 3. Avançar na dívida técnica da Fase 4: dividir o JS em módulos, virtualizar/incrementar as tabelas mais longas e construir baseline visual pixel-a-pixel no runner Linux.
 4. Manter como pesquisa recomendada — sem bloquear a entrega — a auditoria manual com NVDA/VoiceOver/zoom em Chromium/Firefox/Safari, os testes com 3–5 participantes com necessidades de acessibilidade (A11Y-305) e o teste de compreensão do glossário/mensagens (UI-206/UI-208).
+5. Na Fase 5, acompanhar os retornos recebidos pelo canal de e-mail (triagem sugerida em até 5 dias úteis, sem rastreamento automático) e, se aprovado, desenhar analytics agregado com consentimento e opção de não rastrear; só então considerar comparação anual e PDF direto.

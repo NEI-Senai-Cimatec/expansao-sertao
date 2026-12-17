@@ -1,6 +1,6 @@
-# Acessibilidade — auditoria e decisões (atualizada na v22)
+# Acessibilidade — auditoria e decisões (atualizada na v23)
 
-**Data da auditoria:** 16/12/2026 · **Versão do painel:** v22 (Fase 3 avançada + Fase 4) · **Dataset:** `2026.12.15-v1`
+**Data da auditoria:** 17/12/2026 · **Versão do painel:** v23 (Fase 3 + Fase 4 + primeira entrega da Fase 5) · **Dataset:** `2026.12.15-v1`
 
 **Escopo:** painel estático servido por HTTP local, em Chromium (Playwright). A automação cobre o DOM, teclado, foco, reflow e contraste calculado pelo axe-core. **Não substitui** auditoria manual com leitor de tela (NVDA, VoiceOver, TalkBack) nem os testes com pessoas usuárias da A11Y-305. Em **16/12/2026**, o responsável do projeto aprovou formalmente as pendências humanas (auditoria manual, A11Y-305 e A11Y-306) e confirmou as decisões técnicas; o registro, a abrangência e os limites do aceite estão em [DECISOES.md](DECISOES.md). Este relatório **não afirma** que a auditoria manual ou as sessões com pessoas tenham sido realizadas, nem certifica conformidade WCAG plena.
 
@@ -8,11 +8,11 @@
 
 | Evidência | Resultado |
 | --- | --- |
-| axe-core 4.10.2 — regras WCAG 2.0/2.1/2.2 A/AA | **0 violações** em **20 estados** auditados (8 recortes × desktop 1440×1000 e mobile 390×844 + glossário e status dos dados abertos nos dois tamanhos), com a tabela alternativa do mapa aberta |
-| Verificações assistidas (`tests/a11y_manual.py`) | **40/40** aprovadas: reflow em 320 e 720 px, skip link, teclado em mapa/tabelas/abas/glossário/status, movimento reduzido e alvos de toque |
-| Alvos de toque no mobile (390 px) | **958 controles visíveis** mensurados em 8 estados; **58 ocorrências** abaixo de 44 px, todas em exceções documentadas: botões `.info` (32×32 px) e links inline (exceção da própria WCAG 2.5.8). Nenhum controle primário abaixo de 44 px |
+| axe-core 4.10.2 — regras WCAG 2.0/2.1/2.2 A/AA | **0 violações** em **26 estados** auditados (8 recortes × desktop 1440×1000 e mobile 390×844 + glossário, status, relatório e feedback aberto/preparado nos dois tamanhos), com a tabela alternativa do mapa aberta |
+| Verificações assistidas (`tests/a11y_manual.py`) | **44/44** aprovadas: reflow em 320 e 720 px, skip link, teclado em mapa/tabelas/abas/glossário/status/relatório/feedback, movimento reduzido e alvos de toque |
+| Alvos de toque no mobile (390 px) | **974 controles visíveis** mensurados em 8 estados; **58 ocorrências** abaixo de 44 px, todas em exceções documentadas: botões `.info` (32×32 px) e links inline (exceção da própria WCAG 2.5.8). Nenhum controle primário abaixo de 44 px |
 | Dados/ETL | `build_data.mjs --check` e `verify_data.mjs` aprovados; 32/32 verificações de domínio; dataset e valores inalterados |
-| Peso inicial | 359,1 KB sem compressão / 132,6 KB gzip (orçamento ≤ 400 KB / ≤ 160 KB) |
+| Peso inicial | 377,4 KB sem compressão / 137,1 KB gzip (orçamento ≤ 400 KB / ≤ 160 KB) |
 | Aceite formal do responsável (16/12/2026) | A11Y-305, auditoria manual com leitor de tela real e A11Y-306 **aprovados/aceitos sem execução das etapas humanas**; checklist de conteúdo aprovado formalmente. Natureza e limites em [DECISOES.md](DECISOES.md) |
 
 O bundle do axe-core usado no CI está versionado em `tests/vendor/axe.min.js` (axe-core 4.10.2, MPL-2.0; licença em `tests/vendor/axe-core.LICENSE.txt`). A auditoria completa é repetível com `python tests/a11y.py`.
@@ -53,10 +53,11 @@ Exceções documentadas:
 
 ### A11Y-301 — auditoria automatizada versionada
 
-- `tests/a11y.py`: carrega o painel em contexto isolado, testa os estados principais em desktop e mobile, força o estado vazio de Agroindústrias, o filtro de status Propostas dos APLs, uma busca sem resultado em Certificação SIPAF, abre as tabelas alternativas dos mapas, o glossário e o status dos dados, e falha o CI para qualquer violação nas tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22a`, `wcag22aa`.
+- `tests/a11y.py`: carrega o painel em contexto isolado, testa os estados principais em desktop e mobile, força o estado vazio de Agroindústrias, o filtro de status Propostas dos APLs, uma busca sem resultado em Certificação SIPAF, abre as tabelas alternativas dos mapas, o glossário, o status dos dados, o relatório do recorte, o feedback aberto e o feedback preparado, e falha o CI para qualquer violação nas tags `wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22a`, `wcag22aa`.
 - O workflow `.github/workflows/ci.yml` executa, depois de instalar o Chromium do Playwright: `tests/smoke.py`, `tests/a11y.py`, `tests/a11y_manual.py` e `tests/perf.py`; antes, `tests/links.py` valida links internos.
-- `tests/a11y_manual.py`: verificações assistidas por script para reflow (320×700 e 720×560), skip link, mapa por combobox e tabela alternativa, ordenação por teclado, linha por Enter, barra por Espaço, abas AF por setas, foco e fechamento do glossário e do status dos dados, `prefers-reduced-motion` e metas de 44 px.
+- `tests/a11y_manual.py`: verificações assistidas por script para reflow (320×700 e 720×560), skip link, mapa por combobox e tabela alternativa, ordenação por teclado, linha por Enter, barra por Espaço, abas AF por setas, foco e fechamento do glossário, status, relatório e feedback, `prefers-reduced-motion` e metas de 44 px.
 - **Status dos dados (v22, ENG-406):** novo diálogo nativo `#statusDialog`, aberto pelo botão “Status dos dados”, com versão/hash do snapshot, integridade, totais, limites de uso e canal de correção; axe-core zero nas versões desktop e mobile e teste de foco/teclado/Esc em `tests/a11y_manual.py`.
+- **Relatório e feedback (v23, Fase 5):** novos diálogos nativos `#reportDialog` e `#feedbackDialog`. O relatório tem botões “Imprimir / Salvar em PDF” e “Copiar link do recorte”, região de prévia rolável focável e cabeçalho de impressão. O feedback tem grupos de rádio nativos, `textarea` com rótulo, `<fieldset>`/`<legend>`, status em `aria-live`, link de e-mail oculto até preparar o retorno e botão de cópia; foco permanece no diálogo até Esc/fechar e retorna ao botão de origem. Axe-core cobre relatório aberto, feedback aberto e feedback preparado em desktop e mobile; verificações assistidas cobrem teclado, foco, retorno e alvos ≥ 44 px.
 
 ### A11Y-306 — conteúdo e linguagem simples (checklist)
 
@@ -106,4 +107,4 @@ python tests/links.py
 # $env:CHROME_PATH = "C:\Program Files\Google\Chrome\Application\chrome.exe"
 ```
 
-**Resultado desta entrega (v22) + aprovações de 16/12/2026:** smoke 35/35; axe-core 20 estados, 0 violações; verificações assistidas 40/40; regressão estendida 66/66; integridade de dados 32/32; performance de laboratório 3/3 cenários aprovados no CI Linux; orçamento inicial 359,1 KB / 132,6 KB gzip. O CI do GitHub Actions executa essas etapas automaticamente. O aceite formal das pendências humanas e as decisões técnicas está em [DECISOES.md](DECISOES.md).
+**Resultado desta entrega (v23):** smoke 40/40; axe-core 26 estados, 0 violações; verificações assistidas 44/44; regressão estendida 66/66; integridade de dados 32/32; performance de laboratório 3/3 cenários aprovados no CI Linux; orçamento inicial 377,4 KB / 137,1 KB gzip. O CI do GitHub Actions executa essas etapas automaticamente. O aceite formal das pendências humanas e as decisões técnicas está em [DECISOES.md](DECISOES.md).

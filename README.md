@@ -2,7 +2,7 @@
 
 Painel territorial do **Projeto Expansão SENAI CIMATEC Sertão** para leitura integrada da agroindústria e da agricultura familiar na Bahia. O projeto reúne produção agrícola, Censo Agropecuário, certificação SIPAF, Arranjos Produtivos Locais (APLs), orgânicos e estabelecimentos agroindustriais.
 
-[Repositório no GitHub](https://github.com/NEI-Senai-Cimatec/expansao-sertao) · [Abrir o painel](index.html) · [Status dos dados](docs/STATUS.md) · [Aprovações e decisões](docs/DECISOES.md) · [Dados e origens](docs/DADOS_E_ORIGENS.md) · [Arquitetura de dados](docs/ARQUITETURA_DADOS.md) · [Roadmap de UI/UX](docs/ROADMAP_UI_UX.md) · [Acessibilidade](docs/ACESSIBILIDADE.md) · [Performance](docs/PERFORMANCE.md) · [Design system](docs/DESIGN_SYSTEM.md) · [Paleta](docs/PALETA.md) · [Changelog dos dados](data/CHANGELOG.md)
+[Repositório no GitHub](https://github.com/NEI-Senai-Cimatec/expansao-sertao) · [Abrir o painel](index.html) · [Status dos dados](docs/STATUS.md) · [Aprovações e decisões](docs/DECISOES.md) · [Dados e origens](docs/DADOS_E_ORIGENS.md) · [Arquitetura de dados](docs/ARQUITETURA_DADOS.md) · [Roadmap de UI/UX](docs/ROADMAP_UI_UX.md) · [Acessibilidade](docs/ACESSIBILIDADE.md) · [Performance](docs/PERFORMANCE.md) · [Design system](docs/DESIGN_SYSTEM.md) · [Privacidade e feedback](docs/PRIVACIDADE.md) · [Paleta](docs/PALETA.md) · [Changelog dos dados](data/CHANGELOG.md)
 
 [![CI — dados e painel](https://github.com/NEI-Senai-Cimatec/expansao-sertao/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/NEI-Senai-Cimatec/expansao-sertao/actions/workflows/ci.yml)
 
@@ -21,7 +21,7 @@ O painel ajuda a responder três perguntas: **onde há escala produtiva**, **que
 | **Agroindústrias** | Quantos e quais estabelecimentos agroindustriais ativos existem? | Base CNPJ de outubro/2026 por município, CNAE, porte e natureza jurídica, com busca e nota de limpeza |
 | **Orgânicos (dentro do Panorama)** | Onde há associações e cooperativas de orgânicos? | 7 organizações do CNPO usadas no componente de Diferenciação do IOI |
 
-Recursos transversais: **leitura executiva dinâmica** no topo de cada aba; filtros por território e município; chips removíveis para todos os filtros ativos; busca por itens/produtos; seleção por mapa, barra ou linha de tabela; estado do recorte no hash da URL; **glossário acessível**; **status dos dados e do painel** com versão, integridade, limites e canal de correção; **mapas com resumo, combobox e tabela alternativa**; foco por teclado em ordenação, linhas e barras; textos de “como interpretar”; download no topo e no rodapé em **ZIP com CSV + `METADADOS.json`**; e estados de carregamento, erro e vazio com orientação de próximo passo.
+Recursos transversais: **leitura executiva dinâmica** no topo de cada aba; filtros por território e município; chips removíveis para todos os filtros ativos; busca por itens/produtos; seleção por mapa, barra ou linha de tabela; estado do recorte no hash da URL; **glossário acessível**; **status dos dados e do painel** com versão, integridade, limites e canal de correção; **mapas com resumo, combobox e tabela alternativa**; foco por teclado em ordenação, linhas e barras; textos de “como interpretar”; download no topo e no rodapé em **ZIP com CSV + `METADADOS.json`**; **relatório executivo do recorte para imprimir/salvar em PDF**, com link reproduzível; **retorno contextual por aba** preparado localmente para envio manual por e-mail; e estados de carregamento, erro e vazio com orientação de próximo passo.
 
 ## Como executar
 
@@ -79,7 +79,7 @@ assets/app.js  +  assets/styles.css  +  index.html
 - **Rastreabilidade:** o snapshot bruto é a cópia fiel do `DATA` da v18; as camadas curadas são derivadas dele por `scripts/build_data.mjs`. O manifesto registra SHA-256, tamanho, gzip, versão, decisões de curadoria e dependências de cada aba; `data/CHANGELOG.md` explica as correções.
 - **Integridade:** cada camada tem o SHA-256 conferido no navegador com Web Crypto (quando disponível). Se o arquivo não corresponder ao manifesto, o app bloqueia a renderização daquela aba e mostra um erro com “Tentar novamente”.
 - **Performance:** a Visão geral carrega apenas `manifest.json` + `core.json` (8,6 KB gzip de dados). Cada aba carrega somente suas dependências; a lista nominal de 11.913 CNPJs (`emp-list`, 1,1 MB) só é baixada em Agroindústrias ou no download completo.
-- **Peso inicial:** **359,1 KB sem compressão / 132,6 KB em gzip**. Na v18, o arquivo único tinha 4,73 MB (≈1,05 MB em gzip): redução de ~92,4% no peso bruto e ~87% no peso comprimido. O orçamento é verificado por `scripts/verify_data.mjs` (≤ 400 KB sem compressão, ≤ 160 KB em gzip).
+- **Peso inicial:** **377,4 KB sem compressão / 137,1 KB em gzip**. Na v18, o arquivo único tinha 4,73 MB (≈1,05 MB em gzip): redução de ~92% no peso bruto e ~87% no peso comprimido. O orçamento é verificado por `scripts/verify_data.mjs` (≤ 400 KB sem compressão, ≤ 160 KB em gzip).
 - **Pipeline reproduzível:** `node scripts/build_data.mjs` regenera camadas, referências e manifesto; `node scripts/build_data.mjs --check` falha se os arquivos em disco divergirem do build.
 - **Manutenção:** CSS, JavaScript, logotipos e dados saíram do HTML único para `assets/` e `data/`. O logotipo principal foi servido em WebP (30 KB) com fallback PNG, sem alteração de cor. O JavaScript continua sem bundler e sem dependências externas.
 
@@ -142,6 +142,7 @@ O roadmap detalhado, com IDs, critérios de aceite e métricas, está em [docs/R
 | **Fase 2 · fluxo guiado** | **v20:** UI-201 leitura executiva dinâmica em todas as abas; UI-203 download no topo + pacote ZIP com CSV e metadados do recorte; UI-204 Agricultura Familiar em abas de temas com URL persistente e teclado; UI-206 glossário dialog acessível; UI-207 selo de versão, status/vintagem e PAM preliminar. **v19:** UI-202 chips de filtros ativos; UI-205 carregamento/erro/retry/estado vazio | Funcionalidades entregues; UI-208 (teste de árvore com pessoas e ajuste fino de navegação) permanece no backlog de pesquisa. O teste de compreensão de UI-206 não foi executado; a aprovação formal de conteúdo e o aceite das pendências humanas da Fase 3 estão em [DECISOES.md](docs/DECISOES.md) |
 | **Fase 3 · acessibilidade** | **v21:** mapas com resumo dinâmico + combobox + tabela alternativa sob demanda; ordenação de tabela, linhas e barras por teclado; alvos móveis de 44 px com exceções documentadas; axe-core versionado; verificações assistidas; relatório em `docs/ACESSIBILIDADE.md`. **v22:** auditoria ampliada para 20 estados (inclui status dos dados), 40/40 verificações assistidas. v19/v20: abas ARIA, glossário em diálogo nativo | **Encerrada por aceite do responsável em 16/12/2026** ([DECISOES.md](docs/DECISOES.md)): A11Y-305/306 e a auditoria manual com leitor de tela real foram formalmente aprovados/aceitos **sem execução das etapas humanas**; não há certificação externa de conformidade WCAG plena. As recomendações de auditoria manual e testes com pessoas seguem para ciclos futuros |
 | **Fase 4 · arquitetura, performance e manutenção** | **v22:** ENG-406 status dos dados no painel + `docs/STATUS.md`; ENG-402 orçamento de performance em laboratório (`tests/perf.py`) e otimizações (tabela alternativa e tabelas pesadas sob demanda, scroll instantâneo, CLS do rodapé zerado); ENG-403 [DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md); ENG-404 link checker + performance no CI; ENG-405 remoção de tokens duplicados e CSS morto de carrossel; ENG-401 mantido | Avanço forte; RUM/INP de campo, deploy automático do Pages (decisão do projeto), divisão do JS em módulos, virtualização incremental de tabelas longas e linha de base visual automatizada permanecem no backlog |
+| **Fase 5 · evolução de produto** | **v23 (primeira entrega):** relatório executivo do recorte com modo de impressão/PDF e cabeçalho de contexto; copiar link reproduzível; feedback contextual por aba com formulário acessível, `mailto:` e cópia local sem envio automático; política em `docs/PRIVACIDADE.md` | Entregue relatório/link/feedback. Analytics remoto com consentimento, comparação entre anos, geração de PDF sem diálogo do navegador, SLA automatizado e expansão de escopo seguem no backlog contínuo |
 
 ## Estrutura do repositório
 
@@ -149,7 +150,7 @@ O roadmap detalhado, com IDs, critérios de aceite e métricas, está em [docs/R
 .
 ├── index.html                         # entrada estática (HTML sem dados embutidos)
 ├── assets/
-│   ├── styles.css                     # estilos (v18–v22; tokens únicos e CSS legado de carrossel removido)
+│   ├── styles.css                     # estilos (v18–v23; tokens únicos e CSS legado de carrossel removido)
 │   ├── data-loader.js                 # manifesto, fetch sob demanda, cache, SHA-256
 │   ├── app.js                         # painel, inicializadores de camada e estados
 │   └── img/                           # logo-expansao.webp/.png, logo-cimatec.png
@@ -172,8 +173,9 @@ O roadmap detalhado, com IDs, critérios de aceite e métricas, está em [docs/R
 │   ├── STATUS.md                       # página de status do snapshot e canal de correção
 │   ├── DECISOES.md                     # registro de aprovações humanas e decisões técnicas (16/12/2026)
 │   ├── DESIGN_SYSTEM.md                # tokens, componentes e governança de UI
+│   ├── PRIVACIDADE.md                  # relatório, feedback, retenção e limites de coleta
 │   ├── PALETA.md
-│   └── img/                           # prévias da v22
+│   └── img/                           # prévias da v23
 ├── tests/
 │   ├── smoke.py                        # smoke portátil (Playwright)
 │   ├── a11y.py                         # auditoria axe-core WCAG A/AA
@@ -192,15 +194,15 @@ O roadmap detalhado, com IDs, critérios de aceite e métricas, está em [docs/R
 - `node scripts/build_data.mjs --check`: **14 arquivos** (10 camadas, 3 referências e manifesto) reproduzidos de forma determinística.
 - `node scripts/audit_data.mjs --strict`: **32/32** verificações de domínio (SIPAF 209/209 e 2.550/2.550, IOI reproduzido nos 27 territórios, APLs 52/38/1, 246 municípios, PAM, Censo, CNPJ, orgânicos).
 - `node scripts/verify_data.mjs`: hashes/bytes/gzip de **10/10 camadas**, snapshot bruto, referências, dependências de runtime, ETL determinístico e orçamento de performance — todas as verificações aprovadas.
-- **Playwright — smoke portátil (`tests/smoke.py`):** **35/35** verificações, incluindo leituras executivas, chips, download ZIP/`METADADOS.json`, abas de temas da AF com persistência, glossário, status dos dados, deep link e mobile 390.
+- **Playwright — smoke portátil (`tests/smoke.py`):** **40/40** verificações, incluindo leituras executivas, chips, download ZIP/`METADADOS.json`, abas de temas da AF com persistência, glossário, status dos dados, relatório do recorte, modo de impressão, feedback preparado localmente, deep link e mobile 390.
 - **Playwright — regressão estendida local:** **66/66** verificações (carregamento sob demanda, deep links, filtros, mapas/tabelas, download completo, estados de carregamento/erro/hash, teclado, viewports 360–1920), sem erros de console.
-- **axe-core 4.10.2 (`tests/a11y.py`):** **20 estados** (8 recortes de aba × desktop/mobile + glossário e status dos dados abertos nos dois tamanhos), com a tabela alternativa do mapa aberta, zero violações nas regras WCAG 2.0/2.1/2.2 A/AA. Não substitui a auditoria manual com leitor de tela.
-- **Verificações assistidas (`tests/a11y_manual.py`):** **40/40** aprovadas: reflow 320/720 px, skip link, teclado no mapa/tabela/gráficos/abas/glossário/status, movimento reduzido e alvos de toque. No mobile (390 px), 958 controles visíveis mensurados; abaixo de 44 px só as exceções documentadas (botões `.info` 32×32 e links inline).
+- **axe-core 4.10.2 (`tests/a11y.py`):** **26 estados** (8 recortes de aba × desktop/mobile + glossário, status, relatório do recorte e feedback aberto/preparado nos dois tamanhos), com a tabela alternativa do mapa aberta, zero violações nas regras WCAG 2.0/2.1/2.2 A/AA. Não substitui a auditoria manual com leitor de tela.
+- **Verificações assistidas (`tests/a11y_manual.py`):** **44/44** aprovadas: reflow 320/720 px, skip link, teclado no mapa/tabela/gráficos/abas/glossário/status/relatório/feedback, movimento reduzido e alvos de toque. No mobile (390 px), 974 controles visíveis mensurados; abaixo de 44 px só as exceções documentadas (botões `.info` 32×32 e links inline).
 - **Performance de laboratório (`tests/perf.py`):** 3 cenários (desktop PAM, mobile 4G Visão geral e PAM) aprovados no CI Linux nos limites de LCP, CLS, TBT proxy, transferência gzip e camadas; detalhes em [PERFORMANCE.md](docs/PERFORMANCE.md). INP e métricas de campo seguem pendentes de RUM.
 - **Links internos (`tests/links.py`):** documentação e `index.html` sem referências locais ausentes.
 - **GitHub Actions:** o workflow `CI — dados e painel` executou com sucesso os dois jobs, links, smoke, axe-core, verificações assistidas e performance no commit `92b50d7` ([execução](https://github.com/NEI-Senai-Cimatec/expansao-sertao/actions/runs/49825824310)).
 - **Peso inicial:** 359,1 KB sem compressão / 132,6 KB em gzip (orçamento: 400 KB / 160 KB). Camadas em `data/curated/v1` somam ≈3,69 MB (≈690 KB gzip), mas só são baixadas sob demanda.
-- Prévias v22: [Visão geral desktop](docs/img/overview-desktop.png), [Visão geral mobile](docs/img/overview-mobile.png), [Panorama desktop](docs/img/panorama-desktop.png), [Panorama mobile](docs/img/panorama-mobile.png), [Produção Agrícola](docs/img/pam-desktop.png), [APLs com status/vintagem](docs/img/apls-desktop.png), [Agricultura Familiar com abas de temas](docs/img/af-desktop.png), [Glossário](docs/img/glossary-desktop.png), [Mapa com alternativa acessível](docs/img/mapa-acessivel.png) e [Status dos dados](docs/img/status-dados.png).
+- Prévias v23: [Visão geral desktop](docs/img/overview-desktop.png), [Visão geral mobile](docs/img/overview-mobile.png), [Panorama desktop](docs/img/panorama-desktop.png), [Panorama mobile](docs/img/panorama-mobile.png), [Produção Agrícola](docs/img/pam-desktop.png), [APLs com status/vintagem](docs/img/apls-desktop.png), [Agricultura Familiar com abas de temas](docs/img/af-desktop.png), [Glossário](docs/img/glossary-desktop.png), [Mapa com alternativa acessível](docs/img/mapa-acessivel.png), [Status dos dados](docs/img/status-dados.png), [Relatório do recorte](docs/img/relatorio-recorte.png) e [Retorno sobre a aba](docs/img/feedback-retorno.png).
 
 ## Autoria e licença
 

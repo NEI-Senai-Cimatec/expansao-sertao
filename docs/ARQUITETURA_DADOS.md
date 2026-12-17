@@ -1,6 +1,6 @@
 # Plano e arquitetura de dados, rastreabilidade e performance
 
-**Status:** executado na v19 (dados e performance) e ampliado nas v20 (Fase 2 e CI), v21 (Fase 3 — acessibilidade) e v22 (Fase 4 — manutenção, performance, status e design system) — plano escrito antes da implementação; resultados medidos nas seções 9 a 12
+**Status:** executado na v19 (dados e performance) e ampliado nas v20 (Fase 2 e CI), v21 (Fase 3 — acessibilidade), v22 (Fase 4 — manutenção, performance, status e design system) e v23 (Fase 5 — relatório, feedback e privacidade) — plano escrito antes da implementação; resultados medidos nas seções 9 a 14
 **Data:** 15/12/2026
 **Referências:** [ROADMAP_UI_UX.md](ROADMAP_UI_UX.md) (Fases 0, 2 e 4), [DADOS_E_ORIGENS.md](DADOS_E_ORIGENS.md), [PALETA.md](PALETA.md)
 
@@ -208,12 +208,12 @@ O snapshot bruto (4,2 MB) permanece no repositório para auditoria, mas **nunca 
 
 | Recurso inicial (Visão geral) | Bytes | Gzip |
 | --- | ---: | ---: |
-| `index.html` + CSS + `data-loader.js` + `app.js` | 286,4 KB | 86,3 KB |
+| `index.html` + CSS + `data-loader.js` + `app.js` | 304,6 KB | 90,8 KB |
 | Logotipos (WebP + PNG pequeno) | 35,3 KB | 35,3 KB |
 | `data/manifest.json` + `data/curated/v1/core.json` | 37,5 KB | 11,1 KB |
-| **Total inicial** | **359,1 KB** | **132,6 KB** |
+| **Total inicial** | **377,4 KB** | **137,1 KB** |
 
-**Antes (v18):** um único `index.html` de 4,73 MB (≈1,05 MB em gzip) precisava ser baixado/parseado antes da primeira tela. **Depois:** 359,1 KB sem compressão e 132,6 KB em gzip; o peso inicial caiu ~92,4% em bruto e ~87% em gzip. O orçamento verificado por `verify_data.mjs` é ≤ 400 KB sem compressão e ≤ 160 KB em gzip. Os valores acima são os medidos na v22; a v19 fechou em 318,1 KB / 121,3 KB, a v20 em 343,6 KB / 128,5 KB e a v21 em 353,5 KB / 131,0 KB. Os componentes são arredondados e o total é o calculado por `verify_data.mjs`.
+**Antes (v18):** um único `index.html` de 4,73 MB (≈1,05 MB em gzip) precisava ser baixado/parseado antes da primeira tela. **Depois:** 377,4 KB sem compressão e 137,1 KB em gzip; o peso inicial caiu ~92% em bruto e ~87% em gzip. O orçamento verificado por `verify_data.mjs` é ≤ 400 KB sem compressão e ≤ 160 KB em gzip. Os valores acima são os medidos na v23; a v19 fechou em 318,1 KB / 121,3 KB, a v20 em 343,6 KB / 128,5 KB, a v21 em 353,5 KB / 131,0 KB e a v22 em 359,1 KB / 132,6 KB. Os componentes são arredondados e o total é o calculado por `verify_data.mjs`.
 
 ### 9.3 Carregamento por aba (gzip, incluindo `geo`)
 
@@ -230,10 +230,10 @@ O snapshot bruto (4,2 MB) permanece no repositório para auditoria, mas **nunca 
 - **ETL determinístico:** 14 arquivos gerados (10 camadas, 3 referências e manifesto) conferem; `build_data.mjs --check` sem divergências.
 - **Integridade:** 10/10 camadas com bytes, `gzipBytes` e SHA-256 conferindo com o manifesto; snapshot bruto confere; Web Crypto ativo em HTTP local/HTTPS.
 - **Domínio:** 32/32 verificações — SIPAF 209/209 e 2.550/2.550; IOI reproduzido nos 27 territórios; APLs 52/38/1; 246 municípios oficiais; PAM R$ 56.234.222 mil; Censo fecha em 762.848; CNPJ 11.913.
-- **Playwright — smoke portátil (`tests/smoke.py`):** **35/35** verificações, usado no workflow de CI; inclui leituras executivas, ZIP + metadados, abas AF persistentes, glossário, status dos dados e mobile 390.
+- **Playwright — smoke portátil (`tests/smoke.py`):** **40/40** verificações, usado no workflow de CI; inclui leituras executivas, ZIP + metadados, abas AF persistentes, glossário, status dos dados, relatório/impressão, feedback preparado localmente e mobile 390.
 - **Playwright — regressão estendida:** **66/66** verificações (carregamento sob demanda, deep links, filtros ativos e remoção individual, status/vintagem de APLs, download completo, carregamento, erro HTTP + retry, hash divergente + retry, mobile 360–390 px, viewports 768/1024/1920, sem erros de console).
-- **axe-core 4.10.2 (`tests/a11y.py`, v22):** **20 estados** (8 recortes × desktop/mobile + glossário e status dos dados abertos), com tabela alternativa do mapa aberta, **0 violações** nas regras WCAG 2.0/2.1/2.2 A/AA.
-- **Verificações assistidas (`tests/a11y_manual.py`, v22):** **40/40** (reflow 320/720 px em 8 estados, skip link, teclado em mapa/tabelas/gráficos/abas/glossário/status, movimento reduzido, alvos de toque). Não substitui a auditoria manual com leitor de tela nem os testes com pessoas da Fase 3.
+- **axe-core 4.10.2 (`tests/a11y.py`, v23):** **26 estados** (8 recortes × desktop/mobile + glossário, status, relatório e feedback aberto/preparado), com tabela alternativa do mapa aberta, **0 violações** nas regras WCAG 2.0/2.1/2.2 A/AA.
+- **Verificações assistidas (`tests/a11y_manual.py`, v23):** **44/44** (reflow 320/720 px em 8 estados, skip link, teclado em mapa/tabelas/gráficos/abas/glossário/status/relatório/feedback, movimento reduzido, alvos de toque). Não substitui a auditoria manual com leitor de tela nem os testes com pessoas da Fase 3.
 - **Performance de laboratório (`tests/perf.py`, v22):** 3/3 cenários aprovados no CI Linux (LCP, CLS, TBT proxy, transferência gzip e camadas); método e limites em [PERFORMANCE.md](PERFORMANCE.md). INP/Core Web Vitals de campo exigem RUM e não foram medidos.
 - **Links internos (`tests/links.py`, v22):** documentação e `index.html` sem referências locais ausentes.
 
@@ -287,3 +287,14 @@ Registro de governança, sem alteração de código, dados, hashes, pesos ou tes
 - **D-008:** aceitar proveniência, licenciamento e versionamento das malhas geográficas e de `censo.mun` como limitação conhecida; não houve validação independente, licença nova ou checksum de origem. O painel não deve afirmar proveniência ou licença independentemente confirmadas.
 
 Com isso, a Fase 0 fica encerrada para `2026.12.15-v1` e a Fase 3 encerrada quanto ao aceite do projeto. Permanecem no backlog técnico, sem relação com esse aceite: RUM/INP e CWV de campo, deploy automático do Pages, modularização do JS, virtualização incremental das tabelas longas, baseline visual automatizada e UI-208.
+
+## 14. Evolução v23 — Fase 5 (primeira entrega: relatório, link e feedback)
+
+O dataset `2026.12.15-v1` permanece inalterado; não houve novo endpoint, backend, dependência em tempo de execução, cookie ou beacon.
+
+- **Relatório executivo do recorte:** `mountDownload()` agora envolve as ações do topo em `.tabactions` com o botão **Relatório do recorte** e o download. `openReport()` monta um diálogo nativo com aba, recorte, filtros ativos, versão, data/hora e prévia da leitura executiva; o botão `#reportPrint` chama `window.print()`. `fillPrintHeader()` preenche `#printHeader` (fora da tela) com cabeçalho de impressão; o CSS `@media print` oculta navegação, filtros, botões, diálogos, tabelas extensas e rodapé, mostra somente a aba ativa e preserva mapas, leitura executiva, KPIs e gráficos. O navegador gera o PDF via “Salvar como PDF”. O relatório exclui deliberadamente tabelas extensas (dados detalhados ficam no ZIP/CSV).
+- **Link reproduzível:** `#reportCopyLink` copia `location.href` (hash de recorte já existente) usando Clipboard API com fallback local, informando sucesso em região `aria-live`.
+- **Feedback contextual:** `mountDownload()` acrescenta o bloco `.feedback-bar` ao final de cada aba; `openFeedback()` preenche `#feedbackDialog` (diálogo nativo) com contexto (aba, recorte, filtros, versão), pergunta `Sim / Em parte / Não`, aceita comentário opcional ≤ 800 caracteres; `prepareFeedback()` valida, monta texto e `mailto:` com destinatário institucional, mas **não envia**. Link “Abrir no meu e-mail” e botão “Copiar texto” ficam sob ação da pessoa; fallback de cópia local. Política em [PRIVACIDADE.md](PRIVACIDADE.md).
+- **Privacidade e limites:** nenhum analytics remoto/RUM foi adicionado nesta entrega; nenhum dado é persistido ou transmitido ao preparar retorno/relatório. Feedback é uma mensagem manual pelo e-mail institucional; a triagem sugerida é de até 5 dias úteis, sem automação de SLA. Comparação entre anos, PDF direto sem diálogo e analytics com consentimento ficam para próximas entregas.
+- **Acessibilidade:** novos botões, diálogos e formulário são botões nativos/diálogo modal, alvos ≥ 44 px no mobile, foco visível e retorno de foco; auditados em axe-core 26 estados e 44 verificações assistidas. Exceções de alvos permanecem apenas `.info` 32×32 e links inline; 974 controles móveis mensurados, 58 ocorrências.
+- **Orçamento:** o peso inicial passou de 359,1 KB/132,6 KB gzip (v22) para **377,4 KB/137,1 KB gzip (v23)**, ainda dentro de 400 KB/160 KB verificado por `verify_data.mjs`.

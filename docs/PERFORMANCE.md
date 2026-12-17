@@ -1,4 +1,4 @@
-# Desempenho e orçamento — v22 (Fase 4)
+# Desempenho e orçamento — v23 (Fase 4 + primeira entrega da Fase 5)
 
 **Método:** laboratório reproduzível com Chromium headless e `tests/perf.py`; não substitui medição de campo (RUM) com usuários reais.
 
@@ -30,7 +30,8 @@ O cenário mobile usa 390×844 com **4G lento** (150 ms de latência, 1,6 Mbps d
 3. **Sem rolagem suave no carregamento:** troca de aba/deep link usa `scrollTo({behavior:'instant'})`; a animação suave anterior (929 ms no perfil de CPU) atrasava a pintura e o LCP e podia ignorar `prefers-reduced-motion`. A rolagem suave entre temas AF respeita a preferência de movimento reduzido.
 4. **Rodapé sem deslocamento:** `body:not(.app-ready) footer.site{display:none}` evita que o rodapé apareça no carregamento e salte para baixo quando o conteúdo é renderizado; o CLS da Visão geral mobile caiu de **0,2358** para **0,0000**, e o da PAM mobile ficou em **≈0,03**.
 5. **Fontes largas em 320 px:** trilhas flexíveis em `.bar-row` evitam transbordamento de 2 px no gráfico de barras da PAM observado no runner Linux.
-6. **Peso inicial:** o orçamento verificado por `scripts/verify_data.mjs` permanece dentro do limite: **359,1 KB sem compressão / 132,6 KB em gzip** (≤ 400 KB / ≤ 160 KB). O valor detalhado está no [README](../README.md) e em [ARQUITETURA_DADOS.md](ARQUITETURA_DADOS.md).
+6. **Diálogos fora do carregamento crítico:** o relatório executivo, o feedback e os botões de ação são `<dialog>`/markup leve que não adicionam dados nem bibliotecas externas; o CSS de impressão só é aplicado em `@media print`. A primeira tela continua carregando apenas `core` e o orçamento permanece dentro do limite.
+7. **Peso inicial:** o orçamento verificado por `scripts/verify_data.mjs` permanece dentro do limite: **377,4 KB sem compressão / 137,1 KB em gzip** (≤ 400 KB / ≤ 160 KB). O valor detalhado está no [README](../README.md) e em [ARQUITETURA_DADOS.md](ARQUITETURA_DADOS.md).
 
 ## Resultados de laboratório
 
@@ -49,5 +50,6 @@ Os limites incluem margem de segurança para variabilidade de runner; o objetivo
 ## Limitações e próximos passos
 
 - **INP e Core Web Vitals de campo** exigem instrumentação RUM/analytics com consentimento e usuários reais; não foram coletados.
+- **Acessibilidade humana:** os testes com pessoas e a auditoria manual com leitor de tela real foram formalmente aceitos/dispensados em 16/12/2026 ([DECISOES.md](DECISOES.md)) e não foram executados; o aceite não é certificação WCAG plena.
 - A medição de laboratório usa servidor local com gzip; GitHub Pages/CDN, latência real de rede e dispositivos intermediários variam.
 - Próxima otimização estrutural: renderização incremental/virtualização das tabelas muito longas (Censo/EMP) e possível divisão do JS em módulos, mantendo o app estático sem bundler. O baseline visual pixel-a-pixel também segue pendente (ver [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)).

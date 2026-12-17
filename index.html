@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="assets/styles.css"></head>
 <body>
 <a class="skip-link" href="#conteudo">Pular para o conteúdo principal</a>
+<section id="printHeader" class="print-header" aria-hidden="true"></section>
 <noscript><div class="state-panel state-error" role="alert"><div><b>JavaScript é necessário para carregar os dados.</b><p>Ative o JavaScript no navegador ou consulte os arquivos em <a href="data/manifest.json">data/manifest.json</a>.</p></div></div></noscript>
 <header><div class="hd">
   <div class="hd-logo"><picture><source srcset="assets/img/logo-expansao.webp" type="image/webp"><img src="assets/img/logo-expansao.png" alt="Projeto Expansão CIMATEC Sertão"></picture></div>
@@ -96,6 +97,42 @@
   </div>
   <div id="statusBody" class="status-body" tabindex="0" role="region" aria-label="Informações de versão, integridade e limites de uso"></div>
   <div class="glossary-foot"><a href="docs/STATUS.md" target="_blank" rel="noopener">Página de status</a> · <a href="data/CHANGELOG.md" target="_blank" rel="noopener">Changelog dos dados</a> · <a href="mailto:cimatec-ecoindustrial@fieb.org.br?subject=Paineis%20Expansao%20Sertao%20-%20retorno%20sobre%20dados">Reportar erro ou dúvida</a></div>
+</dialog>
+
+<dialog id="reportDialog" class="glossary-dialog report-dialog" aria-labelledby="reportTitle">
+  <div class="glossary-head">
+    <div><span class="glossary-kicker">Documento do recorte</span><h2 id="reportTitle">Relatório executivo do recorte</h2></div>
+    <button type="button" class="glossary-close" id="reportClose" aria-label="Fechar relatório do recorte">×</button>
+  </div>
+  <div id="reportBody" class="report-body" tabindex="0" role="region" aria-label="Prévia, contexto e ações do relatório"></div>
+</dialog>
+
+<dialog id="feedbackDialog" class="glossary-dialog feedback-dialog" aria-labelledby="feedbackTitle">
+  <div class="glossary-head">
+    <div><span class="glossary-kicker">Retorno sobre o painel</span><h2 id="feedbackTitle">Enviar retorno desta aba</h2></div>
+    <button type="button" class="glossary-close" id="feedbackClose" aria-label="Fechar formulário de retorno">×</button>
+  </div>
+  <form id="feedbackForm" class="feedback-form" novalidate>
+    <p class="glossary-intro">Ajude a priorizar correções e melhorias. Nada é enviado automaticamente: o painel apenas prepara uma mensagem para você abrir no seu e-mail ou copiar.</p>
+    <fieldset class="fb-context"><legend>Contexto incluído no retorno</legend><dl id="feedbackContext"></dl></fieldset>
+    <fieldset class="fb-useful"><legend>Esta aba foi útil para você?</legend>
+      <div class="fb-options">
+        <label><input type="radio" name="fbUseful" value="Sim" required> Sim</label>
+        <label><input type="radio" name="fbUseful" value="Em parte" required> Em parte</label>
+        <label><input type="radio" name="fbUseful" value="Não" required> Não</label>
+      </div>
+    </fieldset>
+    <label for="feedbackMsg">Comentário ou sugestão (opcional, até 800 caracteres)</label>
+    <textarea id="feedbackMsg" name="msg" rows="4" maxlength="800" placeholder="Ex.: não encontrei o botão de download neste recorte."></textarea>
+    <p class="fb-note">Não inclua dados pessoais, senhas ou informações confidenciais. O retorno é uma mensagem escrita por você, não uma coleta automática de uso.</p>
+    <div class="fb-actions">
+      <button type="submit" class="state-btn primary" id="feedbackSubmit">Preparar retorno</button>
+      <button type="button" class="state-btn" id="feedbackCopy">Copiar texto</button>
+      <a id="feedbackEmail" class="state-btn fb-email" hidden href="#" aria-label="Abrir mensagem de retorno no meu programa de e-mail">Abrir no meu e-mail</a>
+      <button type="button" class="state-btn" id="feedbackCancel">Cancelar</button>
+    </div>
+    <p id="feedbackStatus" class="fb-status" role="status" aria-live="polite"></p>
+  </form>
 </dialog>
 
 <script src="assets/data-loader.js" defer></script>

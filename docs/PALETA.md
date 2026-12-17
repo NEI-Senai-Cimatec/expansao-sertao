@@ -176,3 +176,10 @@ A auditoria automatizada axe-core 4.10.2 não encontrou violações de contraste
 - **Status dos dados:** o diálogo reutiliza a superfície e o cabeçalho de `.glossary-dialog`, `--navy` nos títulos e valores, `--gold-ink` nos rótulos de seção, `--blue` nos links e na borda da nota de contexto, `#F7FAFD`/`--line` no bloco do hash e `#3F566D`/`#52677E` nos textos de apoio — todos já usados no painel desde a v20/v21.
 - **Limpeza de tokens:** a definição duplicada inicial de `:root` (paleta legada sobrescrita) foi removida; a fonte única de tokens é o bloco `:root` da v18+. Nenhum valor de marca mudou visualmente.
 - **Design system:** [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) passa a ser o guia de uso dos tokens e componentes; [ACESSIBILIDADE.md](ACESSIBILIDADE.md) registra a reauditoria axe-core 4.10.2 em **20 estados + verificações assistidas 40/40**, incluindo o status dos dados aberto em desktop e mobile, sem violações A/AA testadas.
+
+## 12. Atualização v23 — relatório, feedback e impressão sem novas cores de marca
+
+- **Ações do recorte e feedback:** `.reportbtn` e `.feedback-btn` usam fundo branco, borda/azul de ação e `--navy`; o bloco de feedback usa `#F7FAFD` e `--line`; opções de rádio selecionadas usam `#EAF4FC` e `--blue`, com `accent-color:var(--blue)`; links e status usam `--blue`/`--navy`. Todos os valores já existiam no bloco único de tokens.
+- **Relatório e diálogos:** reaproveitam `.glossary-dialog`, títulos `--navy`, rótulos `--gold-ink`, linhas `--line`, textos `#3F566D`/`#52677E` e botões `.state-btn`.
+- **Impressão:** `@media print` usa fundo branco, texto preto/`--navy`, filete `--gold` no cabeçalho e preserva as cores dos mapas/gráficos com `print-color-adjust:exact`; nenhuma cor de marca nova foi adicionada.
+- **Reauditoria:** axe-core 4.10.2 em **26 estados** (inclui relatório e feedback aberto/preparado em desktop e mobile) e verificações assistidas **44/44**: zero violações A/AA testadas. A auditoria manual com pessoas foi aceita formalmente em 16/12/2026, não executada — ver [DECISOES.md](DECISOES.md).
